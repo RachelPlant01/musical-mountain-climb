@@ -15,6 +15,9 @@ All sounds are synthesised in the browser, so there are no audio files and it wo
 ## Teacher view
 `teacher.html` (built automatically) is the same app with every camp and checkpoint open, plus **👁 Show answer**, **💡 Show all help**, **⏭ Another question** and a camp menu (previous / next / jump). Its progress is saved separately, so it never touches a pupil's progress on the same device. Live: https://rachelplant01.github.io/musical-mountain-climb/teacher.html
 
+## Climber codes (online progress – test stage)
+Optional sign-in with a climber code + PIN so progress saves online; teacher **Class** tab to create codes and see progress. Switched off until a Supabase project is connected – see `server/README.md`.
+
 ## Levels and camps
 | Level | Camps | Level gear |
 |---|---|---|

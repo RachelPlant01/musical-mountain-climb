@@ -19,7 +19,8 @@
   let S;
   try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
   S.settings = Object.assign(DEFAULT().settings, S.settings);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const save = () => { saveLocal(); queueSync(); };
   const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
   if (TEACHER) { S.unlockAll = true; document.body.classList.add('teacher'); }
   applySettings();
@@ -40,6 +41,53 @@
     return { kind: 'top' };
   }
 
+  /* ---------------- online progress (climber codes) ----------------
+     Only the code, a hashed PIN (in the database) and the climbing progress go online.
+     The passport (name, instrument, school) never leaves this device. */
+  const SESSION_KEY = 'musical-mountain-climb-session';
+  const DIRTY_KEY = 'musical-mountain-climb-unsynced';
+  let session = null;
+  if (!TEACHER && Cloud.ready) { try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {} }
+  let syncTimer = null, syncMsg = '', syncCls = '';
+  const cloudCopy = () => { const c = JSON.parse(JSON.stringify(S)); delete c.passport; delete c.unlockAll; return c; };
+  function setSync(cls, msg) { syncCls = cls; syncMsg = msg; showSync(); }
+  function showSync() { const el = $('#sync'); if (!el) return; el.hidden = !session; el.textContent = syncMsg; el.className = 'sync ' + syncCls; }
+  function queueSync() {
+    if (!session || !Cloud.ready) return;
+    try { localStorage.setItem(DIRTY_KEY, '1'); } catch (e) {}
+    setSync('wait', '☁️ Saving…');
+    clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 1500);
+  }
+  async function pushNow() {
+    if (!session) return false;
+    clearTimeout(syncTimer);
+    try {
+      const r = await Cloud.rpc('mmc_save', { p_code: session.code, p_pin: session.pin, p_progress: cloudCopy() });
+      if (r && r.ok) { localStorage.removeItem(DIRTY_KEY); setSync('ok', '☁️ Saved online'); return true; }
+      setSync('bad', '⚠️ Not saved – sign in again');
+    } catch (e) { setSync('bad', '⚠️ Offline – saved on this device for now'); }
+    return false;
+  }
+  window.addEventListener('online', () => { if (localStorage.getItem(DIRTY_KEY)) pushNow(); });
+  function loadFrom(progress) {
+    const pass = S.passport;
+    S = Object.assign(DEFAULT(), progress || {});
+    S.settings = Object.assign(DEFAULT().settings, S.settings);
+    S.passport = pass; S.unlockAll = false;
+    saveLocal(); applySettings();
+  }
+  async function pullOnStart() {
+    if (!session) return;
+    if (localStorage.getItem(DIRTY_KEY)) { pushNow(); return; }
+    try {
+      const r = await Cloud.rpc('mmc_login', { p_code: session.code, p_pin: session.pin });
+      if (r && r.ok) {
+        if (r.progress && Object.keys(r.progress).length) { loadFrom(r.progress); if (!/^#(stage|check)\//.test(location.hash)) render(); }
+        setSync('ok', '☁️ Saved online');
+      } else setSync('bad', '⚠️ ' + ((r && r.error) || 'Sign in again'));
+    } catch (e) { setSync('bad', '⚠️ Offline – saving on this device'); }
+  }
+
   /* ---------------- routing ---------------- */
   function go(h) { if (location.hash === h) render(); else location.hash = h; }
   window.addEventListener('hashchange', render);
@@ -51,7 +99,12 @@
     const h = location.hash.replace(/^#/, '') || 'map';
     const [view, arg] = h.split('/');
     document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === '#' + view));
-    $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}${session ? ' · ' + session.code : ''}` : session ? `Climber code: ${session.code}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    const nc = $('#nav-code'); if (nc) { nc.hidden = TEACHER || !Cloud.ready; nc.querySelector('span').textContent = session ? session.code : 'Sign in'; }
+    const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
+    showSync();
+    if (view === 'code') return codeView();
+    if (view === 'class' && TEACHER) return classView();
     if (view === 'stage' && byId(arg)) return stageView(byId(arg));
     if (view === 'check' && LEVELS.find(L => L.id === arg)) return checkView(LEVELS.find(L => L.id === arg));
     if (view === 'kit') return kitView();
@@ -158,6 +211,7 @@
         <section class="route">
           <div class="card intro">
             ${TEACHER ? '<div class="tnote">👩‍🏫 <b>Teacher view.</b> Every camp and checkpoint is open. Inside a camp use <b>👁 Show answer</b>, <b>💡 Show all help</b> and <b>⏭ Another question</b>, and the camp menu to jump around. Progress here is kept separately from pupils’ progress.</div>' : ''}
+            ${!TEACHER && Cloud.ready && !session ? '<div class="tnote code-note">🔑 Got a climber code from your teacher? <a href="#code">Sign in</a> to save your climb online.</div>' : ''}
             <h2>Your climbing route</h2>
             <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
             <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
@@ -445,7 +499,7 @@
         <label>Climber’s name <input id="pp-name" value="${esc(S.passport.name)}" autocomplete="off" placeholder="First name"></label>
         <label>Instrument <input id="pp-inst" value="${esc(S.passport.instrument)}" placeholder="e.g. trumpet, clarinet"></label>
         <label>School / band <input id="pp-school" value="${esc(S.passport.school)}" placeholder="Your school or band"></label>
-        <p class="small muted">Saved on this device only.</p></div>
+        <p class="small muted">Saved on this device only – your name is never sent online${session ? ', even when you are signed in with a climber code' : ''}.</p></div>
       <div class="card"><h2>🏋️ Daily training: the “5-5-10 rule”</h2>
         <p>20 minutes, 4–5 days a week: <b>1. Warm-up (5 mins)</b> long tones, breathing, lip slurs or finger patterns · <b>2. Skill builder (5 mins)</b> scales, tricky rhythms, tonguing · <b>3. Music &amp; fun (10 mins)</b> your pieces, band parts or tunes by ear.</p>
         <h3>This week (from ${wk})</h3>
@@ -513,6 +567,174 @@
     $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) S.unlockAll = true; save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
   }
 
+  /* ================= SIGN IN WITH A CLIMBER CODE ================= */
+  function codeView() {
+    const v = $('#view');
+    if (!Cloud.ready) { v.innerHTML = `<div class="card"><h2>🔑 Climber codes</h2><p>Online saving isn't switched on for this app yet. Your progress is saved on this device.</p></div>`; return; }
+    if (session) {
+      v.innerHTML = `<div class="card signin"><h2>🔑 Signed in as ${esc(session.code)}</h2>
+        <p>Your climb is saved online, so you can carry on from any device by signing in with the same code and PIN.</p>
+        <p id="sync-line" class="small"></p>
+        <div class="row"><button class="btn" id="savenow">☁️ Save now</button><button class="btn danger" id="signout">Sign out</button></div>
+        <p class="small muted">Signing out clears your climb from <b>this device</b> (it stays saved online), so the next person starts fresh.</p></div>`;
+      $('#sync-line').textContent = syncMsg;
+      $('#savenow').onclick = async () => { $('#savenow').textContent = 'Saving…'; await pushNow(); $('#sync-line').textContent = syncMsg; $('#savenow').textContent = '☁️ Save now'; };
+      $('#signout').onclick = signOut;
+      return;
+    }
+    v.innerHTML = `<div class="card signin"><h2>🔑 Sign in with your climber code</h2>
+      <p>Your teacher gives you a climber code (like <b>MMC-07</b>) and a PIN.</p>
+      <form id="sf" autocomplete="off">
+        <label>Climber code <input id="s-code" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="MMC-07" required></label>
+        <label>PIN <input id="s-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" required></label>
+        <button class="btn primary big" type="submit">Sign in</button>
+        <p class="bad" id="s-err"></p>
+      </form>
+      <details class="small"><summary>What gets saved?</summary><p>Only your climber code, your PIN (scrambled so nobody can read it) and your climbing progress – camps, gear, checkpoint scores and practice ticks. Your name stays on this device and is never sent.</p></details></div>`;
+    $('#sf').onsubmit = async e => {
+      e.preventDefault();
+      const btn = $('#sf button'); btn.disabled = true; btn.textContent = 'Signing in…'; $('#s-err').textContent = '';
+      try { await signIn($('#s-code').value, $('#s-pin').value); }
+      catch (err) { $('#s-err').textContent = err.message; btn.disabled = false; btn.textContent = 'Sign in'; }
+    };
+  }
+  async function signIn(code, pin) {
+    const r = await Cloud.rpc('mmc_login', { p_code: code, p_pin: pin });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Could not sign in');
+    session = { code: r.code, pin };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    const serverHas = r.progress && Object.keys(r.progress).length;
+    const localHas = Object.keys(S.stages).length || Object.keys(S.checkpoints).length;
+    if (serverHas) {
+      loadFrom(r.progress); setSync('ok', '☁️ Saved online');
+      go('#map');
+      setTimeout(() => modal(`<div class="gear-pop">🧗</div><h2>Welcome back, ${esc(r.code)}!</h2><p>Your climb has been loaded.</p>`, [{ label: 'Keep climbing', primary: true }]), 80);
+    } else if (localHas) {
+      modal(`<h2>Signed in as ${esc(r.code)}</h2><p>This code has no climb saved yet, but this device has some progress. Is it yours?</p>`, [
+        { label: 'Yes – save this progress to my code', primary: true, run: async () => { await pushNow(); go('#map'); } },
+        { label: 'No – start my climb from Base Camp', run: async () => { const pass = S.passport; S = DEFAULT(); S.passport = pass; saveLocal(); applySettings(); await pushNow(); go('#map'); } }
+      ]);
+    } else { await pushNow(); go('#map'); }
+  }
+  function signOut() {
+    modal('<h2>Sign out?</h2><p>Your climb stays saved online. This device will be cleared so the next person starts fresh.</p>', [
+      { label: 'Sign out', primary: true, run: async () => {
+        const ok = await pushNow();
+        const finish = () => { session = null; localStorage.removeItem(SESSION_KEY); localStorage.removeItem(DIRTY_KEY); S = DEFAULT(); saveLocal(); applySettings(); setSync('', ''); go('#map'); };
+        if (ok) finish();
+        else modal('<h2>Couldn’t save online</h2><p>The latest progress hasn’t reached the server (no internet?). If you sign out now, it will be lost.</p>', [{ label: 'Stay signed in', primary: true, run: () => go('#code') }, { label: 'Sign out anyway', run: finish }]);
+      } },
+      { label: 'Cancel' }
+    ]);
+  }
+
+  /* ================= TEACHER: CLASS LIST ================= */
+  let TKEY = '';
+  try { TKEY = sessionStorage.getItem('mmc-teacher-key') || ''; } catch (e) {}
+  let lastCreated = [];
+  function summary(p) {
+    const st = p.stages || {}, cp = p.checkpoints || {};
+    const m = ALL.filter(s => st[s.id] && st[s.id].mastered).length;
+    const passed = LEVELS.filter(L => cp[L.id] && cp[L.id].passed).map(L => L.n);
+    let where = '🚩 Summit reached';
+    outer: for (const L of LEVELS) {
+      for (const s of L.stages) if (!(st[s.id] && st[s.id].mastered)) { where = `L${L.n} · ${s.title}`; break outer; }
+      if (!(cp[L.id] && cp[L.id].passed)) { where = `L${L.n} · 🏁 Checkpoint`; break; }
+    }
+    const answered = Object.values(st).reduce((a, r) => a + (r.attempts || 0), 0);
+    const correct = Object.values(st).reduce((a, r) => a + (r.correct || 0), 0);
+    return { m, passed, where, answered, acc: answered ? Math.round(correct / answered * 100) + '%' : '–' };
+  }
+  const when = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'never';
+  const newPin = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(1000 + a[0] % 9000); };
+  async function classView() {
+    const v = $('#view');
+    if (!Cloud.ready) {
+      v.innerHTML = `<div class="card"><h2>👩‍🏫 Class list</h2><p>Online saving isn't switched on yet. To set it up:</p><ol><li>Create a new Supabase project for this app (London region).</li><li>Run <code>server/supabase-setup.sql</code> in its SQL Editor, with your own teacher passphrase at the bottom.</li><li>Put the project URL and publishable key in <code>src/js/config.js</code> and rebuild.</li></ol><p class="small muted">Full steps are in <code>server/README.md</code>.</p></div>`;
+      return;
+    }
+    if (!TKEY) {
+      v.innerHTML = `<div class="card signin"><h2>👩‍🏫 Class list</h2><p>Type your teacher passphrase (the one you set in the database setup). It’s kept only until you close this tab.</p>
+        <form id="tf" autocomplete="off"><label>Teacher passphrase <input id="t-key" type="password" required></label><button class="btn primary big" type="submit">Open class list</button><p class="bad" id="t-err"></p></form></div>`;
+      $('#tf').onsubmit = async e => {
+        e.preventDefault();
+        const k = $('#t-key').value;
+        try { await Cloud.rpc('mmc_teacher_list', { p_key: k }); TKEY = k; try { sessionStorage.setItem('mmc-teacher-key', k); } catch (e2) {} classView(); }
+        catch (err) { $('#t-err').textContent = err.message; }
+      };
+      return;
+    }
+    v.innerHTML = '<div class="card"><p>Loading the class list…</p></div>';
+    let list;
+    try { list = await Cloud.rpc('mmc_teacher_list', { p_key: TKEY }); }
+    catch (err) {
+      if (/teacher key/i.test(err.message)) { TKEY = ''; try { sessionStorage.removeItem('mmc-teacher-key'); } catch (e) {} return classView(); }
+      v.innerHTML = `<div class="card"><h2>👩‍🏫 Class list</h2><p class="bad">${esc(err.message)}</p><button class="btn" id="retry">Try again</button></div>`;
+      $('#retry').onclick = classView; return;
+    }
+    const used = new Set(list.map(p => p.code));
+    v.innerHTML = `
+      <div class="card"><div class="level-head"><h2>👩‍🏫 Class list</h2><span class="when">${list.length} climber code${list.length === 1 ? '' : 's'}</span><span class="spacer"></span><button class="btn small" id="t-refresh">↻ Refresh</button><button class="btn small" id="t-lock">🔒 Lock</button></div>
+        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Checkpoints</th><th>Accuracy</th><th></th></tr>
+          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.acc}</td>
+            <td class="acts-cell"><button class="btn small" data-det="${esc(p.code)}">Details</button><button class="btn small" data-pin="${esc(p.code)}">New PIN</button><button class="btn small danger" data-del="${esc(p.code)}">Delete</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">No climber codes yet – create some below.</p>'}
+      </div>
+      <div class="card"><h2>➕ Create climber codes</h2>
+        <p class="small muted">Codes are not names: keep the list of who has which code on paper or in your own records, not in the app.</p>
+        <div class="row wrap"><label>Start of code <input id="c-pre" value="MMC-" maxlength="12"></label><label>How many <select id="c-n">${[1, 5, 10, 20, 30].map(n => `<option>${n}</option>`).join('')}</select></label></div>
+        <button class="btn primary" id="c-go">Create codes</button> <span id="c-msg" class="small"></span>
+        ${lastCreated.length ? `<div class="created"><h3>New codes – write these down</h3><p class="small">PINs are scrambled in the database, so this is the only time you’ll see them (you can always set a new PIN).</p><table class="class-table"><tr><th>Code</th><th>PIN</th></tr>${lastCreated.map(c => `<tr><td><b>${esc(c.code)}</b></td><td class="pin">${c.pin}</td></tr>`).join('')}</table><div class="row"><button class="btn" id="c-print">🖨️ Print code slips</button><button class="btn ghost" id="c-clear">Hide</button></div></div>` : ''}
+      </div>`;
+    $('#t-refresh').onclick = classView;
+    $('#t-lock').onclick = () => { TKEY = ''; try { sessionStorage.removeItem('mmc-teacher-key'); } catch (e) {} lastCreated = []; classView(); };
+    v.querySelectorAll('[data-det]').forEach(b => b.onclick = () => details(list.find(p => p.code === b.dataset.det)));
+    v.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
+      const pin = newPin();
+      try { await Cloud.rpc('mmc_teacher_set_pin', { p_key: TKEY, p_code: b.dataset.pin, p_pin: pin }); modal(`<h2>New PIN for ${esc(b.dataset.pin)}</h2><div class="pin big-pin">${pin}</div><p class="small">Write it down – it won’t be shown again. The old PIN no longer works.</p>`, [{ label: 'Done', primary: true }]); }
+      catch (err) { modal(`<h2>Couldn’t set a PIN</h2><p>${esc(err.message)}</p>`, [{ label: 'OK' }]); }
+    });
+    v.querySelectorAll('[data-del]').forEach(b => b.onclick = () => modal(`<h2>Delete ${esc(b.dataset.del)}?</h2><p>The code and all of its saved progress will be permanently deleted. This cannot be undone.</p>`, [
+      { label: 'Delete permanently', primary: true, run: async () => { try { await Cloud.rpc('mmc_teacher_delete', { p_key: TKEY, p_code: b.dataset.del }); } catch (err) { alert(err.message); } classView(); } },
+      { label: 'Cancel' }]));
+    $('#c-go').onclick = async () => {
+      const pre = $('#c-pre').value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      const n = +$('#c-n').value;
+      const made = [];
+      let k = 1;
+      $('#c-go').disabled = true;
+      try {
+        while (made.length < n && k < 1000) {
+          const code = pre + String(k).padStart(2, '0'); k++;
+          if (used.has(code)) continue;
+          $('#c-msg').textContent = `Creating ${code}…`;
+          const pin = newPin();
+          await Cloud.rpc('mmc_teacher_add', { p_key: TKEY, p_code: code, p_pin: pin });
+          made.push({ code, pin });
+        }
+      } catch (err) { $('#c-msg').textContent = err.message; }
+      lastCreated = made.concat(lastCreated);
+      classView();
+    };
+    const pr = $('#c-print'); if (pr) pr.onclick = () => printSlips(lastCreated);
+    const cl = $('#c-clear'); if (cl) cl.onclick = () => { lastCreated = []; classView(); };
+  }
+  function details(p) {
+    const st = (p.progress && p.progress.stages) || {}, cp = (p.progress && p.progress.checkpoints) || {};
+    const tgt = (p.progress && p.progress.settings && p.progress.settings.target) || 10;
+    modal(`<h2>${esc(p.code)}</h2><p class="small muted">Last active ${when(p.updated_at)} · steps needed per camp: ${tgt}</p>
+      <div class="det">${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${esc(L.name)}</h3><table class="class-table"><tr><th>Camp</th><th>Steps</th><th>Right / tried</th><th></th></tr>
+        ${L.stages.map(s => { const r = st[s.id] || {}; return `<tr><td>${esc(s.title)}</td><td>${r.pts != null ? (Math.round(r.pts * 2) / 2) : 0}</td><td>${r.correct || 0} / ${r.attempts || 0}</td><td>${r.mastered ? s.gear.e + ' ' + (r.date || '') : ''}</td></tr>`; }).join('')}
+        <tr><td>🏁 Checkpoint</td><td colspan="2">${cp[L.id] ? 'best ' + cp[L.id].best + '/10' : '–'}</td><td>${cp[L.id] && cp[L.id].passed ? L.gear.e + ' ' + (cp[L.id].date || '') : ''}</td></tr></table>`).join('')}</div>`, [{ label: 'Close', primary: true }]);
+  }
+  function printSlips(list) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const url = location.href.replace(/teacher\.html.*$/, '').replace(/#.*$/, '');
+    w.document.write(`<!doctype html><title>Climber codes</title><style>body{font-family:sans-serif}.s{display:inline-block;width:46%;margin:1%;border:2px dashed #999;border-radius:10px;padding:12px;box-sizing:border-box;page-break-inside:avoid}.s b{font-size:1.4em}</style>${list.map(c => `<div class="s">🏔️ <b>The Musical Mountain Climb</b><br>Website: ${esc(url)}<br>Climber code: <b>${esc(c.code)}</b><br>PIN: <b>${c.pin}</b><br><small>Keep your PIN secret.</small></div>`).join('')}<script>print()<\/script>`);
+    w.document.close();
+  }
+
   render();
+  pullOnStart();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

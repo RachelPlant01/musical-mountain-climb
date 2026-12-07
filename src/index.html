@@ -20,18 +20,22 @@
 <header>
   <div class="wrap">
     <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 56 L26 18 L36 34 L42 26 L60 56 Z" fill="#8d99a6"/><path d="M26 18 L31 27 L27 25 L23 29 L21 26 Z" fill="#fff"/><path d="M42 26 L46 33 L42 31 L39 34Z" fill="#fff"/><line x1="26" y1="18" x2="26" y2="6" stroke="#ffd43b" stroke-width="2.5"/><path d="M26 6 L36 9 L26 12Z" fill="#e8590c"/></svg>
-    <div class="titles"><h1>The Musical Mountain Climb</h1><p id="hello"></p></div>
+    <div class="titles"><h1>The Musical Mountain Climb</h1><p id="hello"></p><span id="sync" class="sync" hidden></span></div>
     <nav>
       <button data-nav="#map">🏔️ <span>Mountain</span></button>
       <button data-nav="#kit">🎒 <span>Kit bag</span></button>
       <button data-nav="#log">📓 <span>Logbook</span></button>
       <button data-nav="#settings">⚙️ <span>Settings</span></button>
+      <button data-nav="#code" id="nav-code" hidden>🔑 <span>Sign in</span></button>
+      <button data-nav="#class" id="nav-class" hidden>👩‍🏫 <span>Class</span></button>
     </nav>
   </div>
 </header>
 <main id="view"></main>
 <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
 <footer>Every great musician starts at Base Camp – keep climbing!</footer>
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/notation.js"></script>
 <script src="js/content.js"></script>
