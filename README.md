@@ -12,6 +12,9 @@ A pupil app based on the *Musical Mountain Climb* logbook (Base Camp → Forest 
 
 All sounds are synthesised in the browser, so there are no audio files and it works offline. Progress is saved in the pupil’s browser only.
 
+## Teacher view
+`teacher.html` (built automatically) is the same app with every camp and checkpoint open, plus **👁 Show answer**, **💡 Show all help**, **⏭ Another question** and a camp menu (previous / next / jump). Its progress is saved separately, so it never touches a pupil's progress on the same device. Live: https://rachelplant01.github.io/musical-mountain-climb/teacher.html
+
 ## Levels and camps
 | Level | Camps | Level gear |
 |---|---|---|

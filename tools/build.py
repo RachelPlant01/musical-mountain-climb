@@ -28,3 +28,11 @@ html = html.replace("<!doctype html>", "<!doctype html>\n<!-- BUILT FILE: do not
 out = ROOT / "index.html"
 out.write_text(html, encoding="utf-8")
 print(f"Built {out} ({len(html)//1024} KB)")
+
+# Teacher view: same app, everything unlocked, answers available, separate saved progress.
+teacher = html.replace("<title>The Musical Mountain Climb</title>", "<title>Teacher view – The Musical Mountain Climb</title>", 1)
+teacher = teacher.replace('<link rel="manifest" href="manifest.webmanifest">', '<meta name="robots" content="noindex">', 1)
+teacher = teacher.replace("<script>", "<script>window.MMC_TEACHER = true;</script>\n<script>", 1)
+tout = ROOT / "teacher.html"
+tout.write_text(teacher, encoding="utf-8")
+print(f"Built {tout}")

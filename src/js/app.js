@@ -12,13 +12,16 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------------- saved progress ---------------- */
-  const KEY = 'musical-mountain-climb-v1';
+  // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
+  const TEACHER = window.MMC_TEACHER === true;
+  const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
   const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {} });
   let S;
   try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
   S.settings = Object.assign(DEFAULT().settings, S.settings);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
+  if (TEACHER) { S.unlockAll = true; document.body.classList.add('teacher'); }
   applySettings();
 
   const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
@@ -48,7 +51,7 @@
     const h = location.hash.replace(/^#/, '') || 'map';
     const [view, arg] = h.split('/');
     document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === '#' + view));
-    $('#hello').textContent = S.passport.name ? `Climber: ${S.passport.name}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}` : 'Brass, woodwind & every musician – Base Camp to National 5';
     if (view === 'stage' && byId(arg)) return stageView(byId(arg));
     if (view === 'check' && LEVELS.find(L => L.id === arg)) return checkView(LEVELS.find(L => L.id === arg));
     if (view === 'kit') return kitView();
@@ -154,6 +157,7 @@
         <section class="card map-card">${mountainSVG()}</section>
         <section class="route">
           <div class="card intro">
+            ${TEACHER ? '<div class="tnote">👩‍🏫 <b>Teacher view.</b> Every camp and checkpoint is open. Inside a camp use <b>👁 Show answer</b>, <b>💡 Show all help</b> and <b>⏭ Another question</b>, and the camp menu to jump around. Progress here is kept separately from pupils’ progress.</div>' : ''}
             <h2>Your climbing route</h2>
             <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
             <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
@@ -198,6 +202,7 @@
       <div class="stage-top">
         <button class="btn ghost" data-go="#map">← Mountain</button>
         <div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>
+        ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
         <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p></div>
@@ -205,11 +210,19 @@
       </div>
       <div class="rope card" id="rope"></div>
       <div class="qcard card" id="qcard"></div>`;
-    bindGo();
+    bindGo(); bindJump();
     drawRope(stage);
     newQuestion(stage, 'practice');
   }
   const halfs = v => { const h = Math.round(v * 2) / 2, w = Math.floor(h); return (w || h % 1 === 0 ? String(w) : '') + (h % 1 ? '½' : ''); };
+  function teacherNav(id) {
+    const i = ALL.findIndex(s => s.id === id);
+    const prev = ALL[i - 1], next = ALL[i + 1];
+    return `<div class="tnav">${prev ? `<button class="btn small" data-go="#stage/${prev.id}">◀ Previous camp</button>` : ''}
+      <select id="jump" aria-label="Jump to a camp">${LEVELS.map(L => `<optgroup label="Level ${L.n}: ${esc(L.name)}">${L.stages.map(s => `<option value="#stage/${s.id}" ${s.id === id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}<option value="#check/${L.id}">🏁 Checkpoint ${L.n}</option></optgroup>`).join('')}</select>
+      ${next ? `<button class="btn small" data-go="#stage/${next.id}">Next camp ▶</button>` : ''}</div>`;
+  }
+  function bindJump() { const j = $('#jump'); if (j) j.onchange = () => go(j.value); }
   function drawRope(stage) {
     const r = rec(stage.id);
     const t = target();
@@ -256,10 +269,20 @@
       <div class="hints">${(q.hints || []).slice(0, Q.hints).map((h, i) => `<div class="hint" data-h="${i}">${typeof h === 'string' ? h : h.html}${typeof h === 'object' && h.acts ? `<div class="acts">${h.acts.map((a, k) => `<button class="btn small act" data-h="${i}" data-a="${k}">${a.label}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
       ${!stepping ? `<div class="opts main ${Q.answered ? 'answered' : ''}" style="--cols:${q.cols || 2}">${q.options.map(o => `<button class="opt" data-k="${esc(optKey(o))}">${optHTML(o, q)}</button>`).join('')}</div>` : ''}
       <div class="fb" id="fb"></div>
+      ${TEACHER ? `<div class="tbar"><span>👩‍🏫</span><button class="btn small" id="t-ans">👁 Show answer</button><button class="btn small" id="t-hints">💡 Show all help</button><button class="btn small" id="t-skip">⏭ Another question</button></div>` : ''}
       <div class="q-foot">${help}<span class="spacer"></span><button class="btn primary" id="next" ${Q.answered ? '' : 'hidden'}>${mode === 'check' ? 'Next question →' : 'Next question →'}</button></div>`;
     const play = $('#play'); if (play) play.onclick = () => { Sound.unlock(); q.play(); };
     const stop = $('#stop'); if (stop) stop.onclick = () => Sound.stop();
     const hb = $('#help'); if (hb) hb.onclick = useHelp;
+    if (TEACHER) {
+      $('#t-ans').onclick = () => {
+        card.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('show-ans', b.dataset.k === q.answer));
+        if (stepping) card.querySelectorAll('[data-step]').forEach(b => b.classList.toggle('show-ans', b.dataset.step === step.answer));
+        $('#fb').innerHTML = `<div class="explain"><b>Answer:</b> ${esc(q.answer)}${stepping ? ` · <b>this step:</b> ${esc(step.answer)}` : ''}<br>${q.explain || ''}</div>${q.reveal ? `<div class="visual">${q.reveal}</div>` : ''}`;
+      };
+      $('#t-hints').onclick = () => { Q.helpUsed = true; Q.hints = (q.hints || []).length; if (q.steps && Q.step === -1) Q.step = 0; drawQ(); };
+      $('#t-skip').onclick = () => Q.mode === 'check' ? (Q.cpLog.push(false), nextCheck()) : newQuestion(Q.stage, 'practice');
+    }
     card.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(b.dataset.k, b));
     card.querySelectorAll('[data-step]').forEach(b => b.onclick = () => answerStep(b.dataset.step, b));
     card.querySelectorAll('.act').forEach(b => b.onclick = () => { Sound.unlock(); const h = q.hints[+b.dataset.h]; h.acts[+b.dataset.a].run(b.closest('.hint')); });
@@ -358,11 +381,11 @@
   function checkView(L) {
     if (!checkOpen(L)) return go('#map');
     $('#view').innerHTML = `
-      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div></div>
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>${TEACHER ? teacherNav(L.stages[L.stages.length - 1].id).replace('selected', '').replace(`value="#check/${L.id}"`, `value="#check/${L.id}" selected`) : ''}</div>
       <div class="stage-head card"><div><h2>🏁 Checkpoint: Unit ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
       <div class="reward ${levelPassed(L.n) ? 'got' : ''}"><span class="gear-big">${L.gear.e}</span><small>${esc(L.gear.tag)}</small><b>${esc(L.gear.n)}</b></div></div>
       <div class="qcard card" id="qcard"><p>Ready? Find a quiet spot${L.stages.some(s => s.kind !== 'theory') ? ' and turn your sound on (headphones help)' : ''}.</p><button class="btn primary big" id="startcp">Start the checkpoint</button></div>`;
-    bindGo();
+    bindGo(); bindJump();
     $('#startcp').onclick = () => {
       Sound.unlock();
       const order = [];
@@ -463,7 +486,7 @@
         <div class="row"><button class="btn" id="load">Load progress code</button></div>
       </div>
       <div class="card teacher"><h2>👩‍🏫 For teachers</h2>
-        <label class="chk"><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
+        <label class="chk" ${TEACHER ? 'hidden' : ''}><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
         <button class="btn danger" id="reset">Reset all progress on this device</button>
         <h3>How the levels match SQA</h3>
         <ul class="small">
@@ -486,8 +509,8 @@
         modal('<h2>Load this progress?</h2><p>This will replace the progress saved on this device.</p>', [{ label: 'Yes, load it', primary: true, run: () => { S = Object.assign(DEFAULT(), data); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
       } catch (e) { modal('<h2>That code didn’t work</h2><p>Check you copied the whole code.</p>', [{ label: 'OK', primary: true }]); }
     };
-    $('#unlock').onchange = e => { S.unlockAll = e.target.checked; save(); };
-    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+    $('#unlock').onchange = e => { S.unlockAll = TEACHER || e.target.checked; save(); };
+    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) S.unlockAll = true; save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
   }
 
   render();
