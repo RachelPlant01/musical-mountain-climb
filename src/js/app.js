@@ -1,0 +1,495 @@
+/* =====================================================================
+   Musical Mountain Climb — app (screens, progress, scaffolding flow)
+   Progress is saved in this browser (localStorage). Pupils can move it
+   to another device with the "Progress code" in Settings.
+   ===================================================================== */
+(() => {
+  const $ = s => document.querySelector(s);
+  const LEVELS = Content.LEVELS;
+  const ALL = LEVELS.flatMap(L => L.stages);
+  const byId = id => ALL.find(s => s.id === id);
+  const levelOf = n => LEVELS.find(L => L.n === n);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------------- saved progress ---------------- */
+  const KEY = 'musical-mountain-climb-v1';
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {} });
+  let S;
+  try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
+  S.settings = Object.assign(DEFAULT().settings, S.settings);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
+  applySettings();
+
+  const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
+  const mastered = id => !!(S.stages[id] && S.stages[id].mastered);
+  const levelPassed = n => !!(S.checkpoints['l' + n] && S.checkpoints['l' + n].passed);
+  const levelOpen = n => S.unlockAll || n === 1 || levelPassed(n - 1);
+  const stageOpen = s => S.unlockAll || (levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
+  const checkOpen = L => S.unlockAll || (levelOpen(L.n) && L.stages.every(s => mastered(s.id)));
+  const target = () => +S.settings.target || 10;
+
+  function currentCamp() {
+    for (const L of LEVELS) {
+      for (const s of L.stages) if (!mastered(s.id)) return { kind: 'stage', id: s.id, level: L.n };
+      if (!levelPassed(L.n)) return { kind: 'check', id: 'cp-' + L.id, level: L.n };
+    }
+    return { kind: 'top' };
+  }
+
+  /* ---------------- routing ---------------- */
+  function go(h) { if (location.hash === h) render(); else location.hash = h; }
+  window.addEventListener('hashchange', render);
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
+
+  function render() {
+    Sound.stop();
+    closeModal();
+    const h = location.hash.replace(/^#/, '') || 'map';
+    const [view, arg] = h.split('/');
+    document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === '#' + view));
+    $('#hello').textContent = S.passport.name ? `Climber: ${S.passport.name}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    if (view === 'stage' && byId(arg)) return stageView(byId(arg));
+    if (view === 'check' && LEVELS.find(L => L.id === arg)) return checkView(LEVELS.find(L => L.id === arg));
+    if (view === 'kit') return kitView();
+    if (view === 'log') return logView();
+    if (view === 'settings') return settingsView();
+    return mapView();
+  }
+
+  /* ---------------- modal ---------------- */
+  function modal(html, buttons = []) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="modal-card">${html}<div class="modal-btns">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${b.label}</button>`).join('')}</div></div>`;
+    m.classList.add('open');
+    m.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => { const b = buttons[+el.dataset.i]; closeModal(); b.run && b.run(); }));
+  }
+  function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
+
+  /* ================= THE MOUNTAIN ================= */
+  function campList() {
+    const list = [];
+    LEVELS.forEach(L => {
+      L.stages.forEach(s => list.push({ kind: 'stage', s, L }));
+      list.push({ kind: 'check', L });
+    });
+    return list;
+  }
+  function mountainSVG() {
+    const camps = campList();
+    const W = 360, H = 780, peakY = 40, baseY = H;
+    // right-hand edge of the mountain (mirrored for the left)
+    const EDGE = [[peakY, 0], [130, 52], [260, 108], [430, 140], [H, 200]];
+    const halfW = y => { for (let k = 1; k < EDGE.length; k++) { const [y0, w0] = EDGE[k - 1], [y1, w1] = EDGE[k]; if (y <= y1) return w0 + (w1 - w0) * (y - y0) / (y1 - y0); } return 200; };
+    const n = camps.length;
+    const pts = camps.map((c, i) => {
+      const t = i / (n - 1);
+      const y = H - 28 - t * (H - 100);
+      const amp = Math.min(130, Math.max(10, halfW(y) - 24));
+      const x = W / 2 + Math.sin(i * 0.95 + 0.4) * amp;
+      return { x, y };
+    });
+    const mtPath = `M${W / 2} ${peakY} ` + EDGE.slice(1).map(([y, w]) => `L${W / 2 + w} ${y}`).join(' ') + ' ' + EDGE.slice(1).reverse().map(([y, w]) => `L${W / 2 - w} ${y}`).join(' ') + ' Z';
+    // level band boundaries (y of first camp of each level)
+    let idx = 0;
+    const bands = LEVELS.map(L => { const first = idx; idx += L.stages.length + 1; return { L, y0: pts[first].y + 16, y1: pts[idx - 1].y - 14 }; });
+    const cur = currentCamp();
+    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef7ff"/></linearGradient>
+      <clipPath id="mt"><path d="${mtPath}"/></clipPath></defs>
+      <rect width="${W}" height="${H}" fill="url(#sky)"/>
+      <circle cx="300" cy="70" r="26" fill="#ffd43b" opacity=".9"/>
+      <path d="M-10 ${baseY} L40 330 L120 ${baseY}Z" fill="#c5d3e0"/><path d="M250 ${baseY} L335 300 L380 ${baseY}Z" fill="#c5d3e0"/>
+      <g clip-path="url(#mt)">`;
+    const cols = ['#69b578', '#3f8f5a', '#a08a64', '#8d99a6'];
+    bands.forEach((b, i) => {
+      const top = i === bands.length - 1 ? 0 : b.y1 - 4;
+      const bottom = i === 0 ? H : bands[i - 1].y1 - 4;
+      s += `<rect x="0" y="${top}" width="${W}" height="${bottom - top}" fill="${cols[i]}"/>`;
+    });
+    s += `<path d="M${W / 2} ${peakY} L${W / 2 + 60} ${peakY + 110} L${W / 2 + 26} ${peakY + 96} L${W / 2 + 4} ${peakY + 122} L${W / 2 - 22} ${peakY + 94} L${W / 2 - 60} ${peakY + 110} Z" fill="#fff" opacity=".95"/>`;
+    // trees on the forest band
+    for (let k = 0; k < 16; k++) { const y = bands[1].y0 - 10 - (k * 37) % Math.max(20, (bands[1].y0 - bands[1].y1)); const x = W / 2 + ((k * 73) % 300) - 150; s += `<path d="M${x} ${y - 14} l7 14 h-14z" fill="#24693f" opacity=".55"/>`; }
+    s += `</g>`;
+    // trail
+    s += `<polyline points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="#7a5230" stroke-width="3" stroke-dasharray="6 5" opacity=".8"/>`;
+    // band labels
+    bands.forEach((b, i) => {
+      const y = (b.y0 + b.y1) / 2;
+      s += `<g class="band-label"><rect x="4" y="${y - 11}" rx="10" width="${b.L.name.length * 7.4 + 18}" height="22" fill="rgba(255,255,255,.85)"/><text x="13" y="${y + 4}" font-size="12" font-weight="800" fill="#1d2a4d">${b.L.n}. ${b.L.name}</text></g>`;
+    });
+    // camps
+    camps.forEach((c, i) => {
+      const p = pts[i];
+      if (c.kind === 'stage') {
+        const done = mastered(c.s.id), open = stageOpen(c.s);
+        const isCur = cur.kind === 'stage' && cur.id === c.s.id;
+        s += `<g class="camp ${open ? 'open' : 'locked'} ${isCur ? 'cur' : ''}" data-go="#stage/${c.s.id}" tabindex="${open ? 0 : -1}" role="button" aria-label="${esc(c.s.title)}">
+          <circle cx="${p.x}" cy="${p.y}" r="13" fill="${done ? '#fff3bf' : open ? '#fff' : '#ced4da'}" stroke="${done ? '#f59f00' : isCur ? '#e8590c' : '#495057'}" stroke-width="${isCur ? 3.5 : 2}"/>
+          <text x="${p.x}" y="${p.y + 5.5}" font-size="${done ? 15 : 11}" text-anchor="middle" font-weight="800" fill="#343a40">${done ? c.s.gear.e : open ? (c.s.kind === 'aural' ? '👂' : '♪') : '🔒'}</text></g>`;
+      } else {
+        const done = levelPassed(c.L.n), open = checkOpen(c.L);
+        const isCur = cur.kind === 'check' && cur.level === c.L.n;
+        s += `<g class="camp check ${open ? 'open' : 'locked'} ${isCur ? 'cur' : ''}" data-go="#check/${c.L.id}" tabindex="${open ? 0 : -1}" role="button" aria-label="${esc(c.L.name)} checkpoint">
+          <rect x="${p.x - 17}" y="${p.y - 14}" width="34" height="28" rx="8" fill="${done ? '#ffe066' : open ? '#fff' : '#ced4da'}" stroke="${isCur ? '#e8590c' : '#1d2a4d'}" stroke-width="${isCur ? 3.5 : 2.4}"/>
+          <text x="${p.x}" y="${p.y + 6}" font-size="16" text-anchor="middle">${done ? c.L.gear.e : open ? '🏁' : '🔒'}</text></g>`;
+      }
+    });
+    // climber
+    const ci = cur.kind === 'top' ? n - 1 : camps.findIndex(c => (c.kind === 'stage' && c.s.id === cur.id) || (c.kind === 'check' && cur.kind === 'check' && c.L.n === cur.level));
+    const cp = pts[Math.max(0, ci)];
+    s += `<text x="${cp.x + 24}" y="${cp.y + 8}" font-size="24" class="climber">🧗</text>`;
+    s += `<text x="${W / 2}" y="${peakY - 12}" font-size="22" text-anchor="middle">${levelPassed(4) ? '🚩' : ''}</text>`;
+    return `<svg class="mountain" viewBox="0 0 ${W} ${H}" role="img" aria-label="The mountain map">${s}</svg>`;
+  }
+  function mapView() {
+    const cur = currentCamp();
+    const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
+    const total = ALL.length + LEVELS.length;
+    let next = '';
+    if (cur.kind === 'stage') { const s = byId(cur.id); next = `<button class="btn primary big" data-go="#stage/${s.id}">Continue the climb: ${esc(s.title)} →</button>`; }
+    else if (cur.kind === 'check') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#check/${L.id}">🏁 Take the ${esc(L.name)} checkpoint →</button>`; }
+    else next = `<div class="summit-msg">🚩 You have reached the summit – Peak Performer! Keep practising any camp to stay sharp.</div>`;
+    $('#view').innerHTML = `
+      <div class="map-layout">
+        <section class="card map-card">${mountainSVG()}</section>
+        <section class="route">
+          <div class="card intro">
+            <h2>Your climbing route</h2>
+            <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
+            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
+            ${next}
+          </div>
+          ${LEVELS.map(L => `
+            <div class="card level ${levelOpen(L.n) ? '' : 'locked'}" style="--lc:${L.colour}">
+              <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="when">${L.when}</span><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
+              <div class="camps">
+                ${L.stages.map(s => {
+                  const r = S.stages[s.id], open = stageOpen(s), done = mastered(s.id);
+                  const pct = Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100));
+                  return `<button class="camp-row ${done ? 'done' : ''}" ${open ? `data-go="#stage/${s.id}"` : 'disabled'}>
+                    <span class="cr-icon">${done ? s.gear.e : open ? (s.kind === 'aural' ? '👂' : '♪') : '🔒'}</span>
+                    <span class="cr-main"><b>${esc(s.title)}</b><small>${esc(s.desc)}</small><span class="mini-rope"><i style="width:${done ? 100 : pct}%"></i></span></span>
+                    <span class="cr-tag ${s.kind}">${s.kind === 'aural' ? 'Listening' : s.kind === 'mixed' ? 'Mixed' : 'Theory'}</span>
+                  </button>`;
+                }).join('')}
+                <button class="camp-row check ${levelPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
+                  <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : checkOpen(L) ? '🏁' : '🔒'}</span>
+                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help. 8 or more to earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                </button>
+              </div>
+            </div>`).join('')}
+        </section>
+      </div>`;
+    bindGo();
+  }
+  function bindGo() {
+    document.querySelectorAll('[data-go]').forEach(el => {
+      el.addEventListener('click', () => { if (!el.classList.contains('locked')) { Sound.unlock(); go(el.dataset.go); } });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' && !el.classList.contains('locked')) go(el.dataset.go); });
+    });
+  }
+
+  /* ================= A CAMP (practice) ================= */
+  let Q = null;
+  function stageView(stage) {
+    if (!stageOpen(stage)) return go('#map');
+    const L = levelOf(stage.level);
+    $('#view').innerHTML = `
+      <div class="stage-top">
+        <button class="btn ghost" data-go="#map">← Mountain</button>
+        <div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>
+      </div>
+      <div class="stage-head card">
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p></div>
+        <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
+      </div>
+      <div class="rope card" id="rope"></div>
+      <div class="qcard card" id="qcard"></div>`;
+    bindGo();
+    drawRope(stage);
+    newQuestion(stage, 'practice');
+  }
+  const halfs = v => { const h = Math.round(v * 2) / 2, w = Math.floor(h); return (w || h % 1 === 0 ? String(w) : '') + (h % 1 ? '½' : ''); };
+  function drawRope(stage) {
+    const r = rec(stage.id);
+    const t = target();
+    const pct = Math.min(100, r.pts / t * 100);
+    $('#rope').innerHTML = `<div class="rope-bar"><div class="rope-fill" style="width:${pct}%"></div><span class="rope-climber" style="left:${pct}%">🧗</span><span class="rope-goal">${stage.gear.e}</span></div>
+      <div class="rope-text"><b>${halfs(r.pts)} / ${t}</b> steps up the rope${r.mastered ? ' – camp mastered! Keep practising if you like.' : ''}<span class="muted"> · On your own = 1 step · With help or a second try = ½ step</span></div>`;
+  }
+
+  function newQuestion(stage, mode) {
+    Sound.stop();
+    let q;
+    for (let tries = 0; tries < 5; tries++) { try { q = stage.gen(); break; } catch (e) { console.error(e); } }
+    Q = { q, stage, mode, helpUsed: false, tries: 0, step: -1, done: [], hints: 0, answered: false };
+    drawQ();
+    if (q.play) setTimeout(() => { if (Q && Q.q === q) q.play(); }, 450);
+  }
+  const optKey = o => typeof o === 'string' ? o : o.key;
+  function optHTML(o, q) {
+    if (typeof o === 'string') return esc(o);
+    let h = `<span class="opt-letter">${o.key}</span>${(Q.helpUsed && q.showHelpHtml && o.helpHtml) ? o.helpHtml : o.html}`;
+    if (Q.helpUsed && q.showSubOnHelp && o.sub && Q.step === -2) h += `<span class="opt-sub">${esc(o.sub)}</span>`;
+    return h;
+  }
+  function drawQ() {
+    const { q, mode } = Q;
+    const card = $('#qcard');
+    const stepping = q.steps && Q.step >= 0;
+    const hintsAvail = (q.hints || []).length;
+    const stepsAvail = q.steps && Q.step === -1;
+    let help = '';
+    if (mode === 'practice' && !Q.answered) {
+      if (stepsAvail) help = `<button class="btn help" id="help">🪢 Take it step by step</button>`;
+      else if (Q.hints < hintsAvail && !stepping) help = `<button class="btn help" id="help">💡 ${Q.hints ? 'Another hint' : 'Need a hint?'}</button>`;
+    }
+    const step = stepping ? q.steps[Q.step] : null;
+    card.innerHTML = `
+      ${mode === 'check' ? `<div class="cp-progress">${Q.cpInfo}</div>` : ''}
+      <div class="prompt">${q.prompt}</div>
+      ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
+      ${q.play ? `<div class="play-row"><button class="btn play" id="play">${q.playLabel || '▶ Play'}</button><button class="btn ghost small" id="stop">■ Stop</button></div>` : ''}
+      ${Q.done.length ? `<div class="done-steps">${Q.done.map((d, i) => `<div class="done"><span class="tick">✓</span><div>${d}</div></div>`).join('')}</div>` : ''}
+      ${stepping ? `<div class="step-box"><div class="step-n">Step ${Q.step + 1} of ${q.steps.length}</div><div class="prompt small">${step.prompt}</div>${step.visual ? `<div class="visual">${step.visual}</div>` : ''}
+        <div class="opts" style="--cols:${step.cols || 2}">${step.options.map(o => `<button class="opt" data-step="${esc(optKey(o))}">${optHTML(o, step)}</button>`).join('')}</div><div class="step-fb" id="stepfb"></div></div>` : ''}
+      <div class="hints">${(q.hints || []).slice(0, Q.hints).map((h, i) => `<div class="hint" data-h="${i}">${typeof h === 'string' ? h : h.html}${typeof h === 'object' && h.acts ? `<div class="acts">${h.acts.map((a, k) => `<button class="btn small act" data-h="${i}" data-a="${k}">${a.label}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
+      ${!stepping ? `<div class="opts main ${Q.answered ? 'answered' : ''}" style="--cols:${q.cols || 2}">${q.options.map(o => `<button class="opt" data-k="${esc(optKey(o))}">${optHTML(o, q)}</button>`).join('')}</div>` : ''}
+      <div class="fb" id="fb"></div>
+      <div class="q-foot">${help}<span class="spacer"></span><button class="btn primary" id="next" ${Q.answered ? '' : 'hidden'}>${mode === 'check' ? 'Next question →' : 'Next question →'}</button></div>`;
+    const play = $('#play'); if (play) play.onclick = () => { Sound.unlock(); q.play(); };
+    const stop = $('#stop'); if (stop) stop.onclick = () => Sound.stop();
+    const hb = $('#help'); if (hb) hb.onclick = useHelp;
+    card.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(b.dataset.k, b));
+    card.querySelectorAll('[data-step]').forEach(b => b.onclick = () => answerStep(b.dataset.step, b));
+    card.querySelectorAll('.act').forEach(b => b.onclick = () => { Sound.unlock(); const h = q.hints[+b.dataset.h]; h.acts[+b.dataset.a].run(b.closest('.hint')); });
+    const nx = $('#next'); if (nx) nx.onclick = () => Q.mode === 'check' ? nextCheck() : newQuestion(Q.stage, 'practice');
+    if (Q.answered) markAnswered();
+  }
+  function useHelp() {
+    Q.helpUsed = true;
+    if (Q.q.steps && Q.step === -1) Q.step = 0;
+    else Q.hints++;
+    drawQ();
+  }
+  function answerStep(key, btn) {
+    const st = Q.q.steps[Q.step];
+    const fb = $('#stepfb');
+    if (key !== st.answer) {
+      btn.classList.add('wrong'); btn.disabled = true;
+      fb.innerHTML = '<span class="bad">Not quite – look again and try another.</span>';
+      return;
+    }
+    btn.classList.add('right');
+    Q.done.push(st.done || ('✓ ' + esc(st.answer)));
+    Q.step++;
+    if (Q.step >= Q.q.steps.length) Q.step = -2;
+    setTimeout(drawQ, 350);
+  }
+  function answer(key, btn) {
+    if (Q.answered) return;
+    const ok = key === Q.q.answer;
+    const fb = $('#fb');
+    if (ok) {
+      Q.answered = true;
+      btn.classList.add('right');
+      let earned = 1;
+      if (Q.mode === 'practice') {
+        earned = (Q.helpUsed || Q.tries > 0) ? 0.5 : 1;
+        award(Q.stage, earned, true);
+      } else Q.cpScore++;
+      fb.innerHTML = `<div class="good">${R.pick(['Brilliant!', 'Spot on!', 'Great climbing!', 'Yes – well done!', 'Nailed it!'])} ${Q.mode === 'practice' ? `<span class="pill">+${earned === 1 ? '1 step' : '½ step'}</span>` : ''}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
+      markAnswered();
+      if (Q.mode === 'check') { Q.cpLog.push(true); }
+      else checkMastery(Q.stage);
+    } else {
+      Q.tries++;
+      btn.classList.add('wrong'); btn.disabled = true;
+      if (Q.mode === 'check' || Q.tries >= 2) {
+        Q.answered = true;
+        if (Q.mode === 'practice') award(Q.stage, 0, false);
+        else { Q.cpLog.push(false); Q.cpWrong.push(Q.stage.id); }
+        fb.innerHTML = `<div class="bad">${Q.mode === 'check' ? 'Not this time.' : 'Not quite – here’s the answer.'}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
+        markAnswered(true);
+      } else {
+        const canHelp = (Q.q.steps && Q.step === -1) || Q.hints < (Q.q.hints || []).length;
+        fb.innerHTML = `<div class="bad">Not quite – have another go${Q.q.play ? ' (you can play it again)' : ''}.${canHelp ? ' Try the <b>help</b> button for a rope up.' : ''}</div>`;
+      }
+    }
+  }
+  const R = Content.R;
+  function markAnswered(showRight) {
+    const card = $('#qcard');
+    card.querySelectorAll('[data-k]').forEach(b => { b.disabled = true; if (b.dataset.k === Q.q.answer) b.classList.add('right'); });
+    const hb = $('#help'); if (hb) hb.remove();
+    const nx = $('#next'); if (nx) { nx.hidden = false; nx.focus({ preventScroll: true }); }
+  }
+  function award(stage, pts, correct) {
+    const r = rec(stage.id);
+    r.pts = Math.min(target() * 3, r.pts + pts);
+    r.attempts++;
+    if (correct) r.correct++;
+    save();
+    drawRope(stage);
+  }
+  function checkMastery(stage) {
+    const r = rec(stage.id);
+    if (!r.mastered && r.pts >= target()) {
+      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); save();
+      drawRope(stage);
+      const L = levelOf(stage.level);
+      const nextS = L.stages[stage.index + 1];
+      setTimeout(() => {
+        celebrate();
+        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p>${nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
+          [{ label: nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      }, 700);
+    }
+  }
+  function celebrate() {
+    const box = document.createElement('div'); box.className = 'confetti';
+    for (let i = 0; i < 40; i++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.background = ['#f59f00', '#e8590c', '#2f9e44', '#1c7ed6', '#ae3ec9'][i % 5]; s.style.animationDelay = Math.random() * 0.5 + 's'; box.appendChild(s); }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
+    try { Sound.seq([{ m: 72, d: 0.5 }, { m: 76, d: 0.5 }, { m: 79, d: 0.5 }, { m: 84, d: 1.5 }], 140); } catch (e) {}
+  }
+
+  /* ================= CHECKPOINT ================= */
+  let CP = null;
+  function checkView(L) {
+    if (!checkOpen(L)) return go('#map');
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div></div>
+      <div class="stage-head card"><div><h2>🏁 Checkpoint: Unit ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
+      <div class="reward ${levelPassed(L.n) ? 'got' : ''}"><span class="gear-big">${L.gear.e}</span><small>${esc(L.gear.tag)}</small><b>${esc(L.gear.n)}</b></div></div>
+      <div class="qcard card" id="qcard"><p>Ready? Find a quiet spot${L.stages.some(s => s.kind !== 'theory') ? ' and turn your sound on (headphones help)' : ''}.</p><button class="btn primary big" id="startcp">Start the checkpoint</button></div>`;
+    bindGo();
+    $('#startcp').onclick = () => {
+      Sound.unlock();
+      const order = [];
+      while (order.length < 10) order.push(...R.shuffle(L.stages));
+      CP = { L, order: order.slice(0, 10), i: 0, score: 0, log: [], wrong: [] };
+      nextCheck(true);
+    };
+  }
+  function nextCheck(first) {
+    if (!first) { CP.score = Q.cpScore; CP.log = Q.cpLog; CP.wrong = Q.cpWrong; CP.i++; }
+    if (CP.i >= 10) return finishCheck();
+    const stage = CP.order[CP.i];
+    newQuestion(stage, 'check');
+    Q.cpScore = CP.score; Q.cpLog = CP.log; Q.cpWrong = CP.wrong;
+    Q.cpInfo = `<span>Question <b>${CP.i + 1}</b> of 10</span><span class="dots">${Array.from({ length: 10 }, (_, k) => `<i class="${k < CP.log.length ? (CP.log[k] ? 'y' : 'n') : k === CP.i ? 'c' : ''}"></i>`).join('')}</span><span>Score: <b>${CP.score}</b></span>`;
+    drawQ();
+  }
+  function finishCheck() {
+    const L = CP.L, score = CP.score;
+    const prev = S.checkpoints[L.id] || { best: 0, passed: false };
+    const passed = score >= 8;
+    const firstPass = passed && !prev.passed;
+    S.checkpoints[L.id] = { best: Math.max(prev.best || 0, score), passed: prev.passed || passed, date: passed ? new Date().toISOString().slice(0, 10) : prev.date };
+    save();
+    if (passed) {
+      celebrate();
+      const nextL = levelOf(L.n + 1);
+      modal(`<div class="gear-pop">${L.gear.e}</div><h2>${score}/10 – Checkpoint passed!</h2><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
+        [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
+    } else {
+      const weak = [...new Set(CP.wrong)].map(id => byId(id));
+      modal(`<div class="gear-pop">⛺</div><h2>${score}/10 – rest at camp</h2><p>You need 8 to pass. Every climber has to rest sometimes!</p>${weak.length ? `<p>Have another practice at:</p><ul class="weak">${weak.map(s => `<li><a href="#stage/${s.id}">${s.kind === 'aural' ? '👂' : '♪'} ${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`,
+        [{ label: 'Try the checkpoint again', primary: true, run: () => go('#check/' + L.id) }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      document.querySelectorAll('.weak a').forEach(a => a.addEventListener('click', closeModal));
+    }
+  }
+
+  /* ================= KIT BAG ================= */
+  function kitView() {
+    $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
+      ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
+        <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
+        <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
+        ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
+        </div></div>`).join('')}`;
+  }
+
+  /* ================= LOGBOOK ================= */
+  function weekKey(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); const day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return x.toISOString().slice(0, 10); }
+  function logView() {
+    const wk = weekKey(new Date());
+    const P = S.practice[wk] || (S.practice[wk] = { days: [0, 0, 0, 0, 0, 0, 0], focus: '' });
+    const past = Object.keys(S.practice).filter(k => k !== wk).sort().reverse().slice(0, 8);
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    $('#view').innerHTML = `
+      <div class="card passport"><h2>🪪 Climber’s passport</h2>
+        <label>Climber’s name <input id="pp-name" value="${esc(S.passport.name)}" autocomplete="off" placeholder="First name"></label>
+        <label>Instrument <input id="pp-inst" value="${esc(S.passport.instrument)}" placeholder="e.g. trumpet, clarinet"></label>
+        <label>School / band <input id="pp-school" value="${esc(S.passport.school)}" placeholder="Your school or band"></label>
+        <p class="small muted">Saved on this device only.</p></div>
+      <div class="card"><h2>🏋️ Daily training: the “5-5-10 rule”</h2>
+        <p>20 minutes, 4–5 days a week: <b>1. Warm-up (5 mins)</b> long tones, breathing, lip slurs or finger patterns · <b>2. Skill builder (5 mins)</b> scales, tricky rhythms, tonguing · <b>3. Music &amp; fun (10 mins)</b> your pieces, band parts or tunes by ear.</p>
+        <h3>This week (from ${wk})</h3>
+        <div class="days">${days.map((d, i) => `<button class="day ${P.days[i] ? 'on' : ''}" data-day="${i}">${d}<span>${P.days[i] ? '✓' : ''}</span></button>`).join('')}</div>
+        <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'}</p>
+        <label>Focus piece / skill this week <input id="focus" value="${esc(P.focus)}" placeholder="e.g. G major scale, Band piece bars 9–16"></label>
+        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th><th>Focus</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td><td>${esc(S.practice[k].focus || '')}</td></tr>`).join('')}</table>` : ''}
+      </div>
+      <div class="card"><h2>✅ On my instrument (from the logbook)</h2><p class="muted small">These are done with your instrument and your teacher, so tick them off here when your teacher agrees.</p>
+        ${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3><div class="checklist">${Content.CHECKLIST[L.id].map((t, i) => { const k = L.id + '-' + i; return `<label class="chk"><input type="checkbox" data-chk="${k}" ${S.checklist[k] ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>`).join('')}
+      </div>`;
+    const bindInput = (id, fn) => $(id).addEventListener('input', e => { fn(e.target.value); save(); });
+    bindInput('#pp-name', v => S.passport.name = v.slice(0, 40));
+    bindInput('#pp-inst', v => S.passport.instrument = v.slice(0, 40));
+    bindInput('#pp-school', v => S.passport.school = v.slice(0, 60));
+    bindInput('#focus', v => P.focus = v.slice(0, 120));
+    document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.days[+b.dataset.day] = P.days[+b.dataset.day] ? 0 : 1; save(); logView(); });
+    document.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { S.checklist[c.dataset.chk] = c.checked; save(); });
+    save();
+  }
+
+  /* ================= SETTINGS ================= */
+  function settingsView() {
+    $('#view').innerHTML = `
+      <div class="card"><h2>⚙️ Settings</h2>
+        <label>Clef for reading notes
+          <select id="clef"><option value="treble">Treble clef (flute, clarinet, sax, trumpet, horn…)</option><option value="bass">Bass clef (trombone, euphonium, tuba, bassoon…)</option><option value="both">Both clefs, mixed</option></select></label>
+        <label>Steps needed to master a camp
+          <select id="target">${[6, 8, 10, 12, 15, 20].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" id="sound" ${S.settings.sound ? 'checked' : ''}> Sound on</label>
+        <button class="btn" id="test">🔊 Test the sound</button>
+      </div>
+      <div class="card"><h2>📲 Move my progress to another device</h2>
+        <p class="small muted">Copy this progress code, then paste it into the box on the other device and press Load.</p>
+        <textarea id="code" rows="3" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
+        <div class="row"><button class="btn" id="copy">Copy code</button></div>
+        <textarea id="paste" rows="3" placeholder="Paste a progress code here"></textarea>
+        <div class="row"><button class="btn" id="load">Load progress code</button></div>
+      </div>
+      <div class="card teacher"><h2>👩‍🏫 For teachers</h2>
+        <label class="chk"><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
+        <button class="btn danger" id="reset">Reset all progress on this device</button>
+        <h3>How the levels match SQA</h3>
+        <ul class="small">
+          <li><b>Base Camp & Forest Path</b> – National 3 music literacy and concepts (note values, treble/bass clef, f/p, steps, leaps, 4/4).</li>
+          <li><b>Ridge Trail</b> – National 4 (quavers, semiquavers, simple time, major/minor, Italian tempo terms) with the N5 scales and key signatures started early.</li>
+          <li><b>The Summit</b> – National 5 (tones/semitones, accidentals, chords C, G, F major and A minor, chords I IV V VI, perfect/imperfect cadences, compound time and the N5 concept list), matching the 40-mark, 45-minute listening paper.</li>
+        </ul>
+      </div>`;
+    $('#clef').value = S.settings.clef;
+    $('#target').value = String(S.settings.target);
+    $('#clef').onchange = e => { S.settings.clef = e.target.value; applySettings(); save(); };
+    $('#target').onchange = e => { S.settings.target = +e.target.value; save(); };
+    $('#sound').onchange = e => { S.settings.sound = e.target.checked; applySettings(); save(); };
+    $('#test').onclick = () => { Sound.unlock(); Sound.seq([60, 64, 67, 72].map(m => ({ m, d: 0.5 })), 120); };
+    $('#copy').onclick = () => { const t = $('#code'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } $('#copy').textContent = 'Copied ✓'; };
+    $('#load').onclick = () => {
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));
+        if (!data || typeof data !== 'object' || !data.stages) throw new Error();
+        modal('<h2>Load this progress?</h2><p>This will replace the progress saved on this device.</p>', [{ label: 'Yes, load it', primary: true, run: () => { S = Object.assign(DEFAULT(), data); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+      } catch (e) { modal('<h2>That code didn’t work</h2><p>Check you copied the whole code.</p>', [{ label: 'OK', primary: true }]); }
+    };
+    $('#unlock').onchange = e => { S.unlockAll = e.target.checked; save(); };
+    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+  }
+
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Musical Mountain Climb</title>
+<meta name="description" content="Climb from Base Camp to the National 5 summit: music theory and aural training with gear to collect.">
+<meta name="theme-color" content="#1d2a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Music Climb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Noto+Music&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 56 L26 18 L36 34 L42 26 L60 56 Z" fill="#8d99a6"/><path d="M26 18 L31 27 L27 25 L23 29 L21 26 Z" fill="#fff"/><path d="M42 26 L46 33 L42 31 L39 34Z" fill="#fff"/><line x1="26" y1="18" x2="26" y2="6" stroke="#ffd43b" stroke-width="2.5"/><path d="M26 6 L36 9 L26 12Z" fill="#e8590c"/></svg>
+    <div class="titles"><h1>The Musical Mountain Climb</h1><p id="hello"></p></div>
+    <nav>
+      <button data-nav="#map">🏔️ <span>Mountain</span></button>
+      <button data-nav="#kit">🎒 <span>Kit bag</span></button>
+      <button data-nav="#log">📓 <span>Logbook</span></button>
+      <button data-nav="#settings">⚙️ <span>Settings</span></button>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+<div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+<footer>Every great musician starts at Base Camp – keep climbing!</footer>
+<script src="js/audio.js"></script>
+<script src="js/notation.js"></script>
+<script src="js/content.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

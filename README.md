@@ -1,0 +1,45 @@
+# The Musical Mountain Climb (app)
+
+A pupil app based on the *Musical Mountain Climb* logbook (Base Camp → Forest Path → Ridge Trail → The Summit), taking pupils up to SQA National 5 Music level. Theory and aural (listening) camps, scaffolded help, gear to collect, and a checkpoint (Unit test) at the end of every level.
+
+## How pupils use it
+- **Mountain**: the map and route. Each level has camps (stages). Camps unlock one at a time.
+- **At a camp**: questions are generated fresh every time. Correct on your own = 1 step up the rope; correct with help or on a second try = ½ step. Reach the target (default 10 steps) to master the camp and earn its gear.
+- **Help (scaffolding)**: “🪢 Take it step by step” breaks a question into small steps (e.g. intervals: name the bottom note → name the top note → count the letters). “💡 Need a hint?” gives hints, and listening hints have example buttons (major vs minor, perfect vs imperfect cadence, “climb the scale” for intervals, beat lights for 3/4 vs 4/4).
+- **Checkpoint**: 10 questions from the level, no help, 8/10 to pass. Passing gives the level gear (Backpack, Compass, Climbing rope, Summit flag) and the band milestones from the logbook (Junior Band after Level 1, Senior Band after Level 3).
+- **Kit bag**: all the gear collected. **Logbook**: climber’s passport, the 5-5-10 practice tracker and the instrument checklist from the logbook.
+- **Settings**: treble/bass clef, steps needed per camp, sound, progress code (to move to another device), and a teacher “unlock everything” switch.
+
+All sounds are synthesised in the browser, so there are no audio files and it works offline. Progress is saved in the pupil’s browser only.
+
+## Levels and camps
+| Level | Camps | Level gear |
+|---|---|---|
+| 1 Base Camp | Note values 🥾 · Reading the stave 🗺️ · Echo the notes 🔦 · Clap it back ⛏️ | 🎒 Backpack + Junior Band |
+| 2 Forest Path | Beats in a bar (4/4) 🧤 · Rests & six notes 🧥 · Dynamics & signs 🥽 · Step or leap? 🔭 · Loud or quiet? ⛺ · Echo 4 notes & 2-bar rhythms 🍫 | 🧭 Compass |
+| 3 Ridge Trail | Scales & key signatures ⛑️ · Time signatures & dotted notes 🔗 · Italian terms 🏮 · Major or minor? 🕶️ · 3 or 4 beats? 🧣 · Quavers & dotted rhythms ⏱️ | 🪢 Climbing rope + Senior Band |
+| 4 The Summit | Tones, semitones & accidentals 🪝 · Intervals on the stave 🪜 · Intervals by ear 📻 · Chords & progressions 🛷 · Cadences by ear ⌚ · Simple & compound time 🧊 · Nat 5 concepts 📸 · Concepts by ear ☕ | 🚩 Summit flag (Peak Performer) |
+
+See `docs/Curriculum map.md` for how each camp matches the logbook and the SQA N3–N5 concept and literacy lists.
+
+## Folders
+```
+Musical Mountain Climb/
+  index.html            THE APP – built single file (do not edit by hand)
+  src/                  source: index.html, css/style.css, js/
+    js/audio.js         sound engine (Web Audio)
+    js/notation.js      draws staves, notes, rests, key signatures, keyboard
+    js/content.js       levels, camps, gear and all the question generators
+    js/app.js           screens, progress, scaffolding, checkpoints
+  tools/build.py        builds index.html from src/
+  docs/                 curriculum map + source documents (logbook scan, SQA N5 spec)
+  manifest.webmanifest, sw.js, icon.svg   install-as-an-app + offline support
+  streamlit_app.py, requirements.txt      Streamlit wrapper (same as the other apps)
+```
+
+## Making changes
+Edit files in `src/`, then run:
+```
+python3 tools/build.py
+```
+To change gear, camp names or the number of camps, edit the `L1`–`L4` lists and `LEVELS` near the end of `src/js/content.js`.

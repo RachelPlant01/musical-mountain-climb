@@ -1,0 +1,10 @@
+{
+  "name": "The Musical Mountain Climb",
+  "short_name": "Music Climb",
+  "description": "Climb from Base Camp to the National 5 summit: music theory and aural training with gear to collect.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef3f8",
+  "theme_color": "#1d2a4d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

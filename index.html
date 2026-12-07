@@ -1,0 +1,2271 @@
+<!doctype html>
+<!-- BUILT FILE: do not edit. Edit src/ and run python3 tools/build.py -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Musical Mountain Climb</title>
+<meta name="description" content="Climb from Base Camp to the National 5 summit: music theory and aural training with gear to collect.">
+<meta name="theme-color" content="#1d2a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Music Climb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8; --card:#fff; --paper:#fff; --ink:#1d2433; --muted:#5d6577; --line:#dde3ea;
+  --navy:#1d2a4d; --accent:#e8590c; --gold:#f59f00; --good:#2b8a3e; --bad:#c92a2a;
+  --theory:#1c7ed6; --aural:#ae3ec9; --mixed:#0c8599;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clef,.glyph{font-family:"Noto Music","Bravura","Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif}
+.ts{font-family:Georgia,"Times New Roman",serif}
+
+header{background:var(--navy);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header .wrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.25rem;font-weight:900}
+header p{margin:0;font-size:.8rem;opacity:.8}
+.titles{flex:1;min-width:180px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem}
+nav button.on{background:#fff;color:var(--navy)}
+@media(max-width:560px){nav button span{display:none} nav button{font-size:1.15rem;padding:6px 10px}}
+
+main{max-width:1180px;margin:0 auto;padding:14px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:18px 10px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+h2{margin:0 0 8px;font-size:1.25rem;font-weight:900}
+h3{margin:14px 0 8px;font-size:1.05rem;font-weight:900}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.btn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800}
+.btn:hover{border-color:#b8c2cc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.big{display:block;width:100%;padding:14px;font-size:1.05rem;margin-top:10px}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.btn.play{background:var(--navy);color:#fff;border-color:var(--navy);font-size:1.05rem;padding:11px 18px}
+.btn.help{background:#fff9db;border-color:#ffd43b}
+.btn.danger{border-color:#ffc9c9;color:var(--bad)}
+.btn[hidden]{display:none}
+
+/* ---------- map ---------- */
+.map-layout{display:grid;gap:14px}
+@media(min-width:900px){.map-layout{grid-template-columns:400px 1fr;align-items:start}}
+.map-card{padding:8px}
+.mountain{width:100%;height:auto;display:block;border-radius:12px}
+.camp.open{cursor:pointer}
+.camp.open:hover circle,.camp.open:hover rect{filter:brightness(1.08);stroke-width:3.5}
+.camp.locked{opacity:.75}
+.camp.cur circle,.camp.cur rect{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{stroke-width:6}}
+.climber{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.intro p{margin:4px 0 10px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.summit-msg{background:#fff3bf;border-radius:12px;padding:12px;font-weight:800;margin-top:10px}
+.level{border-left:6px solid var(--lc)}
+.level.locked{opacity:.7}
+.level-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.level-head h3{margin:0;color:var(--lc)}
+.when{font-size:.82rem;color:var(--muted)}
+.lgear{margin-left:auto;font-size:.85rem;font-weight:800;background:#f1f3f5;border-radius:999px;padding:2px 10px}
+.camps{display:grid;gap:8px;margin-top:10px}
+.camp-row{display:flex;align-items:center;gap:12px;text-align:left;background:#f8f9fa;border:2px solid transparent;border-radius:14px;padding:9px 12px;width:100%}
+.camp-row:not([disabled]):hover{border-color:var(--lc)}
+.camp-row[disabled]{opacity:.55;cursor:default}
+.camp-row.done{background:#fff9db}
+.camp-row.check{background:#eef2ff}
+.camp-row.check.done{background:#fff3bf}
+.cr-icon{font-size:1.5rem;width:34px;text-align:center;flex:none}
+.cr-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.cr-main small{color:var(--muted)}
+.cr-tag{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 8px;color:#fff;background:var(--theory);vertical-align:middle;white-space:nowrap}
+.cr-tag.aural{background:var(--aural)} .cr-tag.mixed{background:var(--mixed)}
+.mini-rope{display:block;height:6px;background:#e9ecef;border-radius:9px;margin-top:5px;overflow:hidden}
+.mini-rope i{display:block;height:100%;background:linear-gradient(90deg,#c08a3e,#f59f00)}
+
+/* ---------- stage ---------- */
+.stage-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.crumb{font-weight:900;color:var(--lc)}
+.stage-head{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stage-head h2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stage-head p{margin:2px 0}
+.sqa{font-size:.82rem;color:var(--muted)}
+.reward{display:flex;flex-direction:column;align-items:center;background:#f1f3f5;border-radius:14px;padding:8px 16px;min-width:150px;text-align:center;filter:grayscale(.85);opacity:.85}
+.reward.got{filter:none;opacity:1;background:#fff3bf}
+.gear-big{font-size:2.3rem;line-height:1.1}
+.reward small{color:var(--muted);font-size:.75rem}
+.rope{padding:12px 16px}
+.rope-bar{position:relative;height:18px;background:repeating-linear-gradient(45deg,#e9ecef 0 8px,#f1f3f5 8px 16px);border-radius:12px;margin:8px 30px 8px 6px}
+.rope-fill{height:100%;border-radius:12px;background:repeating-linear-gradient(45deg,#b07a35 0 7px,#d9a35a 7px 14px);transition:width .5s}
+.rope-climber{position:absolute;top:-11px;transform:translateX(-50%);font-size:1.5rem;transition:left .5s}
+.rope-goal{position:absolute;right:-30px;top:-8px;font-size:1.4rem}
+.rope-text{font-size:.92rem}
+
+.qcard{padding:18px}
+.prompt{font-size:1.18rem;font-weight:800;margin-bottom:10px}
+.prompt.small{font-size:1.05rem}
+.defn{font-weight:600;font-style:italic;background:#f8f9fa;border-radius:12px;padding:10px 14px;margin-top:8px}
+.tag{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;background:#e7f5ff;color:#1864ab;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:middle}
+.visual{display:flex;justify-content:center;margin:8px 0 12px;overflow-x:auto;color:var(--ink)}
+.visual svg{max-width:100%;height:auto}
+.play-row{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;margin:8px 0}
+@media(max-width:620px){.opts{grid-template-columns:repeat(min(var(--cols,2),2),minmax(0,1fr))}}
+.opts[style*="--cols:7"]{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:620px){.opts[style*="--cols:7"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font-weight:800;font-size:1.02rem;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--navy);background:#f8fbff}
+.opt svg{max-width:100%;height:auto}
+.opt.right{border-color:var(--good);background:#ebfbee}
+.opt.wrong{border-color:var(--bad);background:#fff5f5;opacity:.7}
+.opt[disabled]{cursor:default}
+.opt-letter{position:absolute;top:6px;left:9px;font-size:.8rem;font-weight:900;color:var(--muted)}
+.opt-sub{font-size:.8rem;color:#1864ab;font-weight:800}
+.tsig{display:inline-flex;flex-direction:column;line-height:1;font-family:Georgia,serif;font-size:1.5rem;font-weight:900}
+.fb{min-height:8px}
+.good{color:var(--good);font-weight:900;font-size:1.1rem}
+.bad{color:var(--bad);font-weight:800}
+.pill{display:inline-block;background:#ebfbee;border:1px solid #b2f2bb;border-radius:999px;padding:1px 9px;font-size:.85rem;margin-left:6px}
+.explain{margin-top:4px}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.spacer{flex:1}
+.step-box{border:2px dashed #ffd43b;background:#fffdf0;border-radius:16px;padding:12px 14px;margin:10px 0}
+.step-n{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:#e67700}
+.step-fb{min-height:6px}
+.done-steps{display:grid;gap:6px;margin:6px 0}
+.done{display:flex;gap:8px;align-items:flex-start;background:#f4fce3;border-radius:12px;padding:8px 12px}
+.done .tick{color:var(--good);font-weight:900}
+.hints{display:grid;gap:8px}
+.hint{background:#fff9db;border-radius:12px;padding:10px 14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mnemo{margin:6px 0}
+.mn-title{font-size:.88rem}
+.mn-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.mn-row span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--line);font-weight:900;padding:0 4px}
+.mn-row span.on{background:#ffd43b;border-color:#f59f00}
+.mn-row sub{font-size:.65rem;margin-left:2px;color:var(--muted)}
+.mn-row .arrow{color:var(--muted)}
+.beat-table{border-collapse:collapse;margin-top:6px}
+.beat-table td{padding:2px 8px;vertical-align:middle}
+.bbs{display:inline-flex;gap:3px}
+.bb{width:16px;height:16px;border-radius:4px;background:#74c0fc;display:inline-block}
+.bb.half{width:8px}
+.ladder div{padding:2px 0}
+.dyn{font-family:Georgia,serif;font-weight:900;font-size:1.15rem;display:inline-block;min-width:30px}
+.groups div{margin:3px 0}
+.defs{margin:0;padding-left:18px}
+.big-acc{font-family:"Noto Music","Apple Symbols","Segoe UI Symbol",serif;font-size:1.4rem}
+.lights{display:grid;gap:6px;margin-top:8px}
+.lrow{display:flex;gap:8px;align-items:center}
+.light{width:16px;height:16px;border-radius:50%;background:#ffd43b;box-shadow:0 0 8px #ffd43b;animation:pop .25s}
+.light.big{width:28px;height:28px;background:#e8590c;box-shadow:0 0 10px #e8590c}
+@keyframes pop{from{transform:scale(.2)}}
+.climb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cstep{width:32px;height:32px;border-radius:8px;background:#d3f9d8;border:2px solid #69db7c;display:flex;align-items:center;justify-content:center;font-weight:900;animation:pop .25s}
+.keys{max-width:100%}
+.cp-progress{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef2ff;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:.92rem}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#dee2e6;display:inline-block}
+.dots i.y{background:var(--good)} .dots i.n{background:var(--bad)} .dots i.c{background:var(--navy)}
+
+/* ---------- modal & confetti ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,20,35,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.modal-card{background:#fff;border-radius:22px;max-width:460px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.modal-btns{display:grid;gap:8px;margin-top:14px}
+.gear-pop{font-size:4.5rem;animation:gearpop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gearpop{from{transform:scale(0) rotate(-30deg)}}
+.milestone{background:var(--navy);color:#ffd43b;font-weight:900;border-radius:12px;padding:10px;margin:10px 0}
+.weak{text-align:left;display:inline-block}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+
+/* ---------- kit bag ---------- */
+.kit-level h3{color:var(--lc);margin-top:0}
+.kit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.kit{background:#f1f3f5;border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;filter:grayscale(1);opacity:.6}
+.kit.got{filter:none;opacity:1;background:#fff9db}
+.kit span{font-size:2.2rem}
+.kit small{color:var(--muted);font-size:.75rem}
+.kit.big{border:2px solid var(--lc)}
+
+/* ---------- logbook & settings ---------- */
+label{display:block;margin:8px 0;font-weight:700}
+label input:not([type=checkbox]),label select,textarea{display:block;width:100%;margin-top:4px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-weight:600}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+label.chk input{margin-top:4px;width:18px;height:18px;flex:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;font-weight:800;display:flex;flex-direction:column;align-items:center}
+.day span{height:22px;font-size:1.1rem;color:var(--good)}
+.day.on{background:#ebfbee;border-color:#8ce99a}
+.past{border-collapse:collapse;width:100%;font-size:.9rem}
+.past td,.past th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+.checklist{display:grid;gap:2px}
+.row{display:flex;gap:8px;margin:6px 0 12px}
+textarea{font-family:ui-monospace,monospace;font-size:.75rem}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 56 L26 18 L36 34 L42 26 L60 56 Z" fill="#8d99a6"/><path d="M26 18 L31 27 L27 25 L23 29 L21 26 Z" fill="#fff"/><path d="M42 26 L46 33 L42 31 L39 34Z" fill="#fff"/><line x1="26" y1="18" x2="26" y2="6" stroke="#ffd43b" stroke-width="2.5"/><path d="M26 6 L36 9 L26 12Z" fill="#e8590c"/></svg>
+    <div class="titles"><h1>The Musical Mountain Climb</h1><p id="hello"></p></div>
+    <nav>
+      <button data-nav="#map">🏔️ <span>Mountain</span></button>
+      <button data-nav="#kit">🎒 <span>Kit bag</span></button>
+      <button data-nav="#log">📓 <span>Logbook</span></button>
+      <button data-nav="#settings">⚙️ <span>Settings</span></button>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+<div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+<footer>Every great musician starts at Base Camp – keep climbing!</footer>
+<script>
+/* =====================================================================
+   Musical Mountain Climb — sound engine (Web Audio, no files needed)
+   Every aural question is synthesised here, so the app works offline.
+   ===================================================================== */
+const Sound = (() => {
+  let ctx = null, master = null;
+  let live = [];      // oscillators currently scheduled (so Stop works)
+  let timers = [];    // setTimeouts for visual cues
+  let enabled = true;
+
+  function ac() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = 0.55;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -8; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function stop() {
+    live.forEach(o => { try { o.stop(); } catch (e) {} });
+    live = [];
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  /* One "piano-ish" note. start/dur in seconds from now. */
+  function tone(midi, start, dur, o = {}) {
+    if (!enabled) return;
+    const c = ac();
+    const t0 = c.currentTime + 0.05 + start;
+    const vol = o.vol == null ? 0.5 : o.vol;
+    const g = c.createGain(); g.connect(master);
+    const o1 = c.createOscillator(); o1.type = o.wave || 'triangle';
+    const o2 = c.createOscillator(); o2.type = 'sine';
+    const g2 = c.createGain(); g2.gain.value = 0.18;
+    o1.frequency.setValueAtTime(mtof(midi), t0);
+    o2.frequency.setValueAtTime(mtof(midi) * 2, t0);
+    if (o.glideTo != null) {
+      o1.frequency.linearRampToValueAtTime(mtof(o.glideTo), t0 + dur * 0.92);
+      o2.frequency.linearRampToValueAtTime(mtof(o.glideTo) * 2, t0 + dur * 0.92);
+    }
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.setTargetAtTime(vol * (o.sustain == null ? 0.45 : o.sustain), t0 + 0.02, Math.max(0.05, dur * 0.35));
+    const end = t0 + Math.max(0.06, dur);
+    g.gain.setTargetAtTime(0.0001, end - 0.03, 0.025);
+    o1.start(t0); o2.start(t0); o1.stop(end + 0.25); o2.stop(end + 0.25);
+    live.push(o1, o2);
+  }
+
+  /* Metronome tick / woodblock. */
+  function tick(start, accent = false, vol = 0.35) {
+    if (!enabled) return;
+    const c = ac();
+    const t0 = c.currentTime + 0.05 + start;
+    const o = c.createOscillator(); o.type = 'square';
+    o.frequency.value = accent ? 1650 : 1100;
+    const g = c.createGain(); g.connect(master);
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = accent ? 1650 : 1100;
+    o.connect(f); f.connect(g);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(accent ? vol * 1.4 : vol, t0 + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+    o.start(t0); o.stop(t0 + 0.08);
+    live.push(o);
+  }
+
+  function later(fn, secs) { timers.push(setTimeout(fn, Math.max(0, secs * 1000 + 50))); }
+
+  /* Play a melody. notes: [{m: midi|null (rest), d: beats, vol, stacc, glide, chord:[midis]}] */
+  function seq(notes, bpm = 90, opts = {}) {
+    stop();
+    const beat = 60 / bpm;
+    let t = opts.delay || 0;
+    notes.forEach(n => {
+      const len = n.d * beat;
+      const sounding = n.stacc ? Math.min(len * 0.35, 0.18) : len * (opts.legato ? 1.0 : 0.9);
+      const v = n.vol == null ? (opts.vol == null ? 0.5 : opts.vol) : n.vol;
+      if (n.m != null) tone(n.m, t, sounding, { vol: v, glideTo: n.glide, wave: opts.wave });
+      if (n.chord) n.chord.forEach(m => tone(m, t, sounding, { vol: v * 0.7, wave: opts.wave }));
+      if (n.cue) later(n.cue, t);
+      t += len;
+    });
+    return t;
+  }
+
+  /* Several independent lines at once: lines = [[notes], [notes]] */
+  function parts(lines, bpm = 90, opts = {}) {
+    stop();
+    const beat = 60 / bpm;
+    let longest = 0;
+    lines.forEach(line => {
+      let t = opts.delay || 0;
+      line.forEach(n => {
+        const len = n.d * beat;
+        const sounding = n.stacc ? Math.min(len * 0.35, 0.18) : len * 0.92;
+        if (n.m != null) tone(n.m, t, sounding, { vol: n.vol == null ? 0.42 : n.vol, glideTo: n.glide });
+        if (n.chord) n.chord.forEach(m => tone(m, t, sounding, { vol: (n.vol == null ? 0.42 : n.vol) * 0.7 }));
+        t += len;
+      });
+      longest = Math.max(longest, t);
+    });
+    return longest;
+  }
+
+  /* Chords one after another: [{ms:[midis], d}] */
+  function chords(list, bpm = 70) {
+    stop();
+    const beat = 60 / bpm;
+    let t = 0;
+    list.forEach(ch => {
+      const len = ch.d * beat;
+      ch.ms.forEach((m, i) => tone(m, t, len * 0.95, { vol: i === 0 ? 0.42 : 0.3 }));
+      t += len;
+    });
+    return t;
+  }
+
+  /* A rhythm on one pitch, with a one-bar count-in and a quiet metronome. */
+  function rhythm(durs, bpm = 80, o = {}) {
+    stop();
+    const beat = 60 / bpm;
+    const perBar = o.beats || 4;
+    let t = 0;
+    if (o.countIn !== false) {
+      for (let i = 0; i < perBar; i++) {
+        tick(t, i === 0, 0.4);
+        if (o.onCount) { const k = i + 1; later(() => o.onCount('count', k), t); }
+        t += beat;
+      }
+    }
+    const startRhythm = t;
+    const total = durs.reduce((a, d) => a + Math.abs(d.d || d), 0);
+    if (o.metro !== false) {
+      for (let b = 0; b < total; b++) {
+        tick(startRhythm + b * beat, b % perBar === 0, o.loudMetro ? 0.35 : 0.12);
+        if (o.onCount) { const k = (b % perBar) + 1; later(() => o.onCount('beat', k), startRhythm + b * beat); }
+      }
+    }
+    durs.forEach(x => {
+      const d = x.d || x;
+      const rest = x.rest;
+      if (!rest) tone(o.pitch || 67, t, d * beat * 0.88, { vol: 0.55, sustain: 0.6 });
+      t += d * beat;
+    });
+    return t;
+  }
+
+  return {
+    stop, tone, tick, seq, parts, chords, rhythm, later,
+    unlock: ac,
+    setEnabled(v) { enabled = v; if (!v) stop(); },
+    get enabled() { return enabled; }
+  };
+})();
+
+</script>
+<script>
+/* =====================================================================
+   Musical Mountain Climb — notation drawing (inline SVG, no images)
+   Pitches are written like "C4", "F#4", "Bb3" (C4 = middle C).
+   Durations are in crotchet beats: 4 semibreve, 3 dotted minim, 2 minim,
+   1.5 dotted crotchet, 1 crotchet, .75 dotted quaver, .5 quaver, .25 semiquaver.
+   ===================================================================== */
+const Notation = (() => {
+  const LI = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const LETTERS = 'CDEFGAB';
+  const BOTTOM = { treble: 30, bass: 18 };   // diatonic index of the bottom line (E4 / G2)
+  const LINE_Y = [40, 50, 60, 70, 80];       // staff lines, top to bottom
+  const MID_Y = 60;
+  const INK = 'currentColor';
+
+  function parse(p) {
+    const m = /^([A-G])(#|b|n)?(-?\d)$/.exec(p);
+    if (!m) throw new Error('Bad pitch ' + p);
+    return { L: m[1], acc: m[2] || '', oct: +m[3] };
+  }
+  const diat = p => { const q = parse(p); return q.oct * 7 + LI[q.L]; };
+  const midi = p => { const q = parse(p); return 12 * (q.oct + 1) + SEMI[q.L] + (q.acc === '#' ? 1 : q.acc === 'b' ? -1 : 0); };
+  const fromDiat = i => LETTERS[((i % 7) + 7) % 7] + Math.floor(i / 7);
+  const letter = p => parse(p).L;
+
+  function yOf(idx, clef) { return 80 - (idx - BOTTOM[clef]) * 5; }
+
+  /* ---------- small glyph helpers ---------- */
+  function head(x, y, d, col) {
+    const open = d >= 2;
+    if (d >= 4) {
+      return `<ellipse cx="${x}" cy="${y}" rx="7.4" ry="4.7" fill="none" stroke="${col}" stroke-width="2.6" transform="rotate(-12 ${x} ${y})"/>`;
+    }
+    return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${open ? 'var(--paper,#fff)' : col}" stroke="${col}" stroke-width="${open ? 2 : 1}"/>`;
+  }
+  function flag(sx, sy, up, n, col) {
+    let s = '';
+    for (let k = 0; k < n; k++) {
+      const o = k * 7;
+      s += up
+        ? `<path d="M${sx - 0.8} ${sy + o} c0 6 11 9 10 22 c1 -8 -4 -12 -10 -13z" fill="${col}"/>`
+        : `<path d="M${sx - 0.8} ${sy - o} c0 -6 11 -9 10 -22 c1 8 -4 12 -10 13z" fill="${col}"/>`;
+    }
+    return s;
+  }
+  function restGlyph(x, d, col) {
+    const base = d >= 4 ? 4 : d >= 2 ? 2 : d >= 1 ? 1 : d >= 0.5 ? 0.5 : 0.25;
+    let s = '';
+    if (base === 4) s = `<rect x="${x - 7}" y="50" width="14" height="5.5" fill="${col}"/>`;
+    else if (base === 2) s = `<rect x="${x - 7}" y="54.5" width="14" height="5.5" fill="${col}"/>`;
+    else if (base === 1) s = `<path d="M${x - 3} ${44} l7 8 l-5.5 6.5 l6.5 7.5 c-5 -2 -8.5 0.5 -5 5.5 c-7 -4 -6 -11 0.5 -9.5 l-6.5 -7 l5.5 -6 z" fill="${col}"/>`;
+    else {
+      const n = base === 0.5 ? 1 : 2;
+      for (let k = 0; k < n; k++) {
+        const yy = 55 + k * 8;
+        s += `<circle cx="${x - 3 - k * 2}" cy="${yy}" r="2.7" fill="${col}"/>`;
+        s += `<path d="M${x - 3 - k * 2} ${yy + 2} Q${x + 1 - k * 2} ${yy + 2} ${x + 5 - k * 2} ${yy - 3}" stroke="${col}" stroke-width="1.8" fill="none"/>`;
+      }
+      s += `<line x1="${x + 5}" y1="${52}" x2="${x - 2 - n * 2}" y2="${74 + (n - 1) * 6}" stroke="${col}" stroke-width="1.8"/>`;
+    }
+    const dotted = [3, 1.5, 0.75].includes(d);
+    if (dotted) s += `<circle cx="${x + 11}" cy="55" r="2.2" fill="${col}"/>`;
+    return s;
+  }
+  function accGlyph(x, y, acc, col) {
+    const st = `stroke="${col}" fill="none" stroke-linecap="butt"`;
+    if (acc === '#') return `<g ${st}><line x1="${x - 2.6}" y1="${y - 10}" x2="${x - 2.6}" y2="${y + 11}" stroke-width="1.4"/><line x1="${x + 2.6}" y1="${y - 11}" x2="${x + 2.6}" y2="${y + 10}" stroke-width="1.4"/><line x1="${x - 6}" y1="${y - 2}" x2="${x + 6}" y2="${y - 5.5}" stroke-width="3"/><line x1="${x - 6}" y1="${y + 5.5}" x2="${x + 6}" y2="${y + 2}" stroke-width="3"/></g>`;
+    if (acc === 'b') return `<g><line x1="${x - 3.5}" y1="${y - 15}" x2="${x - 3.5}" y2="${y + 5}" stroke="${col}" stroke-width="1.5"/><path d="M${x - 3.5} ${y + 5} C${x + 7} ${y - 1} ${x + 6} ${y - 8} ${x - 3.5} ${y - 2.5}" stroke="${col}" stroke-width="2.2" fill="none"/></g>`;
+    return `<g ${st}><line x1="${x - 3}" y1="${y - 11}" x2="${x - 3}" y2="${y + 5}" stroke-width="1.4"/><line x1="${x + 3}" y1="${y - 5}" x2="${x + 3}" y2="${y + 11}" stroke-width="1.4"/><line x1="${x - 3}" y1="${y - 2}" x2="${x + 3}" y2="${y - 4}" stroke-width="3"/><line x1="${x - 3}" y1="${y + 5}" x2="${x + 3}" y2="${y + 3}" stroke-width="3"/></g>`;
+  }
+  function clefGlyph(clef) {
+    if (clef === 'treble') return `<text x="6" y="88" font-size="66" class="clef" fill="${INK}">𝄞</text>`;
+    if (clef === 'bass') return `<text x="7" y="75" font-size="40" class="clef" fill="${INK}">𝄢</text>`;
+    return '';
+  }
+
+  const SHARP_POS = [38, 35, 39, 36, 33, 37, 34];
+  const FLAT_POS = [34, 37, 33, 36, 32, 35, 31];
+  function keySig(x, n, clef) {
+    let s = '';
+    const shift = clef === 'bass' ? -14 : 0;
+    const list = n > 0 ? SHARP_POS : FLAT_POS;
+    for (let i = 0; i < Math.abs(n); i++) {
+      const y = yOf(list[i] + shift, clef);
+      s += accGlyph(x + 6 + i * 11, y, n > 0 ? '#' : 'b', INK);
+    }
+    return s;
+  }
+  function timeSig(x, ts, perc) {
+    if (ts === 'C') return `<text x="${x + 8}" y="68" font-size="30" font-weight="700" text-anchor="middle" class="ts" fill="${INK}">C</text>`;
+    const top = perc ? 54 : 58, bot = perc ? 74 : 78;
+    return `<text x="${x + 8}" y="${top}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[0]}</text>` +
+           `<text x="${x + 8}" y="${bot}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[1]}</text>`;
+  }
+
+  /* ---------- main stave renderer ----------
+     o.clef: 'treble' | 'bass' | 'perc' (rhythm on one line)
+     o.key: number of sharps (+) or flats (-)
+     o.time: [4,4] etc.
+     o.notes: [{p:'C4', d:1, rest, acc, chord:['C4','E4','G4'], col, label, missing, stacc}]
+              or barline objects {bar:1} {dbl:1} {fin:1} {repEnd:1} {repStart:1} {gap:n}
+     o.beatLen: beat length for beaming (1 simple, 1.5 compound)
+     o.scale: size multiplier
+  */
+  function staff(o = {}) {
+    const clef = o.clef || 'treble';
+    const perc = clef === 'perc';
+    const items = o.notes || [];
+    let x = perc ? 10 : 54;
+    let pre = '';
+    if (!perc && o.key) { pre += keySig(x, o.key, clef); x += Math.abs(o.key) * 11 + 8; }
+    if (o.time) { pre += timeSig(x, o.time, perc); x += 26; }
+    x += o.time || o.key ? 14 : 22;
+
+    const beatLen = o.beatLen || (o.time && o.time[1] === 8 ? 1.5 : 1);
+    const laid = [];
+    let pos = 0;
+    items.forEach(it => {
+      if (it.bar || it.dbl || it.fin || it.repEnd || it.repStart || it.gap) {
+        laid.push(Object.assign({}, it, { x }));
+        x += it.gap ? it.gap : it.repStart ? 22 : 14;
+        if (it.bar || it.dbl) pos = Math.ceil(pos - 1e-6);
+        return;
+      }
+      const d = it.d || 1;
+      const accW = it.acc ? 12 : 0;
+      x += accW;
+      const w = it.w || o.spacing || Math.round(22 + 18 * Math.sqrt(d) + (it.label ? 6 : 0));
+      laid.push(Object.assign({}, it, { x, d, start: pos }));
+      x += w;
+      pos += d;
+    });
+    const width = Math.max(o.minWidth || 0, x + 10);
+
+    // beaming: consecutive non-rest notes shorter than a crotchet inside one beat
+    let groups = [], cur = [];
+    const flush = () => { if (cur.length >= 2) groups.push(cur); else if (cur.length === 1) cur[0].single = true; cur = []; };
+    laid.forEach((it, i) => {
+      const isShort = it.d && !it.rest && !it.missing && it.d < 1 && !it.noBeam;
+      if (!isShort) { flush(); return; }
+      if (cur.length && Math.floor(cur[0].start / beatLen + 1e-6) !== Math.floor(it.start / beatLen + 1e-6)) flush();
+      cur.push(it);
+    });
+    flush();
+    groups.forEach((g, gi) => g.forEach(n => n.group = gi));
+
+    const mid = perc ? 0 : BOTTOM[clef] + 4;
+    const posY = p => perc ? MID_Y : yOf(diat(p), clef);
+    const stemUp = it => {
+      if (perc) return true;
+      if (it.stem) return it.stem === 'up';
+      const ps = it.chord || [it.p];
+      const avg = ps.reduce((a, p) => a + diat(p), 0) / ps.length;
+      return avg < mid;
+    };
+
+    let body = '';
+    // staff lines
+    if (perc) body += `<line x1="4" y1="${MID_Y}" x2="${width - 4}" y2="${MID_Y}" stroke="${INK}" stroke-width="1.2"/>`;
+    else LINE_Y.forEach(y => body += `<line x1="4" y1="${y}" x2="${width - 4}" y2="${y}" stroke="${INK}" stroke-width="1.1"/>`);
+    if (!perc) body += clefGlyph(clef);
+    body += pre;
+
+    // group stems/beams (drawn first so heads sit on top)
+    groups.forEach(g => {
+      const up = (() => {
+        if (perc) return true;
+        const avg = g.reduce((a, n) => a + diat(n.p), 0) / g.length;
+        return avg < mid;
+      })();
+      const ys = g.map(n => posY(n.p));
+      const beamY = up ? Math.min(...ys) - 32 : Math.max(...ys) + 32;
+      const sx = n => up ? n.x + 5.6 : n.x - 5.6;
+      const col = g[0].col || INK;
+      g.forEach((n, i) => {
+        body += `<line x1="${sx(n)}" y1="${posY(n.p)}" x2="${sx(n)}" y2="${beamY}" stroke="${n.col || INK}" stroke-width="1.6"/>`;
+        n.drawnStem = true;
+      });
+      const x1 = sx(g[0]) - 0.8, x2 = sx(g[g.length - 1]) + 0.8;
+      body += `<rect x="${x1}" y="${up ? beamY : beamY - 5}" width="${x2 - x1}" height="5" fill="${col}"/>`;
+      // secondary beams for semiquavers
+      const sy = up ? beamY + 8 : beamY - 13;
+      g.forEach((n, i) => {
+        if (n.d > 0.25 + 1e-6) return;
+        const nxt = g[i + 1], prv = g[i - 1];
+        if (nxt && nxt.d <= 0.25 + 1e-6) body += `<rect x="${sx(n) - 0.8}" y="${sy}" width="${sx(nxt) - sx(n) + 1.6}" height="5" fill="${col}"/>`;
+        else if (!(prv && prv.d <= 0.25 + 1e-6)) {
+          const toRight = !!nxt;
+          const xs = toRight ? sx(n) - 0.8 : sx(n) - 9;
+          body += `<rect x="${xs}" y="${sy}" width="${9.8}" height="5" fill="${col}"/>`;
+        }
+      });
+    });
+
+    laid.forEach(it => {
+      const col = it.col || INK;
+      if (it.bar) { body += `<line x1="${it.x - 6}" y1="${perc ? 48 : 40}" x2="${it.x - 6}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.dbl) { body += `<line x1="${it.x - 8}" y1="${perc ? 48 : 40}" x2="${it.x - 8}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="${perc ? 48 : 40}" x2="${it.x - 4}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.fin) { body += `<line x1="${it.x - 9}" y1="${perc ? 48 : 40}" x2="${it.x - 9}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="${perc ? 48 : 40}" width="4.5" height="${perc ? 24 : 40}" fill="${INK}"/>`; return; }
+      if (it.repEnd) { body += `<circle cx="${it.x - 16}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x - 16}" cy="65" r="2.4" fill="${INK}"/><line x1="${it.x - 11}" y1="40" x2="${it.x - 11}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 8}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
+      if (it.repStart) { body += `<rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/><line x1="${it.x + 1}" y1="40" x2="${it.x + 1}" y2="80" stroke="${INK}" stroke-width="1.3"/><circle cx="${it.x + 6}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x + 6}" cy="65" r="2.4" fill="${INK}"/>`; return; }
+      if (it.gap) return;
+
+      if (it.missing) {
+        body += `<rect x="${it.x - 11}" y="${perc ? 44 : 38}" width="24" height="${perc ? 32 : 44}" rx="5" fill="none" stroke="var(--accent,#d9480f)" stroke-width="2" stroke-dasharray="4 3"/>` +
+                `<text x="${it.x + 1}" y="${perc ? 67 : 67}" font-size="18" font-weight="800" text-anchor="middle" fill="var(--accent,#d9480f)">?</text>`;
+        if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
+        return;
+      }
+      if (it.rest) {
+        body += restGlyph(it.x, it.d, col);
+        if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
+        return;
+      }
+      const ps = it.chord || [it.p];
+      const up = stemUp(it);
+      const ysAll = ps.map(posY);
+      // ledger lines
+      if (!perc) {
+        const b = BOTTOM[clef], t = b + 8;
+        ps.forEach(p => {
+          const idx = diat(p);
+          for (let k = b - 2; k >= idx; k -= 2) body += `<line x1="${it.x - 11}" y1="${yOf(k, clef)}" x2="${it.x + 11}" y2="${yOf(k, clef)}" stroke="${INK}" stroke-width="1.2"/>`;
+          for (let k = t + 2; k <= idx; k += 2) body += `<line x1="${it.x - 11}" y1="${yOf(k, clef)}" x2="${it.x + 11}" y2="${yOf(k, clef)}" stroke="${INK}" stroke-width="1.2"/>`;
+        });
+      }
+      // stem
+      if (it.d < 4 && !it.drawnStem) {
+        const sx = up ? it.x + 5.6 : it.x - 5.6;
+        const yTop = Math.min(...ysAll), yBot = Math.max(...ysAll);
+        const y1 = up ? yBot : yTop;
+        const y2 = up ? yTop - 34 : yBot + 34;
+        body += `<line x1="${sx}" y1="${y1}" x2="${sx}" y2="${y2}" stroke="${col}" stroke-width="1.6"/>`;
+        if (it.d < 1) body += flag(sx, y2, up, it.d <= 0.25 + 1e-6 ? 2 : 1, col);
+      }
+      ps.forEach((p, k) => {
+        const y = ysAll[k];
+        body += head(it.x, y, it.d, col);
+        const acc = it.chord ? null : it.acc;
+        if (acc) body += accGlyph(it.x - 17, y, acc, col);
+        if ([3, 1.5, 0.75].includes(it.d)) {
+          const onLine = perc ? true : ((diat(p) - BOTTOM[clef]) % 2 === 0);
+          body += `<circle cx="${it.x + 11}" cy="${onLine ? y - 4 : y}" r="2.3" fill="${col}"/>`;
+        }
+      });
+      if (it.stacc) body += `<circle cx="${it.x}" cy="${up ? Math.max(...ysAll) + 10 : Math.min(...ysAll) - 10}" r="2.1" fill="${col}"/>`;
+      if (it.accent) body += `<path d="M${it.x - 7} ${up ? Math.max(...ysAll) + 9 : Math.min(...ysAll) - 15} l14 3.5 l-14 3.5" stroke="${col}" stroke-width="1.6" fill="none"/>`;
+      if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
+    });
+
+    const sc = o.scale || 1;
+    const top = perc ? 22 : -8, h = perc ? 100 : 130;
+    return `<svg class="stave" viewBox="0 ${top} ${width} ${h}" width="${Math.round(width * sc)}" height="${Math.round(h * sc)}" role="img" aria-label="${o.aria || 'music notation'}">${body}</svg>`;
+  }
+
+  /* ---------- signs & symbols ---------- */
+  function symbol(name, sc = 1) {
+    const w = 120, h = 60;
+    let s = '';
+    const serif = `font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700"`;
+    const dyn = { p: 'p', f: 'f', mp: 'mp', mf: 'mf', pp: 'pp', ff: 'ff', sfz: 'sfz' };
+    if (dyn[name]) s = `<text x="60" y="42" font-size="36" text-anchor="middle" ${serif} fill="${INK}">${dyn[name]}</text>`;
+    else if (name === 'cresc') s = `<path d="M15 30 L105 16 M15 30 L105 44" stroke="${INK}" stroke-width="2.4" fill="none"/>`;
+    else if (name === 'dim') s = `<path d="M15 16 L105 30 M15 44 L105 30" stroke="${INK}" stroke-width="2.4" fill="none"/>`;
+    else if (name === 'pause') s = `<path d="M38 42 A22 22 0 0 1 82 42" stroke="${INK}" stroke-width="3" fill="none"/><circle cx="60" cy="37" r="3.6" fill="${INK}"/>`;
+    else if (name === 'repeat') return staff({ clef: 'treble', notes: [{ p: 'G4', d: 1 }, { p: 'A4', d: 1 }, { repEnd: 1 }], minWidth: 150, scale: sc * 0.85 });
+    else if (name === 'double') return staff({ clef: 'treble', notes: [{ p: 'E4', d: 2 }, { p: 'C4', d: 2 }, { dbl: 1 }], minWidth: 150, scale: sc * 0.85 });
+    else if (name === 'final') return staff({ clef: 'treble', notes: [{ p: 'D4', d: 2 }, { p: 'C4', d: 2 }, { fin: 1 }], minWidth: 150, scale: sc * 0.85 });
+    else if (name === 'stacc') return staff({ clef: 'treble', notes: [{ p: 'G4', d: 1, stacc: 1 }, { p: 'A4', d: 1, stacc: 1 }, { p: 'B4', d: 1, stacc: 1 }], minWidth: 150, scale: sc * 0.85 });
+    else if (name === 'slur') {
+      const sv = staff({ clef: 'treble', notes: [{ p: 'E4', d: 1 }, { p: 'F4', d: 1 }, { p: 'G4', d: 1 }], minWidth: 150, scale: sc * 0.85 });
+      return sv.replace('</svg>', `<path d="M60 92 Q96 108 132 92" stroke="${INK}" stroke-width="2" fill="none"/></svg>`);
+    }
+    else if (name === 'accent') return staff({ clef: 'treble', notes: [{ p: 'G4', d: 1, accent: 1 }, { p: 'G4', d: 1, accent: 1 }], minWidth: 130, scale: sc * 0.85 });
+    else if (name === 'firstsecond') {
+      return `<svg class="stave" viewBox="0 0 220 70" width="${220 * sc}" height="${70 * sc}"><path d="M10 26 V12 H100" stroke="${INK}" stroke-width="1.6" fill="none"/><text x="16" y="25" font-size="13" font-weight="700" fill="${INK}">1.</text><path d="M115 26 V12 H205" stroke="${INK}" stroke-width="1.6" fill="none"/><text x="121" y="25" font-size="13" font-weight="700" fill="${INK}">2.</text>${[36, 44, 52, 60, 68].map(y => `<line x1="4" y1="${y}" x2="216" y2="${y}" stroke="${INK}" stroke-width="1"/>`).join('')}<rect x="98" y="36" width="4" height="32" fill="${INK}"/><circle cx="91" cy="48" r="2.2" fill="${INK}"/><circle cx="91" cy="56" r="2.2" fill="${INK}"/></svg>`;
+    }
+    return `<svg class="sym" viewBox="0 0 ${w} ${h}" width="${w * sc}" height="${h * sc}">${s}</svg>`;
+  }
+
+  /* ---------- piano keyboard (for tones & semitones) ---------- */
+  function keyboard(o = {}) {
+    const from = o.from || 60, to = o.to || 76;   // midi range (start on C or F ideally)
+    const hl = o.highlight || {};                  // {midi: colour}
+    const labels = o.labels || {};                 // {midi: text}
+    const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+    const W = 26, H = 96, BW = 16, BH = 60;
+    let whites = [], blacks = [];
+    let wx = 0;
+    for (let m = from; m <= to; m++) {
+      if (!isBlack(m)) { whites.push({ m, x: wx }); wx += W; }
+      else blacks.push({ m, x: wx - BW / 2 });
+    }
+    let s = '';
+    whites.forEach(k => {
+      s += `<rect x="${k.x + 1}" y="1" width="${W - 2}" height="${H}" rx="3" fill="${hl[k.m] || '#fff'}" stroke="#333" stroke-width="1.2"/>`;
+      if (labels[k.m]) s += `<text x="${k.x + W / 2}" y="${H - 8}" font-size="12" font-weight="800" text-anchor="middle" fill="#222">${labels[k.m]}</text>`;
+    });
+    blacks.forEach(k => {
+      s += `<rect x="${k.x + 1}" y="1" width="${BW}" height="${BH}" rx="2" fill="${hl[k.m] || '#222'}" stroke="#111" stroke-width="1"/>`;
+      if (labels[k.m]) s += `<text x="${k.x + 1 + BW / 2}" y="${BH - 6}" font-size="10" font-weight="800" text-anchor="middle" fill="${hl[k.m] ? '#111' : '#fff'}">${labels[k.m]}</text>`;
+    });
+    return `<svg class="keys" viewBox="0 0 ${wx + 2} ${H + 3}" width="${(wx + 2) * (o.scale || 1)}" height="${(H + 3) * (o.scale || 1)}">${s}</svg>`;
+  }
+
+  return { staff, symbol, keyboard, parse, diat, midi, fromDiat, letter, BOTTOM, LETTERS };
+})();
+
+</script>
+<script>
+/* =====================================================================
+   Musical Mountain Climb — the climbing route
+   Levels, camps (stages), gear, and the question generators.
+   Based on the "Musical Mountain Climb" pupil logbook (Base Camp →
+   Forest Path → Ridge Trail → Summit) and the SQA National 5 Music
+   course specification (concept lists N3–N5 and music literacy, v3.2).
+
+   Each generator returns a question:
+   { prompt, visual, play, playLabel, options, answer, cols,
+     hints:[html | {html, acts:[{label, run(el)}]}],
+     steps:[{prompt, visual, options, answer, done}],   ← scaffolded route
+     explain, reveal }
+   ===================================================================== */
+const Content = (() => {
+  const N = Notation;
+  const cfg = { clef: 'treble' };            // set by the app from Settings
+
+  /* ---------------- helpers ---------------- */
+  const R = {
+    int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+    pick: a => a[Math.floor(Math.random() * a.length)],
+    shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    sample: (a, n) => R.shuffle(a).slice(0, n),
+    chance: p => Math.random() < p
+  };
+  const O = (answer, pool, n = 4) => R.shuffle([answer, ...R.sample([...new Set(pool)].filter(x => x !== answer), n - 1)]);
+  const clefNow = () => cfg.clef === 'both' ? R.pick(['treble', 'bass']) : cfg.clef;
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const ABC = ['A', 'B', 'C', 'D'];
+  const nice = p => p.replace('#', '♯').replace(/([A-G])b/, '$1♭').replace(/\d/, '');
+
+  const NAMES = { 4: 'semibreve', 3: 'dotted minim', 2: 'minim', 1.5: 'dotted crotchet', 1: 'crotchet', 0.75: 'dotted quaver', 0.5: 'quaver', 0.25: 'semiquaver' };
+  const beatsWord = d => ({ 1: '1 beat', 0.5: '½ a beat', 0.25: '¼ of a beat', 1.5: '1½ beats', 0.75: '¾ of a beat' }[d] || d + ' beats');
+  function beatBoxes(d) {
+    let s = '';
+    for (let i = 0; i < Math.floor(d + 1e-6); i++) s += '<span class="bb"></span>';
+    const f = d - Math.floor(d + 1e-6);
+    if (f > 0.4) s += '<span class="bb half"></span>';
+    return `<span class="bbs">${s}</span>`;
+  }
+  function beatTable(vals = [4, 2, 1], rests = false) {
+    return `<table class="beat-table">${vals.map(d => `<tr><td>${N.staff({ clef: 'perc', notes: [{ d, rest: rests }], minWidth: 56, scale: 0.6 })}</td><td><b>${NAMES[d]}${rests ? ' rest' : ''}</b></td><td>${beatsWord(d)}</td><td>${beatBoxes(d)}</td></tr>`).join('')}</table>`;
+  }
+  function countLabel(s, d, per = 4) {
+    const b = Math.floor(s + 1e-6) % per + 1;
+    const f = s - Math.floor(s + 1e-6);
+    if (f > 0.7) return 'a';
+    if (f > 0.4) return '&';
+    if (f > 0.2) return 'e';
+    if (d > 1.01) return b + '–' + ((Math.floor(s + d - 1e-6)) % per + 1);
+    return String(b);
+  }
+  // rhythm array → stave notes (numbers, or {d, rest})
+  function rNotes(bar, o = {}) {
+    let s = 0;
+    const out = [];
+    bar.forEach((x, i) => {
+      const d = x.d || x, rest = !!x.rest;
+      if (o.barEvery && i > 0 && Math.abs(s % o.barEvery) < 1e-6) out.push({ bar: 1 });
+      out.push({ p: 'B4', d, rest, label: o.counts ? countLabel(s, d, o.per || 4) : (o.beats ? (rest ? '' : String(d).replace('0.5', '½')) : undefined) });
+      s += d;
+    });
+    if (o.end) out.push({ fin: 1 });
+    return out;
+  }
+  const rStaff = (bar, o = {}) => N.staff(Object.assign({ clef: 'perc', time: o.time, notes: rNotes(bar, o), scale: o.scale || 0.9 }));
+
+  function randBar(total = 4, vals = [1, 1, 1, 2, 2, 3, 4]) {
+    let left = total; const out = [];
+    while (left > 1e-6) { const c = vals.filter(v => v <= left + 1e-6); const v = R.pick(c); out.push(v); left -= v; }
+    return out;
+  }
+  function mutateSimple(bar) {
+    const tries = [];
+    for (let i = 0; i < bar.length - 1; i++) if (bar[i] !== bar[i + 1]) { const b = bar.slice(); [b[i], b[i + 1]] = [b[i + 1], b[i]]; tries.push(b); }
+    for (let i = 0; i < bar.length - 1; i++) if (bar[i] === 1 && bar[i + 1] === 1) tries.push([...bar.slice(0, i), 2, ...bar.slice(i + 2)]);
+    bar.forEach((v, i) => {
+      if (v === 2) tries.push([...bar.slice(0, i), 1, 1, ...bar.slice(i + 1)]);
+      if (v === 4) tries.push([...bar.slice(0, i), 2, 2, ...bar.slice(i + 1)]);
+      if (v === 3) tries.push([...bar.slice(0, i), 2, 1, ...bar.slice(i + 1)], [...bar.slice(0, i), 1, 2, ...bar.slice(i + 1)]);
+    });
+    return tries.length ? R.pick(tries) : randBar(bar.reduce((a, b) => a + b, 0));
+  }
+  // beat units for richer rhythms (L3+)
+  const UNITS = {
+    1: [[1], [1], [0.5, 0.5], [0.5, 0.5], [0.25, 0.25, 0.25, 0.25], [0.5, 0.25, 0.25], [0.25, 0.25, 0.5]],
+    2: [[2], [1.5, 0.5]],
+    3: [[3]]
+  };
+  const UNITS_NOSEMI = { 1: [[1], [1], [0.5, 0.5], [0.5, 0.5]], 2: [[2], [1.5, 0.5], [1.5, 0.5]] };
+  function unitBar(total, table = UNITS) {
+    const units = []; let left = total;
+    while (left > 0) {
+      const sizes = Object.keys(table).map(Number).filter(s => s <= left);
+      const size = R.pick(sizes.concat(sizes.includes(1) ? [1, 1] : []));
+      units.push(R.pick(table[size])); left -= size;
+    }
+    return units;
+  }
+  function mutateUnits(units, table = UNITS) {
+    for (let t = 0; t < 30; t++) {
+      const i = R.int(0, units.length - 1);
+      const size = units[i].reduce((a, b) => a + b, 0);
+      const alt = R.pick(table[size] || [units[i]]);
+      if (!eq(alt, units[i])) { const u = units.slice(); u[i] = alt; return u; }
+    }
+    return unitBar(units.flat().reduce((a, b) => a + b, 0), table);
+  }
+  const flat = units => units.flat();
+
+  // melodic helpers
+  const pool5 = clef => clef === 'bass' ? ['C3', 'D3', 'E3', 'F3', 'G3'] : ['C4', 'D4', 'E4', 'F4', 'G4'];
+  const pool8 = clef => clef === 'bass' ? ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'] : ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+  function walk(len, pool, leaps = false) {
+    let i = R.int(0, pool.length - 1);
+    const out = [pool[i]];
+    for (let k = 1; k < len; k++) {
+      const moves = (leaps ? [-1, 1, -2, 2, -3, 3, 0] : [-1, 1, -1, 1, 0, -2, 2]).filter(m => i + m >= 0 && i + m < pool.length);
+      i += R.pick(moves); out.push(pool[i]);
+    }
+    return out;
+  }
+  const contour = pat => pat.slice(1).map((p, i) => { const a = N.midi(pat[i]), b = N.midi(p); return b > a ? 'up' : b < a ? 'down' : 'same'; }).join(', ');
+  function melodyDistractors(pat, pool, n = 2) {
+    const out = []; let guard = 0;
+    while (out.length < n && guard++ < 200) {
+      const c = pat.slice();
+      const i = R.int(1, pat.length - 1);
+      c[i] = R.pick(pool.filter(p => p !== pat[i]));
+      if (!eq(c, pat) && !out.some(o => eq(o, c)) && (contour(c) !== contour(pat) || guard > 100)) out.push(c);
+    }
+    return out;
+  }
+  const playMel = (pat, bpm = 80, d = 1) => () => Sound.seq(pat.map(p => ({ m: N.midi(p), d })), bpm);
+
+  /* ---------------- shared question builders ---------------- */
+
+  // ---- note values ----
+  function qNoteValues(vals = [4, 3, 2, 1]) {
+    const v = R.pick(vals);
+    const pic = N.staff({ clef: 'perc', notes: [{ d: v }], minWidth: 90, scale: 1.5 });
+    const t = R.int(0, 2);
+    const hints = [
+      'Look at the note head first: is it <b>filled in</b> (black) or <b>hollow</b> (white)? Does it have a <b>stem</b>? Is there a <b>dot</b>?',
+      { html: 'Here are the notes you need:' + beatTable(vals) }
+    ];
+    if (t === 0) return {
+      prompt: 'What is this note called?', visual: pic,
+      options: O(NAMES[v], vals.map(x => NAMES[x])), answer: NAMES[v], hints,
+      explain: `This is a <b>${NAMES[v]}</b>. It lasts ${beatsWord(v)}.`
+    };
+    if (t === 1) return {
+      prompt: 'How many beats does this note last?', visual: pic,
+      options: ['1', '2', '3', '4'], answer: String(v), cols: 4, hints,
+      explain: `A <b>${NAMES[v]}</b> lasts ${beatsWord(v)}.`
+    };
+    const [a, b] = R.sample(vals, 2);
+    const longer = a > b ? 'A' : 'B';
+    return {
+      prompt: 'Which note lasts <b>longer</b>?',
+      options: [{ key: 'A', html: N.staff({ clef: 'perc', notes: [{ d: a }], minWidth: 80, scale: 1.4 }) }, { key: 'B', html: N.staff({ clef: 'perc', notes: [{ d: b }], minWidth: 80, scale: 1.4 }) }],
+      answer: longer, cols: 2, hints,
+      explain: `A is a ${NAMES[a]} (${beatsWord(a)}); B is a ${NAMES[b]} (${beatsWord(b)}).`
+    };
+  }
+
+  // ---- reading the stave ----
+  const MNEMO = {
+    treble: { lines: ['E', 'G', 'B', 'D', 'F'], lineWords: 'Every Good Boy Deserves Football', spaces: ['F', 'A', 'C', 'E'], spaceWords: 'F A C E (spells FACE)' },
+    bass: { lines: ['G', 'B', 'D', 'F', 'A'], lineWords: 'Good Boys Deserve Fun Always', spaces: ['A', 'C', 'E', 'G'], spaceWords: 'All Cows Eat Grass' }
+  };
+  const RANGES = {
+    treble: { five: ['C4', 'D4', 'E4', 'F4', 'G4'], six: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4'], full: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5'] },
+    bass: { five: ['C3', 'D3', 'E3', 'F3', 'G3'], six: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3'], full: ['F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'] }
+  };
+  function mnemoHTML(clef, onLine, which) {
+    const m = MNEMO[clef];
+    const arr = onLine ? m.lines : m.spaces;
+    return `<div class="mnemo"><div class="mn-title">${onLine ? 'Lines' : 'Spaces'} (bottom → top): <i>${onLine ? m.lineWords : m.spaceWords}</i></div><div class="mn-row">${arr.map((L, i) => `<span class="${i === which ? 'on' : ''}">${L}</span>`).join('')}</div></div>`;
+  }
+  function qStave(set = 'full', allowClefQ = true) {
+    const clef = clefNow();
+    if (allowClefQ && R.chance(0.1)) {
+      return {
+        prompt: 'Which clef is this?',
+        visual: N.staff({ clef, notes: [{ gap: 60 }], minWidth: 120, scale: 1.1 }),
+        options: ['Treble clef', 'Bass clef'], answer: clef === 'treble' ? 'Treble clef' : 'Bass clef', cols: 2,
+        hints: ['The <b>treble clef</b> curls around the G line (2nd line up). The <b>bass clef</b> has two dots either side of the F line (4th line up).'],
+        explain: clef === 'treble' ? 'The treble clef (G clef) is used for higher instruments like flute, clarinet and trumpet.' : 'The bass clef (F clef) is used for lower instruments like trombone, euphonium, tuba and bassoon.'
+      };
+    }
+    const range = RANGES[clef][set];
+    const p = R.pick(range);
+    const L = N.letter(p);
+    const rel = N.diat(p) - N.BOTTOM[clef];
+    const visual = N.staff({ clef, notes: [{ p, d: 4 }], minWidth: 130, scale: 1.45 });
+    const q = {
+      prompt: 'What is the name of this note?', visual,
+      options: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], answer: L, cols: 7,
+      explain: `This note is <b>${L}</b>.`
+    };
+    if (rel >= 0 && rel <= 8) {
+      const onLine = rel % 2 === 0;
+      const which = onLine ? rel / 2 : (rel - 1) / 2;
+      const ord = ['1st (bottom)', '2nd', '3rd', '4th', '5th (top)'];
+      q.steps = [
+        { prompt: 'Is the note sitting <b>on a line</b> (the line goes through the middle of it) or <b>in a space</b>?', visual, options: ['On a line', 'In a space'], answer: onLine ? 'On a line' : 'In a space', cols: 2, done: onLine ? 'It is on a line.' : 'It is in a space.' },
+        { prompt: `Which ${onLine ? 'line' : 'space'} is it, counting up from the bottom?`, visual, options: ord.slice(0, onLine ? 5 : 4).map(s => onLine ? s : s.replace(' (bottom)', '').replace(' (top)', '')), answer: onLine ? ord[which] : ord[which].replace(' (bottom)', '').replace(' (top)', ''), cols: onLine ? 5 : 4, done: mnemoHTML(clef, onLine, which) }
+      ];
+      q.hints = [{ html: mnemoHTML(clef, true, -1) + mnemoHTML(clef, false, -1) }];
+      q.explain += onLine ? ` It is on the ${ord[which].split(' ')[0]} line: <i>${MNEMO[clef].lineWords}</i>.` : ` It is in the ${ord[which].split(' ')[0]} space: <i>${MNEMO[clef].spaceWords}</i>.`;
+    } else {
+      const below = rel < 0;
+      const startL = below ? MNEMO[clef].lines[0] : MNEMO[clef].lines[4];
+      const startIdx = N.BOTTOM[clef] + (below ? 0 : 8);
+      const ladder = [];
+      for (let k = startIdx; below ? k >= N.diat(p) : k <= N.diat(p); k += below ? -1 : 1) ladder.push(N.fromDiat(k)[0]);
+      q.steps = [{
+        prompt: 'Is this note <b>below</b> the stave or <b>above</b> it?', visual, options: ['Below the stave', 'Above the stave'], answer: below ? 'Below the stave' : 'Above the stave', cols: 2,
+        done: `Start on the ${below ? 'bottom' : 'top'} line (<b>${startL}</b>) and count ${below ? 'down' : 'up'} one letter for every line and space:<div class="mnemo"><div class="mn-row">${ladder.map((x, i) => `<span class="${i === ladder.length - 1 ? 'on' : ''}">${i === ladder.length - 1 ? '?' : x}</span>`).join('<b class="arrow">' + (below ? '↓' : '↑') + '</b>')}</div></div>`
+      }];
+      if (clef === 'treble' && p === 'C4') q.explain += ' Middle C sits on its own little ledger line below the treble stave.';
+      if (clef === 'bass' && p === 'C4') q.explain += ' Middle C sits on its own little ledger line above the bass stave.';
+      q.hints = [`Ledger lines are little extra lines for notes that don't fit on the stave. Count letter by letter from the nearest stave line: musical letters go A B C D E F G, then start again at A.`];
+    }
+    return q;
+  }
+
+  // ---- echo the pattern (aural) ----
+  function qEcho(len = 3, poolFn = pool5, bpm = 84) {
+    const clef = clefNow() === 'bass' ? 'bass' : 'treble';
+    const pool = poolFn(clef);
+    const pat = walk(len, pool, len > 4);
+    const dis = melodyDistractors(pat, pool, 2);
+    const all = R.shuffle([pat, ...dis]);
+    const options = all.map((pt, i) => ({ key: ABC[i], html: N.staff({ clef, notes: pt.map(p => ({ p, d: 1 })), scale: 0.78 }), sub: contour(pt) }));
+    const answer = ABC[all.findIndex(x => eq(x, pat))];
+    const cOpts = O(contour(pat), all.map(contour).concat(dis.map(contour)), Math.min(3, new Set(all.map(contour)).size));
+    return {
+      prompt: `Listen to the ${len} notes. Which pattern did you hear?`,
+      play: playMel(pat, bpm), playLabel: `▶ Play the ${len} notes`,
+      options, answer, cols: 3, showSubOnHelp: true,
+      steps: cOpts.length > 1 ? [{
+        prompt: 'Listen again. After the first note, does each note go <b>up</b>, <b>down</b> or stay the <b>same</b>?',
+        options: cOpts, answer: contour(pat), cols: 1,
+        done: `The tune went: <b>${contour(pat)}</b>. Now find the pattern that moves like that (the arrows are written under each one).`
+      }] : null,
+      hints: [{ html: 'Hear it slowly, one note at a time:', acts: [{ label: '🐢 Play slowly', run: () => Sound.seq(pat.map(p => ({ m: N.midi(p), d: 1 })), 50) }] }],
+      explain: `You heard pattern <b>${answer}</b>: ${pat.map(nice).join(' – ')}.`
+    };
+  }
+
+  // ---- clap it back (aural rhythm) ----
+  function qClap(o = {}) {
+    const bars = o.bars || 1;
+    let answerBar, dist;
+    if (o.units) {
+      const table = o.table || UNITS_NOSEMI;
+      const u = []; for (let b = 0; b < bars; b++) u.push(...unitBar(4, table));
+      answerBar = flat(u);
+      dist = [];
+      let g = 0;
+      while (dist.length < 2 && g++ < 60) { const m = flat(mutateUnits(u, table)); if (!eq(m, answerBar) && !dist.some(x => eq(x, m))) dist.push(m); }
+    } else {
+      answerBar = []; for (let b = 0; b < bars; b++) answerBar.push(...randBar(4, o.vals || [1, 1, 1, 2, 2, 3, 4]));
+      dist = [];
+      let g = 0;
+      while (dist.length < 2 && g++ < 60) {
+        const m = mutateSimple(answerBar);
+        if (m.reduce((a, b) => a + b, 0) === answerBar.reduce((a, b) => a + b, 0) && !eq(m, answerBar) && !dist.some(x => eq(x, m))) dist.push(m);
+      }
+    }
+    const all = R.shuffle([answerBar, ...dist]);
+    const answer = ABC[all.findIndex(x => eq(x, answerBar))];
+    const bpm = o.bpm || 80;
+    const options = all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], barEvery: 4, end: true, scale: bars > 1 ? 0.7 : 0.85 }), helpHtml: rStaff(b, { time: [4, 4], barEvery: 4, end: true, counts: true, scale: bars > 1 ? 0.7 : 0.85 }) }));
+    const nNotes = answerBar.length;
+    const countSet = new Set([nNotes, ...all.map(b => b.length)]);
+    for (let k = 1; countSet.size < 3; k++) { countSet.add(nNotes + k); if (countSet.size < 3 && nNotes - k > 0) countSet.add(nNotes - k); }
+    const countOpts = [...countSet].sort((a, b) => a - b);
+    return {
+      prompt: `Listen to the rhythm (after a ${4}-click count-in). Which rhythm did you hear?`,
+      play: () => Sound.rhythm(answerBar, bpm, { beats: 4 }), playLabel: '▶ Play the rhythm',
+      options, answer, cols: bars > 1 ? 1 : 3, showHelpHtml: true,
+      steps: countOpts.length > 1 && new Set(all.map(b => b.length)).size > 1 ? [{
+        prompt: 'Listen again and count: <b>how many notes</b> did you hear?',
+        options: countOpts.map(String), answer: String(nNotes), cols: countOpts.length,
+        done: `You heard <b>${nNotes}</b> notes. The counting (1 2 3 4) is now written under each rhythm.`
+      }] : null,
+      hints: [{ html: 'Hear it again with a loud metronome – count 1 2 3 4 out loud:', acts: [{ label: '🔊 Play with loud counting', run: () => Sound.rhythm(answerBar, bpm - 15, { beats: 4, loudMetro: true }) }] }],
+      explain: `It was rhythm <b>${answer}</b>.`
+    };
+  }
+
+  /* ================= LEVEL 1: BASE CAMP ================= */
+  const L1 = [
+    {
+      id: 'l1-values', title: 'Note values', kind: 'theory', gear: { e: '🥾', n: 'Walking boots' },
+      desc: 'Name semibreves, minims and crotchets and say how many beats they last.',
+      sqa: 'N3 literacy: crotchet, minim, dotted minim, semibreve',
+      gen: () => qNoteValues([4, 3, 2, 1])
+    },
+    {
+      id: 'l1-stave', title: 'Reading the stave', kind: 'theory', gear: { e: '🗺️', n: 'Trail map' },
+      desc: 'Read and name your first five notes, and spot the treble or bass clef.',
+      sqa: 'N3 literacy: lines and spaces of the treble clef',
+      gen: () => qStave('five')
+    },
+    {
+      id: 'l1-echo', title: 'Echo the notes', kind: 'aural', gear: { e: '🔦', n: 'Head torch' },
+      desc: 'Listen to a 3-note pattern and find it on the stave.',
+      sqa: 'Logbook aural: play back a 3-note pattern',
+      gen: () => qEcho(3)
+    },
+    {
+      id: 'l1-clap', title: 'Clap it back', kind: 'aural', gear: { e: '⛏️', n: 'Pickaxe' },
+      desc: 'Hear a rhythm of crotchets, minims and semibreves and find it.',
+      sqa: 'Logbook aural: clap patterns of crotchets, minims and semibreves',
+      gen: () => qClap({ vals: [1, 1, 1, 2, 2, 3, 4] })
+    }
+  ];
+
+  /* ================= LEVEL 2: FOREST PATH ================= */
+  function qBars44() {
+    if (R.chance(0.35)) {
+      // which bar is correct?
+      const good = randBar(4, [1, 1, 2, 2, 3]);
+      const wrong = [];
+      let g = 0;
+      while (wrong.length < 2 && g++ < 60) {
+        const w = good.slice();
+        const r = R.int(0, 2);
+        if (r === 0) w.push(1);
+        else if (r === 1) { const i = w.findIndex(v => v >= 2); if (i >= 0) w[i] -= 1; else w.pop(); }
+        else { const i = R.int(0, w.length - 1); w[i] = w[i] === 1 ? 2 : 1; }
+        const s = w.reduce((a, b) => a + b, 0);
+        if (s !== 4 && w.length && !wrong.some(x => eq(x, w))) wrong.push(w);
+      }
+      const all = R.shuffle([good, ...wrong]);
+      const answer = ABC[all.findIndex(x => eq(x, good))];
+      return {
+        prompt: 'In <b>4/4</b> time every bar has 4 crotchet beats. Which bar is correct?',
+        options: all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], end: true, scale: 0.85 }), helpHtml: rStaff(b, { time: [4, 4], end: true, beats: true, scale: 0.85 }) })),
+        answer, cols: 3, showHelpHtml: true,
+        hints: [{ html: 'Add up the beats in each bar. The number of beats is now written under every note.' + beatTable([4, 3, 2, 1]) }],
+        explain: `Bar <b>${answer}</b> adds up to exactly 4 beats.`
+      };
+    }
+    let bar;
+    do bar = randBar(4, [1, 1, 2, 2, 3]); while (bar.length < 2);
+    const mi = R.int(0, bar.length - 1);
+    const d = bar[mi];
+    const seen = 4 - d;
+    const notes = bar.map((v, i) => i === mi ? { missing: 1, d: v } : { p: 'B4', d: v });
+    const vis = N.staff({ clef: 'perc', time: [4, 4], notes: [...notes, { fin: 1 }], scale: 1.05 });
+    const visB = N.staff({ clef: 'perc', time: [4, 4], notes: [...bar.map((v, i) => i === mi ? { missing: 1, d: v, label: '?' } : { p: 'B4', d: v, label: String(v) }), { fin: 1 }], scale: 1.05 });
+    return {
+      prompt: 'This bar is in <b>4/4</b>. Which note goes in the <b>?</b> box to complete the bar?', visual: vis,
+      options: O(NAMES[d], ['crotchet', 'minim', 'dotted minim', 'semibreve']), answer: NAMES[d],
+      steps: [
+        { prompt: 'Add up the beats of the notes you <b>can</b> see.', visual: visB, options: ['1', '2', '3'], answer: String(seen), cols: 3, done: `The notes you can see add up to <b>${seen}</b> beat${seen > 1 ? 's' : ''}.` },
+        { prompt: `4/4 needs <b>4 beats</b>. How many more beats do you need?`, options: ['1', '2', '3'], answer: String(d), cols: 3, done: `4 − ${seen} = <b>${d}</b> beat${d > 1 ? 's' : ''} missing.` }
+      ],
+      hints: [{ html: beatTable([4, 3, 2, 1]) }],
+      explain: `The bar needs ${beatsWord(d)} more, so the missing note is a <b>${NAMES[d]}</b>.`
+    };
+  }
+  function qRests() {
+    if (R.chance(0.45)) {
+      const q = qStave('six', false);
+      q.prompt = 'Your first six notes: what is the name of this note?';
+      return q;
+    }
+    const v = R.pick([4, 2, 1]);
+    const t = R.int(0, 2);
+    const pic = N.staff({ clef: 'treble', notes: [{ d: v, rest: true }], minWidth: 110, scale: 1.4 });
+    const hints = [
+      'A <b>semibreve rest</b> hangs <b>below</b> a line (it\'s heavy!). A <b>minim rest</b> sits <b>on top</b> of the middle line like a hat. A <b>crotchet rest</b> looks like a squiggly lightning bolt.',
+      { html: beatTable([4, 2, 1], true) }
+    ];
+    if (t === 0) return { prompt: 'What is this rest called?', visual: pic, options: ['semibreve rest', 'minim rest', 'crotchet rest'], answer: NAMES[v] + ' rest', cols: 3, hints, explain: `This is a <b>${NAMES[v]} rest</b>: ${beatsWord(v)} of silence.` };
+    if (t === 1) return { prompt: 'How many beats of <b>silence</b> is this rest?', visual: pic, options: ['1', '2', '4'], answer: String(v), cols: 3, hints, explain: `A ${NAMES[v]} rest is ${beatsWord(v)} of silence.` };
+    const opts = R.shuffle([4, 2, 1]);
+    return {
+      prompt: `Which rest has the same length as a <b>${NAMES[v]}</b>?`,
+      visual: N.staff({ clef: 'perc', notes: [{ d: v }], minWidth: 80 }),
+      options: opts.map((x, i) => ({ key: ABC[i], html: N.staff({ clef: 'treble', notes: [{ d: x, rest: true }], minWidth: 80, scale: 0.8 }) })),
+      answer: ABC[opts.indexOf(v)], cols: 3, hints,
+      explain: `A ${NAMES[v]} lasts ${beatsWord(v)}, so it matches the <b>${NAMES[v]} rest</b>.`
+    };
+  }
+  const SIGNS = [
+    { k: 'p', name: 'piano (p)', mean: 'Quiet' },
+    { k: 'f', name: 'forte (f)', mean: 'Loud' },
+    { k: 'mp', name: 'mezzo piano (mp)', mean: 'Moderately quiet' },
+    { k: 'mf', name: 'mezzo forte (mf)', mean: 'Moderately loud' },
+    { k: 'cresc', name: 'crescendo', mean: 'Gradually getting louder' },
+    { k: 'dim', name: 'diminuendo', mean: 'Gradually getting quieter' },
+    { k: 'repeat', name: 'repeat sign', mean: 'Go back and play the music again' },
+    { k: 'double', name: 'double barline', mean: 'The end of a section' },
+    { k: 'pause', name: 'pause', mean: 'Hold the note longer than usual' }
+  ];
+  const dynLadder = () => `<div class="ladder">${[['pp', 'pianissimo', 'very quiet'], ['p', 'piano', 'quiet'], ['mp', 'mezzo piano', 'moderately quiet'], ['mf', 'mezzo forte', 'moderately loud'], ['f', 'forte', 'loud'], ['ff', 'fortissimo', 'very loud']].map(r => `<div><i class="dyn">${r[0]}</i> ${r[1]} – ${r[2]}</div>`).join('')}</div><p class="small">“Mezzo” means “moderately” (half-way). Hairpins: <b>&lt;</b> opens out = getting louder, <b>&gt;</b> closes up = getting quieter.</p>`;
+  function qSigns() {
+    const s = R.pick(SIGNS);
+    const t = R.int(0, 2);
+    const hints = [{ html: dynLadder() }, 'The <b>repeat sign</b> has two dots before a thick double line. A plain <b>double barline</b> has no dots. The <b>pause</b> looks like an eye with an eyebrow.'];
+    if (t === 0) return { prompt: 'What does this sign mean?', visual: N.symbol(s.k, 1.2), options: O(s.mean, SIGNS.map(x => x.mean)), answer: s.mean, cols: 2, hints, explain: `This is <b>${s.name}</b>: ${s.mean.toLowerCase()}.` };
+    if (t === 1) {
+      const pool = R.sample(SIGNS.filter(x => x.k !== s.k), 3).concat([s]);
+      const opts = R.shuffle(pool);
+      return {
+        prompt: `Which sign means <b>${s.mean.toLowerCase()}</b>?`,
+        options: opts.map((x, i) => ({ key: ABC[i], html: N.symbol(x.k, 0.8) })),
+        answer: ABC[opts.indexOf(s)], cols: 2, hints, explain: `<b>${s.name}</b> means ${s.mean.toLowerCase()}.`
+      };
+    }
+    return { prompt: `What does <b>${s.name}</b> mean?`, options: O(s.mean, SIGNS.map(x => x.mean)), answer: s.mean, cols: 2, hints, explain: `<b>${s.name}</b>: ${s.mean.toLowerCase()}.` };
+  }
+  function qStepLeap() {
+    const t = R.int(0, 2);
+    const clef = clefNow() === 'bass' ? 'bass' : 'treble';
+    const pool = pool8(clef);
+    if (t === 0) {
+      const kind = R.pick(['Step', 'Leap', 'Same note']);
+      let i = R.int(0, pool.length - 1), j;
+      do {
+        const mv = kind === 'Step' ? R.pick([-1, 1]) : kind === 'Leap' ? R.pick([-2, 2, -3, 3, -4, 4]) : 0;
+        j = i + mv;
+        if (j < 0 || j >= pool.length) i = R.int(0, pool.length - 1);
+      } while (j < 0 || j >= pool.length);
+      const pat = [pool[i], pool[j]];
+      const dir = j > i ? 'Higher' : j < i ? 'Lower' : 'The same';
+      return {
+        prompt: 'Listen to the two notes. Does the tune move by <b>step</b>, by <b>leap</b>, or is it the <b>same note</b> repeated?',
+        play: playMel(pat, 70), playLabel: '▶ Play the two notes',
+        options: ['Step', 'Leap', 'Same note'], answer: kind, cols: 3,
+        steps: [{ prompt: 'Was the second note <b>higher</b>, <b>lower</b> or <b>the same</b>?', options: ['Higher', 'Lower', 'The same'], answer: dir, cols: 3, done: dir === 'The same' ? 'It was the same note – a repeat!' : `It went <b>${dir.toLowerCase()}</b>. Now: was it the very next note (a <b>step</b>), or did it jump over notes (a <b>leap</b>)?` }],
+        hints: [{ html: 'A <b>step</b> moves to the next-door note (like walking up stairs one at a time). A <b>leap</b> jumps over notes.', acts: [{ label: '▶ Example: step', run: playMel(['C4', 'D4'].map(p => clef === 'bass' ? p.replace('4', '3') : p), 70) }, { label: '▶ Example: leap', run: playMel(['C4', 'G4'].map(p => clef === 'bass' ? p.replace('4', '3') : p), 70) }] }],
+        reveal: N.staff({ clef, notes: pat.map(p => ({ p, d: 1 })), scale: 0.9 }),
+        explain: kind === 'Same note' ? 'Both notes were the same – a <b>repeat</b>.' : `It moved by <b>${kind.toLowerCase()}</b> from ${nice(pat[0])} to ${nice(pat[1])}.`
+      };
+    }
+    if (t === 1) {
+      const up = R.chance(0.5);
+      const start = up ? R.int(0, 3) : R.int(3, 7);
+      const pat = [0, 1, 2, 3].map(k => pool[up ? start + k : start - k]);
+      return {
+        prompt: 'Listen. Is this tune <b>ascending</b> or <b>descending</b>?',
+        play: playMel(pat, 90), playLabel: '▶ Play the tune',
+        options: ['Ascending (going up)', 'Descending (going down)'], answer: up ? 'Ascending (going up)' : 'Descending (going down)', cols: 2,
+        hints: ['Imagine you are climbing the mountain: <b>ascending</b> = going up, <b>descending</b> = coming back down. Try singing along and see if your voice goes up or down.'],
+        reveal: N.staff({ clef, notes: pat.map(p => ({ p, d: 1 })), scale: 0.9 }),
+        explain: `The notes went ${up ? 'up' : 'down'}: <b>${up ? 'ascending' : 'descending'}</b>.`
+      };
+    }
+    const leaps = R.chance(0.5);
+    let pat;
+    do pat = walk(5, pool, leaps); while (leaps ? !pat.some((p, i) => i && Math.abs(N.diat(p) - N.diat(pat[i - 1])) >= 2) : pat.some((p, i) => i && Math.abs(N.diat(p) - N.diat(pat[i - 1])) >= 2));
+    return {
+      prompt: 'Listen to the tune. Does it move only by <b>step</b>, or does it have <b>leaps</b>?',
+      play: playMel(pat, 84), playLabel: '▶ Play the tune',
+      options: ['Only by step', 'It has leaps'], answer: leaps ? 'It has leaps' : 'Only by step', cols: 2,
+      hints: [{ html: 'Listen for any big jumps. Slow it down to hear each move:', acts: [{ label: '🐢 Play slowly', run: playMel(pat, 50) }] }],
+      reveal: N.staff({ clef, notes: pat.map(p => ({ p, d: 1 })), scale: 0.9 }),
+      explain: leaps ? 'There was at least one <b>leap</b> (a jump over notes).' : 'Every note moved to the next-door note: <b>step</b>wise.'
+    };
+  }
+  function qLoudQuiet() {
+    const kinds = [
+      { k: 'fp', label: 'Loud then suddenly quiet (f → p)', vols: i => i < 4 ? 0.85 : 0.1 },
+      { k: 'pf', label: 'Quiet then suddenly loud (p → f)', vols: i => i < 4 ? 0.1 : 0.85 },
+      { k: 'cr', label: 'Gradually getting louder (crescendo)', vols: i => 0.06 + i * 0.12 },
+      { k: 'di', label: 'Gradually getting quieter (diminuendo)', vols: i => 0.9 - i * 0.12 }
+    ];
+    const k = R.pick(kinds);
+    const pat = walk(8, ['C4', 'D4', 'E4', 'F4', 'G4', 'A4'], false);
+    const play = () => Sound.seq(pat.map((p, i) => ({ m: N.midi(p), d: 1, vol: k.vols(i) })), 110);
+    const sudden = k.k === 'fp' || k.k === 'pf';
+    return {
+      prompt: 'Listen to the dynamics (how loud or quiet the music is). What happens?',
+      play, playLabel: '▶ Play the music',
+      options: kinds.map(x => x.label), answer: k.label, cols: 1,
+      steps: [{ prompt: 'Did the volume change <b>suddenly</b> or <b>gradually</b> (bit by bit)?', options: ['Suddenly', 'Gradually'], answer: sudden ? 'Suddenly' : 'Gradually', cols: 2, done: sudden ? 'It changed <b>suddenly</b> – half-way through. Was it loud first or quiet first?' : 'It changed <b>gradually</b>, little by little. Did it get louder or quieter?' }],
+      hints: [{ html: dynLadder() }],
+      explain: `It was <b>${k.label.toLowerCase()}</b>.`
+    };
+  }
+  const L2 = [
+    { id: 'l2-bars', title: 'Beats in a bar (4/4)', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time: complete bars and spot bars with the right number of beats.', sqa: 'N3 literacy: barlines; N4: simple time 4/4', gen: qBars44 },
+    { id: 'l2-rests', title: 'Rests & six notes', kind: 'theory', gear: { e: '🧥', n: 'Waterproof jacket' }, desc: 'Match rests to notes and read your first six notes.', sqa: 'Logbook theory: first 6 notes and matching rests', gen: qRests },
+    { id: 'l2-signs', title: 'Dynamics & signs', kind: 'theory', gear: { e: '🥽', n: 'Snow goggles' }, desc: 'piano, forte, mezzo, hairpins, repeat signs and more.', sqa: 'N3 literacy: f, p, cresc., dim.; N4: mf, mp, repeat signs', gen: qSigns },
+    { id: 'l2-stepleap', title: 'Step or leap?', kind: 'aural', gear: { e: '🔭', n: 'Telescope' }, desc: 'Hear whether a tune moves by step or leap, up or down.', sqa: 'N3 concepts: ascending, descending, step, leap, repetition', gen: qStepLeap },
+    { id: 'l2-dynamics', title: 'Loud or quiet?', kind: 'aural', gear: { e: '⛺', n: 'Tent' }, desc: 'Hear forte, piano, crescendo and diminuendo.', sqa: 'Logbook aural: identify forte and piano changes', gen: qLoudQuiet },
+    { id: 'l2-echo', title: 'Echo 4 notes & 2-bar rhythms', kind: 'aural', gear: { e: '🍫', n: 'Energy bar' }, desc: 'Play back a 4-note pattern and clap back a 2-bar rhythm in 4/4.', sqa: 'Logbook aural: 4-note pattern; 2-bar rhythm in 4/4', gen: () => R.chance(0.5) ? qEcho(4) : qClap({ bars: 2, vals: [1, 1, 1, 2, 2, 3, 4] }) }
+  ];
+
+  /* ================= LEVEL 3: RIDGE TRAIL ================= */
+  const KEYS = [
+    { name: 'C major', n: 0, tonic: 'C', minor: 'A minor' },
+    { name: 'G major', n: 1, tonic: 'G', minor: 'E minor' },
+    { name: 'D major', n: 2, tonic: 'D', minor: 'B minor' },
+    { name: 'F major', n: -1, tonic: 'F', minor: 'D minor' },
+    { name: 'B♭ major', n: -2, tonic: 'B♭', minor: 'G minor' }
+  ];
+  const SCALES = {
+    'C major': ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+    'G major': ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F#5', 'G5'],
+    'F major': ['F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'E5', 'F5'],
+    'D major': ['D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D5'],
+    'A minor': ['A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G#5', 'A5']
+  };
+  function scaleStaff(name, clef, o = {}) {
+    let ps = SCALES[name];
+    if (clef === 'bass') ps = ps.map(p => p.replace(/(\d)$/, m => String(+m - 2)));
+    return N.staff({ clef, notes: ps.map((p, i) => { const q = N.parse(p); return { p: q.L + q.oct, d: 1, acc: o.noAcc ? '' : q.acc, label: o.nums ? ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][i] : (o.letters ? nice(p) : undefined) }; }), scale: o.scale || 0.8, key: o.key || 0 });
+  }
+  function qKeys() {
+    const clef = clefNow();
+    const t = R.int(0, 3);
+    const k = R.pick(KEYS);
+    const sharpOrder = 'Father Charles Goes Down And Ends Battle (F♯ C♯ G♯ …)';
+    const flatOrder = 'Battle Ends And Down Goes Charles\' Father (B♭ E♭ A♭ …)';
+    if (t === 0) {
+      const vis = N.staff({ clef, key: k.n, notes: [{ gap: 40 }], minWidth: 150, scale: 1.2 });
+      const q = { prompt: 'Look at the <b>key signature</b>. Which major key is it?', visual: vis, options: KEYS.map(x => x.name), answer: k.name, cols: 3, explain: `${k.n === 0 ? 'No sharps or flats' : Math.abs(k.n) + (k.n > 0 ? ' sharp' : ' flat') + (Math.abs(k.n) > 1 ? 's' : '')} = <b>${k.name}</b>.` };
+      if (k.n > 0) {
+        const last = ['F', 'C'][k.n - 1];
+        q.steps = [
+          { prompt: 'Sharps are always written in the same order: ' + sharpOrder + '. Which note is the <b>last</b> sharp (furthest right)?', visual: vis, options: ['F♯', 'C♯', 'G♯', 'D♯'], answer: last + '♯', cols: 4, done: `The last sharp is <b>${last}♯</b>.` },
+          { prompt: `The key is always <b>one semitone (one key) higher</b> than the last sharp. What is one semitone above ${last}♯?`, visual: N.keyboard({ from: 60, to: 76, highlight: { [N.midi(last + '#4')]: '#f59f00' }, labels: { [N.midi(last + '#4')]: last + '♯' }, scale: 0.9 }), options: O(k.tonic, ['C', 'D', 'G', 'A', 'F', 'E']), answer: k.tonic, cols: 4, done: `Up a semitone from ${last}♯ is <b>${k.tonic}</b>, so the key is ${k.name}.` }
+        ];
+      } else if (k.n === -2) {
+        q.steps = [{ prompt: 'Flats are always written in the same order: ' + flatOrder + '. Which flat is <b>second from the right</b>?', visual: vis, options: ['B♭', 'E♭', 'A♭', 'D♭'], answer: 'B♭', cols: 4, done: 'The second-last flat is <b>B♭</b> – and that names the key: B♭ major.' }];
+      } else {
+        q.hints = [k.n === 0 ? 'C major is the key with <b>no sharps and no flats</b> (all the white notes on a piano).' : 'Learn this one by heart: <b>one flat (B♭) = F major</b>.'];
+      }
+      q.hints = (q.hints || []).concat([{ html: `<b>Sharps:</b> the key is a semitone above the last sharp.<br><b>Flats:</b> the second-last flat names the key. (1 flat = F major.)<br><b>None:</b> C major.` }]);
+      return q;
+    }
+    if (t === 1) {
+      const kk = R.pick(KEYS.filter(x => x.n !== 0));
+      const ans = { 'G major': 'F♯', 'D major': 'F♯ and C♯', 'F major': 'B♭', 'B♭ major': 'B♭ and E♭' }[kk.name];
+      return {
+        prompt: `Which notes are sharp or flat in <b>${kk.name}</b>?`,
+        options: O(ans, ['F♯', 'F♯ and C♯', 'B♭', 'B♭ and E♭', 'C♯', 'E♭']), answer: ans, cols: 2,
+        hints: [{ html: `Sharps come in the order ${sharpOrder}. Flats come in the order ${flatOrder}.` }, 'G major has 1 sharp, D major has 2 sharps, F major has 1 flat, B♭ major has 2 flats.'],
+        visual: '',
+        explain: `${kk.name}: <b>${ans}</b>.`
+      };
+    }
+    if (t === 2) {
+      const name = R.pick(['C major', 'G major', 'F major', 'D major']);
+      return {
+        prompt: 'Which <b>major scale</b> is this?', visual: scaleStaff(name, clef),
+        options: ['C major', 'G major', 'F major', 'D major'], answer: name, cols: 2,
+        steps: [{ prompt: 'What is the <b>first note</b> of the scale (the key note)?', visual: scaleStaff(name, clef), options: ['C', 'D', 'F', 'G'], answer: name[0], cols: 4, done: `The scale starts and ends on <b>${name[0]}</b>.` }],
+        hints: ['A scale starts and finishes on its key note. Look at the first and last notes. Then check the sharps or flats match.'],
+        explain: `It starts on ${name[0]}${name === 'G major' ? ' and has F♯' : name === 'F major' ? ' and has B♭' : name === 'D major' ? ' and has F♯ and C♯' : ' with no sharps or flats'}: <b>${name}</b>.`
+      };
+    }
+    return R.chance(0.5) ? {
+      prompt: 'Which <b>minor</b> key has <b>no sharps or flats</b> in its key signature (the same as C major)?',
+      options: ['A minor', 'C minor', 'E minor', 'D minor'], answer: 'A minor', cols: 2,
+      hints: ['Every major key has a <b>relative minor</b> that shares its key signature. Count <b>down 3 semitones</b> (or down to the 6th note of the major scale).'],
+      explain: '<b>A minor</b> is the relative minor of C major. Its scale (harmonic minor) raises the 7th note: G♯.',
+      visual: scaleStaff('A minor', clef)
+    } : {
+      prompt: 'This is the scale of <b>A minor</b> (harmonic). Which note has an accidental?',
+      visual: scaleStaff('A minor', clef),
+      options: ['G♯', 'F♯', 'C♯', 'B♭'], answer: 'G♯', cols: 4,
+      hints: ['Look for a sharp, flat or natural sign written just before a note.'],
+      explain: 'In the harmonic minor scale the 7th note is raised: in A minor that is <b>G♯</b>.'
+    };
+  }
+  function qTimes() {
+    if (R.chance(0.35)) {
+      const items = [
+        { q: 'How many beats does a <b>dotted crotchet</b> last?', a: '1½', pool: ['1', '1½', '2', '3'], ex: 'A dot adds half the note\'s value again: 1 + ½ = <b>1½</b>.' },
+        { q: 'How many beats does a <b>dotted minim</b> last?', a: '3', pool: ['2', '2½', '3', '4'], ex: 'A dot adds half again: 2 + 1 = <b>3</b>.' },
+        { q: 'How many <b>quavers</b> make one crotchet?', a: '2', pool: ['2', '3', '4', '8'], ex: 'Each quaver is ½ a beat, so <b>2</b> quavers = 1 crotchet.' },
+        { q: 'How many <b>semiquavers</b> make one crotchet?', a: '4', pool: ['2', '3', '4', '8'], ex: 'Each semiquaver is ¼ of a beat, so <b>4</b> make a crotchet.' },
+        { q: 'What does the <b>top number</b> of a time signature tell you?', a: 'How many beats in each bar', pool: ['How many beats in each bar', 'How fast to play', 'How loud to play', 'Which key the music is in'], ex: 'The top number = <b>how many beats in a bar</b>. The bottom number 4 means the beats are crotchets.' },
+        { q: 'A dotted crotchet followed by a quaver adds up to…', a: '2 beats', pool: ['1 beat', '1½ beats', '2 beats', '3 beats'], ex: '1½ + ½ = <b>2 beats</b>.', vis: rStaff([1.5, 0.5], {}) }
+      ];
+      const it = R.pick(items);
+      return { prompt: it.q, visual: it.vis || '', options: R.shuffle(it.pool), answer: it.a, cols: 2, hints: [{ html: beatTable([4, 3, 2, 1.5, 1, 0.5, 0.25]) }, 'A <b>dot</b> after a note adds on <b>half</b> of the note\'s value.'], explain: it.ex };
+    }
+    const beats = R.pick([2, 3, 4]);
+    const u = unitBar(beats, beats === 4 ? UNITS : { 1: UNITS[1], 2: UNITS[2] });
+    const bar = flat(u);
+    const vis = rStaff(bar, { end: true, scale: 1 });
+    const visB = rStaff(bar, { end: true, counts: true, scale: 1 });
+    return {
+      prompt: 'Which <b>time signature</b> should go at the start of this bar?', visual: vis,
+      options: [{ key: '2/4', html: '<span class="tsig"><b>2</b><b>4</b></span>' }, { key: '3/4', html: '<span class="tsig"><b>3</b><b>4</b></span>' }, { key: '4/4', html: '<span class="tsig"><b>4</b><b>4</b></span>' }],
+      answer: beats + '/4', cols: 3,
+      steps: [{ prompt: 'Count the crotchet beats in the bar. The counting is written under the notes (&amp; = half-way through a beat). How many beats are there altogether?', visual: visB, options: ['2', '3', '4'], answer: String(beats), cols: 3, done: `There are <b>${beats}</b> crotchet beats in the bar.` }],
+      hints: [{ html: beatTable([2, 1.5, 1, 0.5, 0.25]) }],
+      explain: `The bar adds up to ${beats} crotchet beats, so it is <b>${beats}/4</b>.`
+    };
+  }
+  const TERMS = [
+    { t: 'allegro', m: 'Fast and lively', cat: 'speed', hook: 'Allegro sounds like “a leg go!” – off you run, quickly.' },
+    { t: 'andante', m: 'At a walking pace', cat: 'speed', hook: 'Andante – think “and ant-e walks along”: a steady walking speed.' },
+    { t: 'adagio', m: 'Slow', cat: 'speed', hook: 'Adagio – “a-da-gi-o”: four lazy syllables, nice and slow.' },
+    { t: 'accelerando', m: 'Gradually getting faster', cat: 'change', hook: 'Accelerando – like a car’s <b>accelerator</b>.' },
+    { t: 'rallentando', m: 'Gradually getting slower', cat: 'change', hook: 'Rallentando – “rall” – things are slowing to a stop.' },
+    { t: 'a tempo', m: 'Go back to the original speed', cat: 'change', hook: '“A tempo” – back to “the tempo” you started with.' },
+    { t: 'staccato', m: 'Short and detached', cat: 'style', hook: 'Staccato – a dot above or below the note: short and spiky.' },
+    { t: 'legato', m: 'Smooth and connected', cat: 'style', hook: 'Legato – smooth, often shown with a curved slur line.' },
+    { t: 'crescendo', m: 'Gradually getting louder', cat: 'volume', hook: 'Crescendo – the hairpin opens out &lt;: the sound grows.' },
+    { t: 'diminuendo', m: 'Gradually getting quieter', cat: 'volume', hook: 'Diminuendo – “diminish” means get smaller.' }
+  ];
+  const CAT = { speed: 'Speed (tempo)', change: 'Changing speed', style: 'How the notes are played (articulation)', volume: 'Volume (dynamics)' };
+  function termGroups() { return `<div class="groups">${Object.keys(CAT).map(c => `<div><b>${CAT[c]}:</b> ${TERMS.filter(t => t.cat === c).map(t => '<i>' + t.t + '</i>').join(', ')}</div>`).join('')}</div>`; }
+  function qItalian() {
+    const it = R.pick(TERMS);
+    const t = R.int(0, 2);
+    if (t === 0) return { prompt: `What does <i><b>${it.t}</b></i> mean?`, options: O(it.m, TERMS.map(x => x.m)), answer: it.m, cols: 2, hints: [it.hook], explain: `<i>${it.t}</i> means <b>${it.m.toLowerCase()}</b>.` };
+    if (t === 1) return { prompt: `Which Italian term means <b>${it.m.toLowerCase()}</b>?`, options: O(it.t, TERMS.map(x => x.t)), answer: it.t, cols: 2, hints: [{ html: termGroups() }], explain: `<b><i>${it.t}</i></b> = ${it.m.toLowerCase()}.` };
+    const sty = R.pick(['stacc', 'slur']);
+    return {
+      prompt: 'How should these notes be played?', visual: N.symbol(sty, 1.3),
+      options: ['Staccato – short and detached', 'Legato – smooth and connected'], answer: sty === 'stacc' ? 'Staccato – short and detached' : 'Legato – smooth and connected', cols: 1,
+      hints: ['Dots above or below the notes mean one thing; a curved line joining notes means another.'],
+      explain: sty === 'stacc' ? 'The dots mean <b>staccato</b>.' : 'The curved line (slur) means play <b>legato</b>.'
+    };
+  }
+  const TONICS = [60, 62, 65, 67, 57];
+  function arp(t, minor) { const th = minor ? 3 : 4; return [t, t + th, t + 7, t + 12, t + 7, t + th, t]; }
+  function phrase(t, minor) {
+    const sc = minor ? [0, 2, 3, 5, 7, 8, 11, 12] : [0, 2, 4, 5, 7, 9, 11, 12];
+    const shapes = [[0, 1, 2, 3, 4, 2, 0], [0, 2, 4, 2, 3, 1, 0], [4, 3, 2, 1, 2, 1, 0], [0, 2, 1, 3, 2, 4, 0]];
+    return R.pick(shapes).map(i => t + sc[i]);
+  }
+  function qMajMin() {
+    if (R.chance(0.25)) {
+      const minor = R.chance(0.5);
+      const clef = clefNow() === 'bass' ? 'bass' : 'treble';
+      const pool = clef === 'bass' ? (minor ? ['A2', 'B2', 'C3', 'D3', 'E3'] : ['C3', 'D3', 'E3', 'F3', 'G3']) : (minor ? ['A4', 'B4', 'C5', 'D5', 'E5'] : ['C4', 'D4', 'E4', 'F4', 'G4']);
+      const q = qEcho(5, () => pool, 96);
+      q.prompt = `Listen to the 5-note phrase in a <b>${minor ? 'minor' : 'major'}</b> key. Which one did you hear?`;
+      return q;
+    }
+    const minor = R.chance(0.5);
+    const t = R.pick(TONICS);
+    const useArp = R.chance(0.5);
+    const ms = useArp ? arp(t, minor) : phrase(t, minor);
+    const play = () => Sound.seq(ms.map((m, i) => ({ m, d: i === ms.length - 1 ? 2 : 1, chord: i === ms.length - 1 ? [t - 12] : null })), 100);
+    return {
+      prompt: `Listen to the ${useArp ? 'broken chord' : 'tune'}. Is it in a <b>major</b> or a <b>minor</b> key?`,
+      play, playLabel: '▶ Play',
+      options: ['Major', 'Minor'], answer: minor ? 'Minor' : 'Major', cols: 2,
+      hints: [{ html: '<b>Major</b> usually sounds bright and happy. <b>Minor</b> usually sounds darker or sadder. Compare:', acts: [{ label: '☀️ Major example', run: () => Sound.seq(arp(60, false).map(m => ({ m, d: 1 })), 110) }, { label: '🌧️ Minor example', run: () => Sound.seq(arp(60, true).map(m => ({ m, d: 1 })), 110) }] }],
+      explain: `That was <b>${minor ? 'minor' : 'major'}</b> – listen for the middle note of the chord (the 3rd): it is lower in a minor key.`
+    };
+  }
+  function meterPlay(beatsPer, bars = 4, bpm = 112) {
+    const prog = [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]];
+    const mel = [], bass = [];
+    for (let b = 0; b < bars; b++) {
+      const ch = prog[b % 4];
+      for (let k = 0; k < beatsPer; k++) {
+        const m = R.pick(ch) + 12 + R.pick([0, 12]);
+        mel.push({ m, d: 1, vol: k === 0 ? 0.62 : 0.2 });
+      }
+      bass.push({ m: ch[0] - 12, d: 1, vol: 0.55 });
+      if (beatsPer > 1) bass.push({ m: null, d: beatsPer - 1 });
+    }
+    return { mel, bass, bpm };
+  }
+  function lightsRun(beatsPer, bars, bpm) {
+    return el => {
+      const box = el.querySelector('.lights') || (() => { const d = document.createElement('div'); d.className = 'lights'; el.appendChild(d); return d; })();
+      box.innerHTML = '';
+      const m = meterPlay(beatsPer, bars, bpm - 20);
+      Sound.parts([m.mel, m.bass], m.bpm);
+      const beat = 60 / m.bpm;
+      let row;
+      for (let i = 0; i < beatsPer * bars; i++) {
+        Sound.later(() => {
+          if (i % beatsPer === 0) { row = document.createElement('div'); row.className = 'lrow'; box.appendChild(row); }
+          const s = document.createElement('span'); s.className = 'light' + (i % beatsPer === 0 ? ' big' : ''); row.appendChild(s);
+        }, i * beat);
+      }
+    };
+  }
+  function qBeats34() {
+    const beatsPer = R.pick([3, 4]);
+    const m = meterPlay(beatsPer, 4);
+    return {
+      prompt: 'Listen and feel the strong beats. Is the music in <b>3/4</b> (3 beats in a bar) or <b>4/4</b> (4 beats in a bar)?',
+      play: () => Sound.parts([m.mel, m.bass], m.bpm), playLabel: '▶ Play the music',
+      options: ['3/4 – 3 beats in a bar', '4/4 – 4 beats in a bar'], answer: beatsPer === 3 ? '3/4 – 3 beats in a bar' : '4/4 – 4 beats in a bar', cols: 2,
+      hints: [
+        'The <b>low bass note</b> and the louder note fall on beat <b>1</b> of every bar. Count from one strong beat to the next: 1 2 3 | 1 2 3 or 1 2 3 4 | 1 2 3 4. A waltz is in 3/4; a march is often in 4/4.',
+        { html: 'Watch the beat lights: a <b>big</b> light is a strong beat 1. Count the lights in each row.', acts: [{ label: '💡 Play with beat lights', run: lightsRun(beatsPer, 3, m.bpm) }] }
+      ],
+      explain: `The strong beat came every <b>${beatsPer}</b> beats: <b>${beatsPer}/4</b>.`
+    };
+  }
+  function qTermsOrDots() { return qItalian(); }
+  const L3 = [
+    { id: 'l3-keys', title: 'Scales & key signatures', kind: 'theory', gear: { e: '⛑️', n: 'Climbing helmet' }, desc: 'Key signatures up to 2 sharps or flats, scales of C, G, D, F major and A minor.', sqa: 'N5 literacy: scales & key signatures C, G, F major, A minor', gen: qKeys },
+    { id: 'l3-time', title: 'Time signatures & dotted notes', kind: 'theory', gear: { e: '🔗', n: 'Carabiner' }, desc: '2/4, 3/4 and 4/4, quavers, semiquavers and dotted rhythms.', sqa: 'N4 literacy: quaver, semiquaver, simple time; N5: dotted rhythms', gen: qTimes },
+    { id: 'l3-italian', title: 'Italian terms', kind: 'theory', gear: { e: '🏮', n: 'Lantern' }, desc: 'allegro, andante, staccato, legato and more.', sqa: 'N3/N4 concepts: adagio, allegro, andante, accelerando, rallentando, a tempo, staccato, legato', gen: qTermsOrDots },
+    { id: 'l3-majmin', title: 'Major or minor?', kind: 'aural', gear: { e: '🕶️', n: 'Sunglasses' }, desc: 'Hear whether music is in a major or minor key; echo 5-note phrases.', sqa: 'N4 concept: major/minor tonality', gen: qMajMin },
+    { id: 'l3-meter', title: '3 or 4 beats?', kind: 'aural', gear: { e: '🧣', n: 'Woolly scarf' }, desc: 'Tell whether a piece is in 3/4 or 4/4 time.', sqa: 'N3 concept: 2, 3 or 4 beats in the bar', gen: qBeats34 },
+    { id: 'l3-rhythm', title: 'Quavers & dotted rhythms', kind: 'aural', gear: { e: '⏱️', n: 'Stopwatch' }, desc: 'Clap back 2-bar rhythms with quavers and dotted notes.', sqa: 'Logbook aural: 2-bar rhythm with quavers and dotted notes', gen: () => qClap({ bars: 2, units: true, table: UNITS_NOSEMI, bpm: 76 }) }
+  ];
+
+  /* ================= LEVEL 4: THE SUMMIT ================= */
+  const TS_PAIRS = [['E4', 'F4', 1], ['B4', 'C5', 1], ['C4', 'D4', 2], ['D4', 'E4', 2], ['F4', 'G4', 2], ['G4', 'A4', 2], ['A4', 'B4', 2], ['F#4', 'G4', 1], ['C#4', 'D4', 1], ['Bb4', 'C5', 2], ['A4', 'Bb4', 1], ['G4', 'Ab4', 1], ['Eb4', 'F4', 2], ['F4', 'F#4', 1], ['C4', 'C#4', 1], ['G#4', 'A4', 1], ['D4', 'E4', 2], ['E4', 'F#4', 2]];
+  function qTones() {
+    if (R.chance(0.25)) {
+      const it = R.pick([
+        { s: '♯', n: 'sharp', a: 'Raises a note by a semitone' },
+        { s: '♭', n: 'flat', a: 'Lowers a note by a semitone' },
+        { s: '♮', n: 'natural', a: 'Cancels a sharp or flat' }
+      ]);
+      return { prompt: `What does a <b>${it.n}</b> sign (<span class="big-acc">${it.s}</span>) do?`, options: ['Raises a note by a semitone', 'Lowers a note by a semitone', 'Cancels a sharp or flat', 'Makes the note twice as long'], answer: it.a, cols: 1, hints: ['Sharp = sharp pin, pokes it UP. Flat = flat tyre, goes DOWN. Natural = back to normal.'], explain: `A ${it.n} <b>${it.a.toLowerCase()}</b>.` };
+    }
+    const [a, b, semis] = R.pick(TS_PAIRS);
+    const clef = 'treble';
+    const pa = N.parse(a), pb = N.parse(b);
+    const vis = N.staff({ clef, notes: [{ p: pa.L + pa.oct, d: 2, acc: pa.acc }, { p: pb.L + pb.oct, d: 2, acc: pb.acc }], scale: 1.1, minWidth: 140 });
+    const ma = N.midi(a), mb = N.midi(b);
+    const kb = N.keyboard({ from: 60, to: 76, highlight: { [ma]: '#4dabf7', [mb]: '#f59f00' }, labels: { [ma]: '1', [mb]: semis === 1 ? '2' : '3' } });
+    const kbLabels = {}; for (let m = ma; m <= mb; m++) kbLabels[m] = String(m - ma);
+    return {
+      prompt: `Is the distance between <b>${nice(a)}</b> and <b>${nice(b)}</b> a <b>tone</b> or a <b>semitone</b>?`, visual: vis,
+      options: ['Semitone', 'Tone'], answer: semis === 1 ? 'Semitone' : 'Tone', cols: 2,
+      play: () => Sound.seq([{ m: ma, d: 1 }, { m: mb, d: 1 }], 70), playLabel: '▶ Hear the two notes',
+      steps: [{ prompt: 'Find both notes on the keyboard. Count the moves from the blue key to the orange key (count black keys too). How many moves?', visual: N.keyboard({ from: 60, to: 76, highlight: { [ma]: '#4dabf7', [mb]: '#f59f00' } }), options: ['1', '2', '3'], answer: String(semis), cols: 3, done: N.keyboard({ from: 60, to: 76, highlight: { [ma]: '#4dabf7', [mb]: '#f59f00' }, labels: kbLabels, scale: 0.8 }) + `<br>It is <b>${semis}</b> move${semis > 1 ? 's' : ''}.` }],
+      hints: ['A <b>semitone</b> is the very next key (black or white). A <b>tone</b> is two semitones – skip one key. Watch out: E–F and B–C have no black key between them!'],
+      reveal: kb,
+      explain: `${nice(a)} to ${nice(b)} is ${semis} key${semis > 1 ? 's' : ''} along: a <b>${semis === 1 ? 'semitone' : 'tone'}</b>.`
+    };
+  }
+  const INT_NAMES = { 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th', 7: '7th', 8: 'Octave' };
+  function qIntervals() {
+    const clef = clefNow();
+    const base = N.BOTTOM[clef] - 2 + R.int(0, 4);
+    const n = R.int(2, 8);
+    const lo = N.fromDiat(base), hi = N.fromDiat(base + n - 1);
+    const vis = N.staff({ clef, notes: [{ p: lo, d: 4 }, { p: hi, d: 4 }], scale: 1.15, minWidth: 150 });
+    const letters = []; for (let k = 0; k < n; k++) letters.push(N.fromDiat(base + k)[0]);
+    return {
+      prompt: 'What is the <b>interval</b> (distance) between these two notes?', visual: vis,
+      options: Object.values(INT_NAMES), answer: INT_NAMES[n], cols: 4,
+      play: () => Sound.seq([{ m: N.midi(lo), d: 1 }, { m: N.midi(hi), d: 1.5 }], 72), playLabel: '▶ Hear it',
+      steps: [
+        { prompt: 'Name the <b>lower</b> note.', visual: vis, options: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], answer: lo[0], cols: 7, done: `The lower note is <b>${lo[0]}</b>.` },
+        { prompt: 'Name the <b>higher</b> note.', visual: vis, options: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], answer: hi[0], cols: 7, done: `The higher note is <b>${hi[0]}</b>.` },
+        { prompt: `Count the letter names from ${lo[0]} up to ${hi[0]}, <b>including both</b> notes. How many?`, options: ['2', '3', '4', '5', '6', '7', '8'], answer: String(n), cols: 7, done: `<div class="mnemo"><div class="mn-row">${letters.map((L, i) => `<span class="on">${L}<sub>${i + 1}</sub></span>`).join('')}</div></div>${n} letters → a <b>${INT_NAMES[n]}</b>.` }
+      ],
+      hints: ['Count every line and space from the bottom note to the top note, and include both notes. Line-to-line or space-to-space gives an odd number (3rd, 5th, 7th).'],
+      explain: `From ${lo[0]} up to ${hi[0]} is ${n} letter names: a <b>${INT_NAMES[n]}</b>.`
+    };
+  }
+  const EAR_INT = [[2, 2, 'doh – ray'], [3, 4, 'doh – me'], [4, 5, 'doh – fah'], [5, 7, 'doh – soh'], [6, 9, 'doh – lah'], [8, 12, 'doh – doh′']];
+  const MAJ = [0, 2, 4, 5, 7, 9, 11, 12];
+  function qEarIntervals() {
+    const [num, semis, sol] = R.pick(EAR_INT);
+    const lo = R.pick([60, 62, 65, 67]);
+    const hi = lo + semis;
+    const label = INT_NAMES[num];
+    const climb = el => {
+      const notes = MAJ.slice(0, num).map(s => ({ m: lo + s, d: 0.75 }));
+      notes.push({ m: hi, d: 1.5 });
+      const box = el.querySelector('.climb') || (() => { const d = document.createElement('div'); d.className = 'climb'; el.appendChild(d); return d; })();
+      box.innerHTML = '';
+      const beat = 60 / 100;
+      notes.forEach((n, i) => {
+        n.cue = () => { const s = document.createElement('span'); s.textContent = i < num ? (i + 1) : '✓'; s.className = 'cstep'; box.appendChild(s); };
+      });
+      Sound.seq(notes.slice(0, num), 100);
+    };
+    return {
+      prompt: 'Listen to the two notes (lower note first). What is the <b>interval</b>?',
+      play: () => Sound.seq([{ m: lo, d: 1.2 }, { m: hi, d: 1.6 }], 72), playLabel: '▶ Play the interval',
+      options: Object.values(EAR_INT).map(x => INT_NAMES[x[0]]), answer: label, cols: 3,
+      hints: [
+        { html: '<b>Climb the scale!</b> Sing up the major scale from the low note until you reach the high note, counting each step. The number you land on is the interval.', acts: [{ label: '🧗 Climb the scale', run: climb }] },
+        `Sol-fa helps: 2nd <i>doh–ray</i>, 3rd <i>doh–me</i>, 4th <i>doh–fah</i>, 5th <i>doh–soh</i>, 6th <i>doh–lah</i>, octave <i>doh–doh</i>.`
+      ],
+      explain: `That was a <b>${label}</b> (${sol}).`
+    };
+  }
+  const CH = {
+    'C major': ['C4', 'E4', 'G4'], 'G major': ['G4', 'B4', 'D5'], 'F major': ['F4', 'A4', 'C5'], 'A minor': ['A4', 'C5', 'E5']
+  };
+  const PROG = {
+    'C major': { I: 'C major', IV: 'F major', V: 'G major', VI: 'A minor', scale: ['C', 'D', 'E', 'F', 'G', 'A', 'B'] },
+    'G major': { I: 'G major', IV: 'C major', V: 'D major', VI: 'E minor', scale: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯'] },
+    'F major': { I: 'F major', IV: 'B♭ major', V: 'C major', VI: 'D minor', scale: ['F', 'G', 'A', 'B♭', 'C', 'D', 'E'] }
+  };
+  function qChords() {
+    const clef = clefNow();
+    const t = R.int(0, 2);
+    if (t === 0) {
+      const name = R.pick(Object.keys(CH));
+      let ps = CH[name];
+      if (clef === 'bass') ps = ps.map(p => p.replace(/(\d)$/, m => String(+m - 2)));
+      const vis = N.staff({ clef, notes: [{ chord: ps, d: 4 }], scale: 1.2, minWidth: 120 });
+      return {
+        prompt: 'Name this <b>chord</b>.', visual: vis,
+        options: Object.keys(CH), answer: name, cols: 2,
+        play: () => Sound.chords([{ ms: ps.map(N.midi), d: 3 }]), playLabel: '▶ Hear the chord',
+        steps: [{ prompt: 'A chord is built in 3rds (skip a letter each time). What is the <b>bottom note</b> (the root)?', visual: vis, options: ['C', 'F', 'G', 'A'], answer: name[0], cols: 4, done: `The root is <b>${name[0]}</b>. Notes: ${CH[name].map(nice).join(' – ')}.` }],
+        hints: ['The bottom note of a chord in root position gives the chord its name. A minor has the notes A C E.'],
+        explain: `${CH[name].map(nice).join(', ')} make <b>${name}</b>.`
+      };
+    }
+    const key = R.pick(Object.keys(PROG));
+    if (t === 1) {
+      const num = R.pick(['I', 'IV', 'V', 'VI']);
+      const idx = { I: 0, IV: 3, V: 4, VI: 5 }[num];
+      const P = PROG[key];
+      const ladder = `<div class="mnemo"><div class="mn-row">${P.scale.map((L, i) => `<span class="${i === idx ? 'on' : ''}">${L}<sub>${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][i]}</sub></span>`).join('')}</div></div>`;
+      return {
+        prompt: `In <b>${key}</b>, which chord is chord <b>${num}</b>?`,
+        options: O(P[num], [P.I, P.IV, P.V, P.VI]), answer: P[num], cols: 2,
+        steps: [{ prompt: `Write out the scale of ${key} and number the notes I–VII. Which note is number <b>${num}</b>?`, options: O(P.scale[idx], P.scale), answer: P.scale[idx], cols: 4, done: ladder + `Note ${num} is <b>${P.scale[idx]}</b>. ${num === 'VI' ? 'Chord VI is always a <b>minor</b> chord.' : 'Chords I, IV and V are <b>major</b> chords.'}` }],
+        hints: ['Count up the scale from the key note: I = 1st note, IV = 4th note, V = 5th note, VI = 6th note. Chord VI is minor.'],
+        explain: `In ${key}: I = ${P.I}, IV = ${P.IV}, V = ${P.V}, VI = ${P.VI}. So chord ${num} is <b>${P[num]}</b>.`
+      };
+    }
+    const name = R.pick(['C major', 'G major', 'F major', 'A minor']);
+    const ans = CH[name].map(nice).join(' ');
+    const wrong = { 'C major': ['C D E', 'C F A', 'C E A'], 'G major': ['G A B', 'G C D', 'G B E'], 'F major': ['F G A', 'F A D', 'F B♭ C'], 'A minor': ['A B C', 'A C♯ E', 'A D E'] }[name];
+    return {
+      prompt: `Which notes make the chord of <b>${name}</b>?`,
+      options: R.shuffle([ans, ...wrong]), answer: ans, cols: 2,
+      hints: ['Start on the chord name, then skip a letter, then skip another: e.g. C (skip D) E (skip F) G.'],
+      explain: `${name}: <b>${ans}</b>.`
+    };
+  }
+  const V = { I: [0, 12, 16, 19], IV: [5, 12, 17, 21], V: [7, 11, 14, 19], VI: [9, 12, 16, 21], II: [2, 14, 17, 21] };
+  function cadPlay(prog, t) { return () => Sound.chords(prog.map((c, i) => ({ ms: V[c].map((x, k) => t + x + (k === 0 ? -12 : 0)), d: i === prog.length - 1 ? 2.5 : 1.3 })), 72); }
+  function qCadences() {
+    const perfect = R.chance(0.5);
+    const prog = perfect ? R.pick([['I', 'IV', 'V', 'I'], ['I', 'VI', 'V', 'I'], ['VI', 'IV', 'V', 'I'], ['I', 'II', 'V', 'I']]) : R.pick([['I', 'IV', 'I', 'V'], ['I', 'VI', 'IV', 'V'], ['IV', 'I', 'II', 'V'], ['I', 'II', 'IV', 'V']]);
+    const t = R.pick([48, 50, 53, 55]);
+    return {
+      prompt: 'Listen to the chords. Does the phrase end with a <b>perfect</b> or an <b>imperfect</b> cadence?',
+      play: cadPlay(prog, t), playLabel: '▶ Play the chords',
+      options: ['Perfect cadence (V → I)', 'Imperfect cadence (ends on V)'], answer: perfect ? 'Perfect cadence (V → I)' : 'Imperfect cadence (ends on V)', cols: 1,
+      steps: [{ prompt: 'Listen to the very last chord. Does the music sound <b>finished</b> (like a full stop) or <b>unfinished</b> (like a comma – waiting for more)?', options: ['Finished', 'Unfinished'], answer: perfect ? 'Finished' : 'Unfinished', cols: 2, done: perfect ? 'It sounds <b>finished</b> – home on chord I.' : 'It sounds <b>unfinished</b> – left hanging on chord V.' }],
+      hints: [{ html: 'A <b>perfect</b> cadence (V–I) sounds finished, like a full stop. An <b>imperfect</b> cadence ends on chord V and sounds unfinished, like a comma. Compare:', acts: [{ label: '▶ Perfect example', run: cadPlay(['I', 'IV', 'V', 'I'], 48) }, { label: '▶ Imperfect example', run: cadPlay(['I', 'IV', 'I', 'V'], 48) }] }],
+      explain: `The chords were ${prog.join(' – ')}: ${perfect ? 'V to I is a <b>perfect cadence</b>.' : 'ending on V is an <b>imperfect cadence</b>.'}`
+    };
+  }
+  function qCompound() {
+    if (R.chance(0.5)) {
+      const compound = R.chance(0.5);
+      const t = R.pick([60, 62, 65, 67]);
+      const sc = [0, 2, 4, 5, 7, 9, 7, 4];
+      const mel = [], bass = [];
+      const bars = 4;
+      for (let b = 0; b < bars; b++) {
+        for (let beat = 0; beat < 2; beat++) {
+          const sub = compound ? 3 : 2;
+          for (let s = 0; s < sub; s++) mel.push({ m: t + R.pick(sc), d: 1 / sub, vol: s === 0 ? 0.5 : 0.3 });
+          bass.push({ m: t - 12 + (b % 2 ? 7 : 0), d: 1, vol: 0.45 });
+        }
+      }
+      return {
+        prompt: 'Listen. Is this music in <b>simple time</b> or <b>compound time</b>?',
+        play: () => Sound.parts([mel, bass], 92), playLabel: '▶ Play the music',
+        options: ['Simple time (beat splits into 2)', 'Compound time (beat splits into 3)'], answer: compound ? 'Compound time (beat splits into 3)' : 'Simple time (beat splits into 2)', cols: 1,
+        hints: [{ html: 'Tap the beat with your foot, then listen to how many quick notes fit in each beat. Simple: <b>“ap-ple, ap-ple”</b>. Compound: <b>“pine-ap-ple, pine-ap-ple”</b> (a jig feel).', acts: [{ label: '🍎 Simple example', run: () => Sound.seq([60, 64, 67, 64, 65, 62, 60, 60].map(m => ({ m, d: 0.5 })), 92) }, { label: '🍍 Compound example', run: () => Sound.seq([60, 64, 67, 65, 62, 59, 60, 64, 67, 60, 60, 60].map(m => ({ m, d: 1 / 3 })), 92) }] }],
+        explain: compound ? 'Each beat split into <b>three</b> quick notes: <b>compound time</b> (like 6/8).' : 'Each beat split into <b>two</b> quick notes: <b>simple time</b> (like 2/4).'
+      };
+    }
+    const items = [
+      { q: 'In <b>6/8</b> time, how many <b>dotted crotchet</b> beats are there in a bar?', a: '2', pool: ['2', '3', '4', '6'], ex: '6 quavers grouped in threes = <b>2</b> dotted crotchet beats.' },
+      { q: 'In <b>9/8</b> time, how many <b>dotted crotchet</b> beats are there in a bar?', a: '3', pool: ['2', '3', '4', '9'], ex: '9 quavers grouped in threes = <b>3</b> beats.' },
+      { q: 'In <b>12/8</b> time, how many <b>dotted crotchet</b> beats are there in a bar?', a: '4', pool: ['3', '4', '6', '12'], ex: '12 quavers grouped in threes = <b>4</b> beats.' },
+      { q: 'How many <b>quavers</b> are there in a bar of <b>9/8</b>?', a: '9', pool: ['3', '6', '8', '9'], ex: 'The top number 9 and bottom number 8 mean <b>9 quavers</b>.' },
+      { q: 'Which of these is a <b>compound</b> time signature?', a: '6/8', pool: ['2/4', '3/4', '4/4', '6/8'], ex: '<b>6/8</b> is compound: the beat is a dotted crotchet that splits into 3 quavers.' },
+      { q: 'In compound time, each beat is a…', a: 'Dotted crotchet', pool: ['Crotchet', 'Dotted crotchet', 'Minim', 'Quaver'], ex: 'In compound time the beat is a <b>dotted crotchet</b> (3 quavers).' }
+    ];
+    if (R.chance(0.4)) {
+      const ts = R.pick([[6, 8], [9, 8], [12, 8]]);
+      const bar = []; for (let b = 0; b < ts[0] / 3; b++) bar.push(...R.pick([[0.5, 0.5, 0.5], [1, 0.5], [1.5], [0.5, 0.5, 0.5]]));
+      return {
+        prompt: 'The quavers are grouped in threes. Which <b>time signature</b> fits this bar?',
+        visual: N.staff({ clef: 'perc', notes: [...rNotes(bar), { fin: 1 }], beatLen: 1.5, scale: 0.95 }),
+        options: ['6/8', '9/8', '12/8', '3/4'], answer: ts.join('/'), cols: 4,
+        steps: [{ prompt: 'Count the <b>quavers</b> in the bar (a crotchet = 2 quavers, a dotted crotchet = 3).', options: ['6', '9', '12'], answer: String(ts[0]), cols: 3, done: `There are <b>${ts[0]}</b> quavers.` }],
+        hints: ['Compound time signatures have 8 on the bottom (quavers). The top number is how many quavers in a bar.'],
+        explain: `${ts[0]} quavers in groups of three: <b>${ts.join('/')}</b>.`
+      };
+    }
+    const it = R.pick(items);
+    return { prompt: it.q, options: R.shuffle(it.pool), answer: it.a, cols: 4, hints: ['In compound time (6/8, 9/8, 12/8) the quavers are grouped in threes. Each group of three quavers = one dotted crotchet beat. Divide the top number by 3 to find the beats.'], explain: it.ex };
+  }
+
+  // N5 concept bank (definitions written for pupils; concepts from the SQA N5 concept list)
+  const CONCEPTS = [
+    ['Styles', 'Symphony', 'A large-scale piece for full orchestra, usually in several movements'],
+    ['Styles', 'Gospel', 'Religious music from African-American churches: powerful choir, call and response, clapping'],
+    ['Styles', 'Classical', 'Music from about 1750–1820 (Haydn, Mozart): balanced phrases, clear melody, often an Alberti bass'],
+    ['Styles', 'Pibroch', 'The “big music” of the Highland bagpipe: a slow theme followed by more and more decorated variations'],
+    ['Styles', 'Celtic rock', 'Scottish or Irish traditional music mixed with rock instruments such as drum kit and electric guitar'],
+    ['Styles', 'Bothy ballad', 'A song about farm life in north-east Scotland, sung by farm workers, often unaccompanied'],
+    ['Styles', 'Waulking song', 'A Gaelic work song sung by women while beating tweed, with call and response and a strong beat'],
+    ['Styles', 'Gaelic psalm', 'A precentor sings a line and the congregation follows slowly, unaccompanied, with lots of decoration'],
+    ['Styles', 'Aria', 'A solo song in an opera or oratorio, with accompaniment'],
+    ['Styles', 'Minimalist', 'Music built from short repeated patterns that change very gradually'],
+    ['Styles', 'Indian', 'Music using sitar and tabla over a drone, with improvisation on a rāga scale'],
+    ['Melody/harmony', 'Atonal', 'Music with no key centre'],
+    ['Melody/harmony', 'Cluster', 'A group of notes right next to each other played at the same time'],
+    ['Melody/harmony', 'Inverted pedal', 'A held or repeated note at the TOP while the harmony changes underneath'],
+    ['Melody/harmony', 'Chromatic', 'Moving up or down in semitones'],
+    ['Melody/harmony', 'Whole-tone scale', 'A scale made only of tones (no semitones)'],
+    ['Melody/harmony', 'Grace note', 'A very quick decorative note squeezed in just before a main note'],
+    ['Melody/harmony', 'Glissando', 'A slide from one note to another'],
+    ['Melody/harmony', 'Modulation', 'A change of key'],
+    ['Melody/harmony', 'Contrary motion', 'Two parts moving in opposite directions'],
+    ['Melody/harmony', 'Trill', 'Rapid alternation between two neighbouring notes'],
+    ['Melody/harmony', 'Syllabic', 'One note sung to each syllable'],
+    ['Melody/harmony', 'Melismatic', 'Several notes sung to one syllable'],
+    ['Melody/harmony', 'Countermelody', 'A second, different tune played at the same time as the main melody'],
+    ['Melody/harmony', 'Descant', 'A higher melody sung above the main tune'],
+    ['Melody/harmony', 'Imperfect cadence', 'The end of a phrase on chord V – it sounds unfinished'],
+    ['Melody/harmony', 'Perfect cadence', 'Chord V going to chord I – it sounds finished'],
+    ['Rhythm/tempo', 'Rubato', 'Flexible tempo: the performer speeds up and slows down for expression'],
+    ['Rhythm/tempo', 'Ritardando', 'Gradually getting slower'],
+    ['Rhythm/tempo', 'Moderato', 'At a moderate speed'],
+    ['Rhythm/tempo', 'Cross rhythms', 'Two different rhythms that clash, played at the same time (e.g. 3 against 2)'],
+    ['Rhythm/tempo', 'Compound time', 'The beat divides into three (6/8, 9/8, 12/8)'],
+    ['Rhythm/tempo', 'Syncopation', 'Accents falling off the beat'],
+    ['Rhythm/tempo', 'Scotch snap', 'A short note on the beat followed by a longer dotted note'],
+    ['Texture/structure/form', 'Strophic', 'Every verse is sung to the same music'],
+    ['Texture/structure/form', 'Binary (AB)', 'A piece in two sections: A then B'],
+    ['Texture/structure/form', 'Rondo (ABACA)', 'A main theme that keeps returning between different episodes'],
+    ['Texture/structure/form', 'Alberti bass', 'A broken-chord accompaniment: low, high, middle, high'],
+    ['Texture/structure/form', 'Walking bass', 'A bass line moving in steady crotchets, mostly by step (jazz)'],
+    ['Texture/structure/form', 'Ground bass', 'A bass line repeated over and over while the music above changes'],
+    ['Texture/structure/form', 'Homophonic', 'A melody with chords, all parts moving together'],
+    ['Texture/structure/form', 'Polyphonic / contrapuntal', 'Two or more independent melodies at the same time'],
+    ['Texture/structure/form', 'Coda', 'A section that ends a piece'],
+    ['Timbre', 'Piccolo', 'A small flute – the highest woodwind instrument'],
+    ['Timbre', 'Oboe', 'A double-reed woodwind instrument with a reedy, nasal tone'],
+    ['Timbre', 'Bassoon', 'A low double-reed woodwind instrument'],
+    ['Timbre', 'French horn', 'A brass instrument with coiled tubing and a mellow tone'],
+    ['Timbre', 'Tuba', 'The lowest brass instrument'],
+    ['Timbre', 'Viola', 'A string instrument a little bigger and lower than the violin'],
+    ['Timbre', 'Clarsach', 'The Scottish (Celtic) harp'],
+    ['Timbre', 'Bodhran', 'An Irish/Scottish frame drum played with a beater'],
+    ['Timbre', 'Sitar', 'A long-necked plucked string instrument from India'],
+    ['Timbre', 'Tabla', 'A pair of Indian hand drums'],
+    ['Timbre', 'Pizzicato', 'Plucking the strings of a bowed instrument'],
+    ['Timbre', 'Arco', 'Playing a string instrument with the bow'],
+    ['Timbre', 'Con sordino', 'Playing with a mute'],
+    ['Timbre', 'Flutter-tonguing', 'Rolling an “r” while blowing a wind instrument'],
+    ['Timbre', 'Reverb', 'An echo effect that makes the sound ring on'],
+    ['Timbre', 'Mezzo-soprano', 'A female voice between soprano and alto'],
+    ['Timbre', 'Baritone', 'A male voice between tenor and bass'],
+    ['Timbre', 'A cappella', 'Singing with no instrumental accompaniment']
+  ];
+  function qConcepts() {
+    const [cat, term, def] = R.pick(CONCEPTS);
+    const same = CONCEPTS.filter(c => c[0] === cat);
+    if (R.chance(0.5)) return {
+      prompt: `<span class="tag">${cat}</span> Which concept matches this description?<div class="defn">“${def}”</div>`,
+      options: O(term, same.map(c => c[1])), answer: term, cols: 2,
+      hints: [`This is a <b>${cat}</b> concept. Read each option and cross out the ones you know it isn't.`, `It begins with the letter <b>${term[0]}</b>.`],
+      explain: `<b>${term}</b>: ${def.toLowerCase()}.`
+    };
+    return {
+      prompt: `<span class="tag">${cat}</span> What does <b>${term}</b> mean?`,
+      options: O(def, same.map(c => c[2])), answer: def, cols: 1,
+      hints: [`Think about where you have heard or seen <b>${term}</b>. Which description fits a ${cat.toLowerCase()} idea?`],
+      explain: `<b>${term}</b>: ${def.toLowerCase()}.`
+    };
+  }
+
+  // concepts by ear — every example is synthesised
+  const tp = () => R.pick([0, 2, 5, -3]);
+  const EAR = {
+    'Alberti bass': { d: 'Broken chords in the bass: low, high, middle, high', play: () => { const t = 48 + tp(); const lh = [], rh = []; [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]].forEach((c, i) => { for (let r = 0; r < 2; r++) [c[0], c[2], c[1], c[2]].forEach(x => lh.push({ m: t + x, d: 0.5, vol: 0.3 })); rh.push({ m: t + 24 + [4, 5, 2, 0][i], d: 2, vol: 0.45 }, { m: t + 24 + [7, 9, 7, 4][i], d: 2, vol: 0.45 }); }); return Sound.parts([lh, rh], 100); } },
+    'Walking bass': { d: 'A bass moving in steady crotchets, mostly by step', play: () => { const t = 41 + tp(); const sc = [0, 2, 4, 5, 7, 9, 10, 12, 10, 9, 7, 5, 4, 2, 0, -1]; const b = sc.map(x => ({ m: t + x, d: 1, vol: 0.5 })); const ch = []; for (let i = 0; i < 8; i++) ch.push({ m: null, d: 1 }, { m: null, chord: [t + 24 + 4, t + 24 + 10], d: 1, vol: 0.18, stacc: 1 }); return Sound.parts([b, ch], 120); } },
+    'Drone': { d: 'One or two low notes held on underneath the whole time', play: () => { const t = 48 + tp(); const mel = [7, 9, 12, 9, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0].map(x => ({ m: t + 12 + x, d: 0.75, vol: 0.42 })); return Sound.parts([mel, [{ m: t - 12, d: 10.5, vol: 0.35 }], [{ m: t - 5, d: 10.5, vol: 0.25 }]], 100); } },
+    'Ostinato': { d: 'A short pattern repeated over and over', play: () => { const t = 48 + tp(); const riff = [0, 7, 3, 5]; const b = []; for (let r = 0; r < 4; r++) riff.forEach(x => b.push({ m: t + x, d: 0.5, vol: 0.45 })); const mel = [12, 15, 14, 12, 19, 17, 15, 12].map(x => ({ m: t + 12 + x, d: 1, vol: 0.32 })); return Sound.parts([b.concat(b), mel], 110); } },
+    'Trill': { d: 'Rapid alternation between two neighbouring notes', play: () => { const t = 72 + tp(); const n = [{ m: t, d: 1 }, { m: t + 4, d: 1 }]; for (let i = 0; i < 12; i++) n.push({ m: t + 7 + (i % 2 ? 2 : 0), d: 1 / 6 }); n.push({ m: t + 7, d: 1 }, { m: t + 4, d: 1 }, { m: t, d: 2 }); return Sound.seq(n, 80); } },
+    'Grace note': { d: 'A very quick note squeezed in before a main note', play: () => { const t = 72 + tp(); const n = []; [0, 4, 7, 5, 4, 2, 0].forEach((x, i) => { if (i % 2 === 0) n.push({ m: t + x + 2, d: 0.09 }); n.push({ m: t + x, d: i % 2 ? 0.91 : 0.91 }); }); return Sound.seq(n, 84); } },
+    'Glissando': { d: 'A slide from one note to another', play: () => { const t = 60 + tp(); return Sound.seq([{ m: t, d: 1 }, { m: t, d: 2.2, glide: t + 12 }, { m: t + 12, d: 1.5 }, { m: t + 12, d: 2.2, glide: t }], 80, { legato: true }); } },
+    'Sequence': { d: 'A short idea repeated higher or lower', play: () => { const t = 64 + tp(); const motif = [0, 2, 4, 0]; const n = []; [0, 1, 2].forEach(sh => { const s = [0, 2, 4, 5, 7, 9, 11, 12]; motif.forEach(k => n.push({ m: t + s[k + sh], d: 0.5 })); n.push({ m: null, d: 0.5 }); }); return Sound.seq(n, 100); } },
+    'Chromatic scale': { d: 'Moving up in semitones', play: () => { const t = 60 + tp(); return Sound.seq(Array.from({ length: 13 }, (_, i) => ({ m: t + i, d: 0.5 })), 120); } },
+    'Whole-tone scale': { d: 'A scale made only of tones – it sounds dreamy and blurry', play: () => { const t = 60 + tp(); return Sound.seq(Array.from({ length: 7 }, (_, i) => ({ m: t + i * 2, d: 0.75 })), 100); } },
+    'Major scale': { d: 'Eight notes with tones and semitones: doh ray me fah soh lah te doh', play: () => { const t = 60 + tp(); return Sound.seq(MAJ.map(x => ({ m: t + x, d: 0.75 })), 100); } },
+    'Pentatonic scale': { d: 'A five-note scale (no fah or te) – often used in Scottish music', play: () => { const t = 60 + tp(); return Sound.seq([0, 2, 4, 7, 9, 12].map(x => ({ m: t + x, d: 0.75 })), 100); } },
+    'Staccato': { d: 'Short, detached notes', play: () => { const t = 67 + tp(); return Sound.seq([0, 2, 4, 5, 7, 5, 4, 2, 0].map(x => ({ m: t + x, d: 0.5, stacc: 1 })), 110); } },
+    'Legato': { d: 'Smooth, connected notes', play: () => { const t = 67 + tp(); return Sound.seq([0, 2, 4, 5, 7, 5, 4, 2, 0].map(x => ({ m: t + x, d: 0.75 })), 90, { legato: true }); } },
+    'Accelerando': { d: 'Gradually getting faster', play: () => { const t = 67 + tp(); const n = []; for (let i = 0; i < 16; i++) n.push({ m: t + [0, 4, 7, 4][i % 4], d: 1 - i * 0.05 }); return Sound.seq(n, 100); } },
+    'Rallentando': { d: 'Gradually getting slower', play: () => { const t = 67 + tp(); const n = []; for (let i = 0; i < 14; i++) n.push({ m: t + [0, 4, 7, 4][i % 4], d: 0.4 + i * 0.06 }); n.push({ m: t, d: 2 }); return Sound.seq(n, 100); } },
+    'Contrary motion': { d: 'Two parts moving in opposite directions', play: () => { const t = 60 + tp(); const up = MAJ.map(x => ({ m: t + x, d: 0.75, vol: 0.4 })); const down = MAJ.map(x => ({ m: t + 12 + 12 - x, d: 0.75, vol: 0.4 })); return Sound.parts([up, down], 96); } },
+    'Cluster': { d: 'Notes right next to each other played together', play: () => { const t = 60 + tp(); return Sound.chords([{ ms: [t, t + 1, t + 2, t + 3, t + 4], d: 1.5 }, { ms: [t + 5, t + 6, t + 7, t + 8], d: 1.5 }, { ms: [t - 2, t - 1, t, t + 1, t + 2], d: 2 }], 70); } },
+    'Imitation': { d: 'A tune copied by another part shortly afterwards', play: () => { const t = 67 + tp(); const tune = [0, 2, 4, 0, 4, 5, 7, 7].map(x => ({ m: t + x, d: 0.5, vol: 0.4 })); const copy = [{ m: null, d: 2 }].concat(tune.map(n => ({ m: n.m - 12, d: n.d, vol: 0.4 }))); return Sound.parts([tune, copy], 100); } },
+    'Unison/octave': { d: 'Everyone playing the same tune at the same pitch or an octave apart', play: () => { const t = 60 + tp(); const tune = [0, 2, 4, 5, 7, 4, 2, 0]; return Sound.parts([tune.map(x => ({ m: t + x, d: 0.75, vol: 0.38 })), tune.map(x => ({ m: t + 12 + x, d: 0.75, vol: 0.38 }))], 96); } }
+  };
+  const EAR_GROUPS = [
+    ['Alberti bass', 'Walking bass', 'Drone', 'Ostinato'],
+    ['Trill', 'Grace note', 'Glissando', 'Sequence'],
+    ['Chromatic scale', 'Whole-tone scale', 'Major scale', 'Pentatonic scale'],
+    ['Staccato', 'Legato', 'Accelerando', 'Rallentando'],
+    ['Contrary motion', 'Cluster', 'Imitation', 'Unison/octave']
+  ];
+  function qEarConcepts() {
+    const g = R.pick(EAR_GROUPS);
+    const ans = R.pick(g);
+    return {
+      prompt: 'Listen. Which concept can you hear?',
+      play: EAR[ans].play, playLabel: '▶ Play the excerpt',
+      options: R.shuffle(g), answer: ans, cols: 2,
+      hints: [
+        { html: `<ul class="defs">${g.map(c => `<li><b>${c}</b> – ${EAR[c].d}</li>`).join('')}</ul>` },
+        { html: 'Hear a different example of each one and compare it with the question:', acts: g.map(c => ({ label: '▶ ' + c, run: EAR[c].play })) }
+      ],
+      explain: `It was <b>${ans}</b>: ${EAR[ans].d.toLowerCase()}.`
+    };
+  }
+
+  const L4 = [
+    { id: 'l4-tones', title: 'Tones, semitones & accidentals', kind: 'theory', gear: { e: '🪝', n: 'Ice hook' }, desc: 'Sharps, flats and naturals; tones and semitones on the keyboard.', sqa: 'N5 literacy: tones, semitones, accidentals', gen: qTones },
+    { id: 'l4-intervals', title: 'Intervals on the stave', kind: 'theory', gear: { e: '🪜', n: 'Ice ladder' }, desc: 'Count intervals from a 2nd up to an octave.', sqa: 'Logbook theory: intervals up to Nat 5; N5 literacy: leaps', gen: qIntervals },
+    { id: 'l4-earint', title: 'Intervals by ear', kind: 'aural', gear: { e: '📻', n: 'Two-way radio' }, desc: 'Hear 2nds, 3rds, 4ths, 5ths, 6ths and octaves.', sqa: 'N4 concept: octave; N5: tone/semitone, leaps', gen: qEarIntervals },
+    { id: 'l4-chords', title: 'Chords & progressions', kind: 'theory', gear: { e: '🛷', n: 'Rescue sledge' }, desc: 'Chords of C, G, F major and A minor; chords I, IV, V and VI.', sqa: 'N5 literacy: chords C, G, F major, A minor; N5 concept: chords I, IV, V, VI', gen: qChords },
+    { id: 'l4-cadences', title: 'Cadences by ear', kind: 'aural', gear: { e: '⌚', n: 'Altimeter watch' }, desc: 'Hear perfect and imperfect cadences.', sqa: 'N5 concept: imperfect/perfect cadences', gen: qCadences },
+    { id: 'l4-compound', title: 'Simple & compound time', kind: 'mixed', gear: { e: '🧊', n: 'Crampons' }, desc: '6/8, 9/8 and 12/8 – and hearing compound time.', sqa: 'N5 concept: compound time 6/8, 9/8, 12/8', gen: qCompound },
+    { id: 'l4-concepts', title: 'Nat 5 concepts', kind: 'theory', gear: { e: '📸', n: 'Summit camera' }, desc: 'Styles, melody, rhythm, texture and timbre concepts on the N5 list.', sqa: 'N5 music concept list (all five areas)', gen: qConcepts },
+    { id: 'l4-ear', title: 'Concepts by ear', kind: 'aural', gear: { e: '☕', n: 'Flask of cocoa' }, desc: 'Hear Alberti bass, walking bass, trills, glissandos, whole-tone scales and more.', sqa: 'N3–N5 concepts identified in listening excerpts', gen: qEarConcepts }
+  ];
+
+  const LEVELS = [
+    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L1 },
+    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, stages: L2 },
+    { n: 3, id: 'l3', name: 'Ridge Trail', when: 'Year 2', colour: '#8a6d3b', gear: { e: '🪢', n: 'Climbing rope', tag: 'Building Skill' }, badge: '🎷 Senior Band', badgeText: 'Welcome to SENIOR BAND!', stages: L3 },
+    { n: 4, id: 'l4', name: 'The Summit', when: 'Year 3+ (Nat 5)', colour: '#5f6b7a', gear: { e: '🚩', n: 'Summit flag', tag: 'Peak Performer' }, badge: '🏔️ Peak Performer', badgeText: 'You have reached the SUMMIT – National 5 level!', stages: L4 }
+  ];
+
+  // Things from the logbook that happen on your instrument or with your teacher (ticked off, not tested)
+  const CHECKLIST = {
+    l1: ['Pack & care: assemble, swab/empty water, oil valves or grease corks', 'Posture & air: sit/stand tall, relaxed shoulders, deep belly breaths', 'Steady sound: hold my first 3 notes steady for 4 beats', 'First 5 notes: play them cleanly and name them on the stave', 'Beat keeper: clap and play crotchets, minims and semibreves in time', 'I can draw a treble or bass clef', 'I can sing a 5-note pattern played by my teacher', 'I have listened to an expert play my instrument', 'Unit 1 test complete', 'Performance: in a unison group for an early years class'],
+    l2: ['Tongue & slur: start notes cleanly with “tu” and connect them with slurs', 'Volume dial: switch cleanly between piano and forte', 'Six-note climb: play my first 6 notes up and down with a steady tone', 'Duet team: hold my own part in a two-part tune', 'Unit 2 test complete', 'Performance: in unison at a school event'],
+    l3: ['Octave & scale master: full 8-note octave and 3 major scales & arpeggios from memory', 'Trail spotter: check key & time signatures before sight-reading', 'Rhythm ninja: read and play quaver patterns, dotted notes and 3/4 time', 'High air & ensemble: fast air for upper notes, follow a conductor', 'Listen to an ensemble recording and identify my instrument’s role', 'Unit 3 test complete', 'Performance: sit my first music exam / school solo performance'],
+    l4: ['Pitch tuner: adjust tuning slide, mouthpiece or air speed', 'Storyteller & styles: shape phrases with dynamics in classical, march & jazz styles', 'Small group & community: chamber music and community events', 'Trail leader: run my own 20-minute home practice routine', 'Tune a unison note against a drone or partner', 'Critique a recorded solo for tone, phrasing and style', 'Unit 4 test complete', 'Performance: Nat 5 level exam / public performance']
+  };
+
+  // every stage gets its level number
+  LEVELS.forEach(L => L.stages.forEach((s, i) => { s.level = L.n; s.index = i; }));
+
+  return { LEVELS, CHECKLIST, cfg, R, EAR };
+})();
+
+</script>
+<script>
+/* =====================================================================
+   Musical Mountain Climb — app (screens, progress, scaffolding flow)
+   Progress is saved in this browser (localStorage). Pupils can move it
+   to another device with the "Progress code" in Settings.
+   ===================================================================== */
+(() => {
+  const $ = s => document.querySelector(s);
+  const LEVELS = Content.LEVELS;
+  const ALL = LEVELS.flatMap(L => L.stages);
+  const byId = id => ALL.find(s => s.id === id);
+  const levelOf = n => LEVELS.find(L => L.n === n);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------------- saved progress ---------------- */
+  const KEY = 'musical-mountain-climb-v1';
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {} });
+  let S;
+  try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
+  S.settings = Object.assign(DEFAULT().settings, S.settings);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
+  applySettings();
+
+  const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
+  const mastered = id => !!(S.stages[id] && S.stages[id].mastered);
+  const levelPassed = n => !!(S.checkpoints['l' + n] && S.checkpoints['l' + n].passed);
+  const levelOpen = n => S.unlockAll || n === 1 || levelPassed(n - 1);
+  const stageOpen = s => S.unlockAll || (levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
+  const checkOpen = L => S.unlockAll || (levelOpen(L.n) && L.stages.every(s => mastered(s.id)));
+  const target = () => +S.settings.target || 10;
+
+  function currentCamp() {
+    for (const L of LEVELS) {
+      for (const s of L.stages) if (!mastered(s.id)) return { kind: 'stage', id: s.id, level: L.n };
+      if (!levelPassed(L.n)) return { kind: 'check', id: 'cp-' + L.id, level: L.n };
+    }
+    return { kind: 'top' };
+  }
+
+  /* ---------------- routing ---------------- */
+  function go(h) { if (location.hash === h) render(); else location.hash = h; }
+  window.addEventListener('hashchange', render);
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
+
+  function render() {
+    Sound.stop();
+    closeModal();
+    const h = location.hash.replace(/^#/, '') || 'map';
+    const [view, arg] = h.split('/');
+    document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === '#' + view));
+    $('#hello').textContent = S.passport.name ? `Climber: ${S.passport.name}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    if (view === 'stage' && byId(arg)) return stageView(byId(arg));
+    if (view === 'check' && LEVELS.find(L => L.id === arg)) return checkView(LEVELS.find(L => L.id === arg));
+    if (view === 'kit') return kitView();
+    if (view === 'log') return logView();
+    if (view === 'settings') return settingsView();
+    return mapView();
+  }
+
+  /* ---------------- modal ---------------- */
+  function modal(html, buttons = []) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="modal-card">${html}<div class="modal-btns">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${b.label}</button>`).join('')}</div></div>`;
+    m.classList.add('open');
+    m.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => { const b = buttons[+el.dataset.i]; closeModal(); b.run && b.run(); }));
+  }
+  function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
+
+  /* ================= THE MOUNTAIN ================= */
+  function campList() {
+    const list = [];
+    LEVELS.forEach(L => {
+      L.stages.forEach(s => list.push({ kind: 'stage', s, L }));
+      list.push({ kind: 'check', L });
+    });
+    return list;
+  }
+  function mountainSVG() {
+    const camps = campList();
+    const W = 360, H = 780, peakY = 40, baseY = H;
+    // right-hand edge of the mountain (mirrored for the left)
+    const EDGE = [[peakY, 0], [130, 52], [260, 108], [430, 140], [H, 200]];
+    const halfW = y => { for (let k = 1; k < EDGE.length; k++) { const [y0, w0] = EDGE[k - 1], [y1, w1] = EDGE[k]; if (y <= y1) return w0 + (w1 - w0) * (y - y0) / (y1 - y0); } return 200; };
+    const n = camps.length;
+    const pts = camps.map((c, i) => {
+      const t = i / (n - 1);
+      const y = H - 28 - t * (H - 100);
+      const amp = Math.min(130, Math.max(10, halfW(y) - 24));
+      const x = W / 2 + Math.sin(i * 0.95 + 0.4) * amp;
+      return { x, y };
+    });
+    const mtPath = `M${W / 2} ${peakY} ` + EDGE.slice(1).map(([y, w]) => `L${W / 2 + w} ${y}`).join(' ') + ' ' + EDGE.slice(1).reverse().map(([y, w]) => `L${W / 2 - w} ${y}`).join(' ') + ' Z';
+    // level band boundaries (y of first camp of each level)
+    let idx = 0;
+    const bands = LEVELS.map(L => { const first = idx; idx += L.stages.length + 1; return { L, y0: pts[first].y + 16, y1: pts[idx - 1].y - 14 }; });
+    const cur = currentCamp();
+    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef7ff"/></linearGradient>
+      <clipPath id="mt"><path d="${mtPath}"/></clipPath></defs>
+      <rect width="${W}" height="${H}" fill="url(#sky)"/>
+      <circle cx="300" cy="70" r="26" fill="#ffd43b" opacity=".9"/>
+      <path d="M-10 ${baseY} L40 330 L120 ${baseY}Z" fill="#c5d3e0"/><path d="M250 ${baseY} L335 300 L380 ${baseY}Z" fill="#c5d3e0"/>
+      <g clip-path="url(#mt)">`;
+    const cols = ['#69b578', '#3f8f5a', '#a08a64', '#8d99a6'];
+    bands.forEach((b, i) => {
+      const top = i === bands.length - 1 ? 0 : b.y1 - 4;
+      const bottom = i === 0 ? H : bands[i - 1].y1 - 4;
+      s += `<rect x="0" y="${top}" width="${W}" height="${bottom - top}" fill="${cols[i]}"/>`;
+    });
+    s += `<path d="M${W / 2} ${peakY} L${W / 2 + 60} ${peakY + 110} L${W / 2 + 26} ${peakY + 96} L${W / 2 + 4} ${peakY + 122} L${W / 2 - 22} ${peakY + 94} L${W / 2 - 60} ${peakY + 110} Z" fill="#fff" opacity=".95"/>`;
+    // trees on the forest band
+    for (let k = 0; k < 16; k++) { const y = bands[1].y0 - 10 - (k * 37) % Math.max(20, (bands[1].y0 - bands[1].y1)); const x = W / 2 + ((k * 73) % 300) - 150; s += `<path d="M${x} ${y - 14} l7 14 h-14z" fill="#24693f" opacity=".55"/>`; }
+    s += `</g>`;
+    // trail
+    s += `<polyline points="${pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="#7a5230" stroke-width="3" stroke-dasharray="6 5" opacity=".8"/>`;
+    // band labels
+    bands.forEach((b, i) => {
+      const y = (b.y0 + b.y1) / 2;
+      s += `<g class="band-label"><rect x="4" y="${y - 11}" rx="10" width="${b.L.name.length * 7.4 + 18}" height="22" fill="rgba(255,255,255,.85)"/><text x="13" y="${y + 4}" font-size="12" font-weight="800" fill="#1d2a4d">${b.L.n}. ${b.L.name}</text></g>`;
+    });
+    // camps
+    camps.forEach((c, i) => {
+      const p = pts[i];
+      if (c.kind === 'stage') {
+        const done = mastered(c.s.id), open = stageOpen(c.s);
+        const isCur = cur.kind === 'stage' && cur.id === c.s.id;
+        s += `<g class="camp ${open ? 'open' : 'locked'} ${isCur ? 'cur' : ''}" data-go="#stage/${c.s.id}" tabindex="${open ? 0 : -1}" role="button" aria-label="${esc(c.s.title)}">
+          <circle cx="${p.x}" cy="${p.y}" r="13" fill="${done ? '#fff3bf' : open ? '#fff' : '#ced4da'}" stroke="${done ? '#f59f00' : isCur ? '#e8590c' : '#495057'}" stroke-width="${isCur ? 3.5 : 2}"/>
+          <text x="${p.x}" y="${p.y + 5.5}" font-size="${done ? 15 : 11}" text-anchor="middle" font-weight="800" fill="#343a40">${done ? c.s.gear.e : open ? (c.s.kind === 'aural' ? '👂' : '♪') : '🔒'}</text></g>`;
+      } else {
+        const done = levelPassed(c.L.n), open = checkOpen(c.L);
+        const isCur = cur.kind === 'check' && cur.level === c.L.n;
+        s += `<g class="camp check ${open ? 'open' : 'locked'} ${isCur ? 'cur' : ''}" data-go="#check/${c.L.id}" tabindex="${open ? 0 : -1}" role="button" aria-label="${esc(c.L.name)} checkpoint">
+          <rect x="${p.x - 17}" y="${p.y - 14}" width="34" height="28" rx="8" fill="${done ? '#ffe066' : open ? '#fff' : '#ced4da'}" stroke="${isCur ? '#e8590c' : '#1d2a4d'}" stroke-width="${isCur ? 3.5 : 2.4}"/>
+          <text x="${p.x}" y="${p.y + 6}" font-size="16" text-anchor="middle">${done ? c.L.gear.e : open ? '🏁' : '🔒'}</text></g>`;
+      }
+    });
+    // climber
+    const ci = cur.kind === 'top' ? n - 1 : camps.findIndex(c => (c.kind === 'stage' && c.s.id === cur.id) || (c.kind === 'check' && cur.kind === 'check' && c.L.n === cur.level));
+    const cp = pts[Math.max(0, ci)];
+    s += `<text x="${cp.x + 24}" y="${cp.y + 8}" font-size="24" class="climber">🧗</text>`;
+    s += `<text x="${W / 2}" y="${peakY - 12}" font-size="22" text-anchor="middle">${levelPassed(4) ? '🚩' : ''}</text>`;
+    return `<svg class="mountain" viewBox="0 0 ${W} ${H}" role="img" aria-label="The mountain map">${s}</svg>`;
+  }
+  function mapView() {
+    const cur = currentCamp();
+    const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
+    const total = ALL.length + LEVELS.length;
+    let next = '';
+    if (cur.kind === 'stage') { const s = byId(cur.id); next = `<button class="btn primary big" data-go="#stage/${s.id}">Continue the climb: ${esc(s.title)} →</button>`; }
+    else if (cur.kind === 'check') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#check/${L.id}">🏁 Take the ${esc(L.name)} checkpoint →</button>`; }
+    else next = `<div class="summit-msg">🚩 You have reached the summit – Peak Performer! Keep practising any camp to stay sharp.</div>`;
+    $('#view').innerHTML = `
+      <div class="map-layout">
+        <section class="card map-card">${mountainSVG()}</section>
+        <section class="route">
+          <div class="card intro">
+            <h2>Your climbing route</h2>
+            <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
+            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
+            ${next}
+          </div>
+          ${LEVELS.map(L => `
+            <div class="card level ${levelOpen(L.n) ? '' : 'locked'}" style="--lc:${L.colour}">
+              <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="when">${L.when}</span><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
+              <div class="camps">
+                ${L.stages.map(s => {
+                  const r = S.stages[s.id], open = stageOpen(s), done = mastered(s.id);
+                  const pct = Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100));
+                  return `<button class="camp-row ${done ? 'done' : ''}" ${open ? `data-go="#stage/${s.id}"` : 'disabled'}>
+                    <span class="cr-icon">${done ? s.gear.e : open ? (s.kind === 'aural' ? '👂' : '♪') : '🔒'}</span>
+                    <span class="cr-main"><b>${esc(s.title)}</b><small>${esc(s.desc)}</small><span class="mini-rope"><i style="width:${done ? 100 : pct}%"></i></span></span>
+                    <span class="cr-tag ${s.kind}">${s.kind === 'aural' ? 'Listening' : s.kind === 'mixed' ? 'Mixed' : 'Theory'}</span>
+                  </button>`;
+                }).join('')}
+                <button class="camp-row check ${levelPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
+                  <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : checkOpen(L) ? '🏁' : '🔒'}</span>
+                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help. 8 or more to earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                </button>
+              </div>
+            </div>`).join('')}
+        </section>
+      </div>`;
+    bindGo();
+  }
+  function bindGo() {
+    document.querySelectorAll('[data-go]').forEach(el => {
+      el.addEventListener('click', () => { if (!el.classList.contains('locked')) { Sound.unlock(); go(el.dataset.go); } });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' && !el.classList.contains('locked')) go(el.dataset.go); });
+    });
+  }
+
+  /* ================= A CAMP (practice) ================= */
+  let Q = null;
+  function stageView(stage) {
+    if (!stageOpen(stage)) return go('#map');
+    const L = levelOf(stage.level);
+    $('#view').innerHTML = `
+      <div class="stage-top">
+        <button class="btn ghost" data-go="#map">← Mountain</button>
+        <div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>
+      </div>
+      <div class="stage-head card">
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p></div>
+        <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
+      </div>
+      <div class="rope card" id="rope"></div>
+      <div class="qcard card" id="qcard"></div>`;
+    bindGo();
+    drawRope(stage);
+    newQuestion(stage, 'practice');
+  }
+  const halfs = v => { const h = Math.round(v * 2) / 2, w = Math.floor(h); return (w || h % 1 === 0 ? String(w) : '') + (h % 1 ? '½' : ''); };
+  function drawRope(stage) {
+    const r = rec(stage.id);
+    const t = target();
+    const pct = Math.min(100, r.pts / t * 100);
+    $('#rope').innerHTML = `<div class="rope-bar"><div class="rope-fill" style="width:${pct}%"></div><span class="rope-climber" style="left:${pct}%">🧗</span><span class="rope-goal">${stage.gear.e}</span></div>
+      <div class="rope-text"><b>${halfs(r.pts)} / ${t}</b> steps up the rope${r.mastered ? ' – camp mastered! Keep practising if you like.' : ''}<span class="muted"> · On your own = 1 step · With help or a second try = ½ step</span></div>`;
+  }
+
+  function newQuestion(stage, mode) {
+    Sound.stop();
+    let q;
+    for (let tries = 0; tries < 5; tries++) { try { q = stage.gen(); break; } catch (e) { console.error(e); } }
+    Q = { q, stage, mode, helpUsed: false, tries: 0, step: -1, done: [], hints: 0, answered: false };
+    drawQ();
+    if (q.play) setTimeout(() => { if (Q && Q.q === q) q.play(); }, 450);
+  }
+  const optKey = o => typeof o === 'string' ? o : o.key;
+  function optHTML(o, q) {
+    if (typeof o === 'string') return esc(o);
+    let h = `<span class="opt-letter">${o.key}</span>${(Q.helpUsed && q.showHelpHtml && o.helpHtml) ? o.helpHtml : o.html}`;
+    if (Q.helpUsed && q.showSubOnHelp && o.sub && Q.step === -2) h += `<span class="opt-sub">${esc(o.sub)}</span>`;
+    return h;
+  }
+  function drawQ() {
+    const { q, mode } = Q;
+    const card = $('#qcard');
+    const stepping = q.steps && Q.step >= 0;
+    const hintsAvail = (q.hints || []).length;
+    const stepsAvail = q.steps && Q.step === -1;
+    let help = '';
+    if (mode === 'practice' && !Q.answered) {
+      if (stepsAvail) help = `<button class="btn help" id="help">🪢 Take it step by step</button>`;
+      else if (Q.hints < hintsAvail && !stepping) help = `<button class="btn help" id="help">💡 ${Q.hints ? 'Another hint' : 'Need a hint?'}</button>`;
+    }
+    const step = stepping ? q.steps[Q.step] : null;
+    card.innerHTML = `
+      ${mode === 'check' ? `<div class="cp-progress">${Q.cpInfo}</div>` : ''}
+      <div class="prompt">${q.prompt}</div>
+      ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
+      ${q.play ? `<div class="play-row"><button class="btn play" id="play">${q.playLabel || '▶ Play'}</button><button class="btn ghost small" id="stop">■ Stop</button></div>` : ''}
+      ${Q.done.length ? `<div class="done-steps">${Q.done.map((d, i) => `<div class="done"><span class="tick">✓</span><div>${d}</div></div>`).join('')}</div>` : ''}
+      ${stepping ? `<div class="step-box"><div class="step-n">Step ${Q.step + 1} of ${q.steps.length}</div><div class="prompt small">${step.prompt}</div>${step.visual ? `<div class="visual">${step.visual}</div>` : ''}
+        <div class="opts" style="--cols:${step.cols || 2}">${step.options.map(o => `<button class="opt" data-step="${esc(optKey(o))}">${optHTML(o, step)}</button>`).join('')}</div><div class="step-fb" id="stepfb"></div></div>` : ''}
+      <div class="hints">${(q.hints || []).slice(0, Q.hints).map((h, i) => `<div class="hint" data-h="${i}">${typeof h === 'string' ? h : h.html}${typeof h === 'object' && h.acts ? `<div class="acts">${h.acts.map((a, k) => `<button class="btn small act" data-h="${i}" data-a="${k}">${a.label}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>
+      ${!stepping ? `<div class="opts main ${Q.answered ? 'answered' : ''}" style="--cols:${q.cols || 2}">${q.options.map(o => `<button class="opt" data-k="${esc(optKey(o))}">${optHTML(o, q)}</button>`).join('')}</div>` : ''}
+      <div class="fb" id="fb"></div>
+      <div class="q-foot">${help}<span class="spacer"></span><button class="btn primary" id="next" ${Q.answered ? '' : 'hidden'}>${mode === 'check' ? 'Next question →' : 'Next question →'}</button></div>`;
+    const play = $('#play'); if (play) play.onclick = () => { Sound.unlock(); q.play(); };
+    const stop = $('#stop'); if (stop) stop.onclick = () => Sound.stop();
+    const hb = $('#help'); if (hb) hb.onclick = useHelp;
+    card.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(b.dataset.k, b));
+    card.querySelectorAll('[data-step]').forEach(b => b.onclick = () => answerStep(b.dataset.step, b));
+    card.querySelectorAll('.act').forEach(b => b.onclick = () => { Sound.unlock(); const h = q.hints[+b.dataset.h]; h.acts[+b.dataset.a].run(b.closest('.hint')); });
+    const nx = $('#next'); if (nx) nx.onclick = () => Q.mode === 'check' ? nextCheck() : newQuestion(Q.stage, 'practice');
+    if (Q.answered) markAnswered();
+  }
+  function useHelp() {
+    Q.helpUsed = true;
+    if (Q.q.steps && Q.step === -1) Q.step = 0;
+    else Q.hints++;
+    drawQ();
+  }
+  function answerStep(key, btn) {
+    const st = Q.q.steps[Q.step];
+    const fb = $('#stepfb');
+    if (key !== st.answer) {
+      btn.classList.add('wrong'); btn.disabled = true;
+      fb.innerHTML = '<span class="bad">Not quite – look again and try another.</span>';
+      return;
+    }
+    btn.classList.add('right');
+    Q.done.push(st.done || ('✓ ' + esc(st.answer)));
+    Q.step++;
+    if (Q.step >= Q.q.steps.length) Q.step = -2;
+    setTimeout(drawQ, 350);
+  }
+  function answer(key, btn) {
+    if (Q.answered) return;
+    const ok = key === Q.q.answer;
+    const fb = $('#fb');
+    if (ok) {
+      Q.answered = true;
+      btn.classList.add('right');
+      let earned = 1;
+      if (Q.mode === 'practice') {
+        earned = (Q.helpUsed || Q.tries > 0) ? 0.5 : 1;
+        award(Q.stage, earned, true);
+      } else Q.cpScore++;
+      fb.innerHTML = `<div class="good">${R.pick(['Brilliant!', 'Spot on!', 'Great climbing!', 'Yes – well done!', 'Nailed it!'])} ${Q.mode === 'practice' ? `<span class="pill">+${earned === 1 ? '1 step' : '½ step'}</span>` : ''}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
+      markAnswered();
+      if (Q.mode === 'check') { Q.cpLog.push(true); }
+      else checkMastery(Q.stage);
+    } else {
+      Q.tries++;
+      btn.classList.add('wrong'); btn.disabled = true;
+      if (Q.mode === 'check' || Q.tries >= 2) {
+        Q.answered = true;
+        if (Q.mode === 'practice') award(Q.stage, 0, false);
+        else { Q.cpLog.push(false); Q.cpWrong.push(Q.stage.id); }
+        fb.innerHTML = `<div class="bad">${Q.mode === 'check' ? 'Not this time.' : 'Not quite – here’s the answer.'}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
+        markAnswered(true);
+      } else {
+        const canHelp = (Q.q.steps && Q.step === -1) || Q.hints < (Q.q.hints || []).length;
+        fb.innerHTML = `<div class="bad">Not quite – have another go${Q.q.play ? ' (you can play it again)' : ''}.${canHelp ? ' Try the <b>help</b> button for a rope up.' : ''}</div>`;
+      }
+    }
+  }
+  const R = Content.R;
+  function markAnswered(showRight) {
+    const card = $('#qcard');
+    card.querySelectorAll('[data-k]').forEach(b => { b.disabled = true; if (b.dataset.k === Q.q.answer) b.classList.add('right'); });
+    const hb = $('#help'); if (hb) hb.remove();
+    const nx = $('#next'); if (nx) { nx.hidden = false; nx.focus({ preventScroll: true }); }
+  }
+  function award(stage, pts, correct) {
+    const r = rec(stage.id);
+    r.pts = Math.min(target() * 3, r.pts + pts);
+    r.attempts++;
+    if (correct) r.correct++;
+    save();
+    drawRope(stage);
+  }
+  function checkMastery(stage) {
+    const r = rec(stage.id);
+    if (!r.mastered && r.pts >= target()) {
+      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); save();
+      drawRope(stage);
+      const L = levelOf(stage.level);
+      const nextS = L.stages[stage.index + 1];
+      setTimeout(() => {
+        celebrate();
+        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p>${nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
+          [{ label: nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      }, 700);
+    }
+  }
+  function celebrate() {
+    const box = document.createElement('div'); box.className = 'confetti';
+    for (let i = 0; i < 40; i++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.background = ['#f59f00', '#e8590c', '#2f9e44', '#1c7ed6', '#ae3ec9'][i % 5]; s.style.animationDelay = Math.random() * 0.5 + 's'; box.appendChild(s); }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
+    try { Sound.seq([{ m: 72, d: 0.5 }, { m: 76, d: 0.5 }, { m: 79, d: 0.5 }, { m: 84, d: 1.5 }], 140); } catch (e) {}
+  }
+
+  /* ================= CHECKPOINT ================= */
+  let CP = null;
+  function checkView(L) {
+    if (!checkOpen(L)) return go('#map');
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div></div>
+      <div class="stage-head card"><div><h2>🏁 Checkpoint: Unit ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
+      <div class="reward ${levelPassed(L.n) ? 'got' : ''}"><span class="gear-big">${L.gear.e}</span><small>${esc(L.gear.tag)}</small><b>${esc(L.gear.n)}</b></div></div>
+      <div class="qcard card" id="qcard"><p>Ready? Find a quiet spot${L.stages.some(s => s.kind !== 'theory') ? ' and turn your sound on (headphones help)' : ''}.</p><button class="btn primary big" id="startcp">Start the checkpoint</button></div>`;
+    bindGo();
+    $('#startcp').onclick = () => {
+      Sound.unlock();
+      const order = [];
+      while (order.length < 10) order.push(...R.shuffle(L.stages));
+      CP = { L, order: order.slice(0, 10), i: 0, score: 0, log: [], wrong: [] };
+      nextCheck(true);
+    };
+  }
+  function nextCheck(first) {
+    if (!first) { CP.score = Q.cpScore; CP.log = Q.cpLog; CP.wrong = Q.cpWrong; CP.i++; }
+    if (CP.i >= 10) return finishCheck();
+    const stage = CP.order[CP.i];
+    newQuestion(stage, 'check');
+    Q.cpScore = CP.score; Q.cpLog = CP.log; Q.cpWrong = CP.wrong;
+    Q.cpInfo = `<span>Question <b>${CP.i + 1}</b> of 10</span><span class="dots">${Array.from({ length: 10 }, (_, k) => `<i class="${k < CP.log.length ? (CP.log[k] ? 'y' : 'n') : k === CP.i ? 'c' : ''}"></i>`).join('')}</span><span>Score: <b>${CP.score}</b></span>`;
+    drawQ();
+  }
+  function finishCheck() {
+    const L = CP.L, score = CP.score;
+    const prev = S.checkpoints[L.id] || { best: 0, passed: false };
+    const passed = score >= 8;
+    const firstPass = passed && !prev.passed;
+    S.checkpoints[L.id] = { best: Math.max(prev.best || 0, score), passed: prev.passed || passed, date: passed ? new Date().toISOString().slice(0, 10) : prev.date };
+    save();
+    if (passed) {
+      celebrate();
+      const nextL = levelOf(L.n + 1);
+      modal(`<div class="gear-pop">${L.gear.e}</div><h2>${score}/10 – Checkpoint passed!</h2><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
+        [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
+    } else {
+      const weak = [...new Set(CP.wrong)].map(id => byId(id));
+      modal(`<div class="gear-pop">⛺</div><h2>${score}/10 – rest at camp</h2><p>You need 8 to pass. Every climber has to rest sometimes!</p>${weak.length ? `<p>Have another practice at:</p><ul class="weak">${weak.map(s => `<li><a href="#stage/${s.id}">${s.kind === 'aural' ? '👂' : '♪'} ${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`,
+        [{ label: 'Try the checkpoint again', primary: true, run: () => go('#check/' + L.id) }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      document.querySelectorAll('.weak a').forEach(a => a.addEventListener('click', closeModal));
+    }
+  }
+
+  /* ================= KIT BAG ================= */
+  function kitView() {
+    $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
+      ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
+        <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
+        <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
+        ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
+        </div></div>`).join('')}`;
+  }
+
+  /* ================= LOGBOOK ================= */
+  function weekKey(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); const day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return x.toISOString().slice(0, 10); }
+  function logView() {
+    const wk = weekKey(new Date());
+    const P = S.practice[wk] || (S.practice[wk] = { days: [0, 0, 0, 0, 0, 0, 0], focus: '' });
+    const past = Object.keys(S.practice).filter(k => k !== wk).sort().reverse().slice(0, 8);
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    $('#view').innerHTML = `
+      <div class="card passport"><h2>🪪 Climber’s passport</h2>
+        <label>Climber’s name <input id="pp-name" value="${esc(S.passport.name)}" autocomplete="off" placeholder="First name"></label>
+        <label>Instrument <input id="pp-inst" value="${esc(S.passport.instrument)}" placeholder="e.g. trumpet, clarinet"></label>
+        <label>School / band <input id="pp-school" value="${esc(S.passport.school)}" placeholder="Your school or band"></label>
+        <p class="small muted">Saved on this device only.</p></div>
+      <div class="card"><h2>🏋️ Daily training: the “5-5-10 rule”</h2>
+        <p>20 minutes, 4–5 days a week: <b>1. Warm-up (5 mins)</b> long tones, breathing, lip slurs or finger patterns · <b>2. Skill builder (5 mins)</b> scales, tricky rhythms, tonguing · <b>3. Music &amp; fun (10 mins)</b> your pieces, band parts or tunes by ear.</p>
+        <h3>This week (from ${wk})</h3>
+        <div class="days">${days.map((d, i) => `<button class="day ${P.days[i] ? 'on' : ''}" data-day="${i}">${d}<span>${P.days[i] ? '✓' : ''}</span></button>`).join('')}</div>
+        <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'}</p>
+        <label>Focus piece / skill this week <input id="focus" value="${esc(P.focus)}" placeholder="e.g. G major scale, Band piece bars 9–16"></label>
+        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th><th>Focus</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td><td>${esc(S.practice[k].focus || '')}</td></tr>`).join('')}</table>` : ''}
+      </div>
+      <div class="card"><h2>✅ On my instrument (from the logbook)</h2><p class="muted small">These are done with your instrument and your teacher, so tick them off here when your teacher agrees.</p>
+        ${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3><div class="checklist">${Content.CHECKLIST[L.id].map((t, i) => { const k = L.id + '-' + i; return `<label class="chk"><input type="checkbox" data-chk="${k}" ${S.checklist[k] ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>`).join('')}
+      </div>`;
+    const bindInput = (id, fn) => $(id).addEventListener('input', e => { fn(e.target.value); save(); });
+    bindInput('#pp-name', v => S.passport.name = v.slice(0, 40));
+    bindInput('#pp-inst', v => S.passport.instrument = v.slice(0, 40));
+    bindInput('#pp-school', v => S.passport.school = v.slice(0, 60));
+    bindInput('#focus', v => P.focus = v.slice(0, 120));
+    document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.days[+b.dataset.day] = P.days[+b.dataset.day] ? 0 : 1; save(); logView(); });
+    document.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { S.checklist[c.dataset.chk] = c.checked; save(); });
+    save();
+  }
+
+  /* ================= SETTINGS ================= */
+  function settingsView() {
+    $('#view').innerHTML = `
+      <div class="card"><h2>⚙️ Settings</h2>
+        <label>Clef for reading notes
+          <select id="clef"><option value="treble">Treble clef (flute, clarinet, sax, trumpet, horn…)</option><option value="bass">Bass clef (trombone, euphonium, tuba, bassoon…)</option><option value="both">Both clefs, mixed</option></select></label>
+        <label>Steps needed to master a camp
+          <select id="target">${[6, 8, 10, 12, 15, 20].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" id="sound" ${S.settings.sound ? 'checked' : ''}> Sound on</label>
+        <button class="btn" id="test">🔊 Test the sound</button>
+      </div>
+      <div class="card"><h2>📲 Move my progress to another device</h2>
+        <p class="small muted">Copy this progress code, then paste it into the box on the other device and press Load.</p>
+        <textarea id="code" rows="3" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
+        <div class="row"><button class="btn" id="copy">Copy code</button></div>
+        <textarea id="paste" rows="3" placeholder="Paste a progress code here"></textarea>
+        <div class="row"><button class="btn" id="load">Load progress code</button></div>
+      </div>
+      <div class="card teacher"><h2>👩‍🏫 For teachers</h2>
+        <label class="chk"><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
+        <button class="btn danger" id="reset">Reset all progress on this device</button>
+        <h3>How the levels match SQA</h3>
+        <ul class="small">
+          <li><b>Base Camp & Forest Path</b> – National 3 music literacy and concepts (note values, treble/bass clef, f/p, steps, leaps, 4/4).</li>
+          <li><b>Ridge Trail</b> – National 4 (quavers, semiquavers, simple time, major/minor, Italian tempo terms) with the N5 scales and key signatures started early.</li>
+          <li><b>The Summit</b> – National 5 (tones/semitones, accidentals, chords C, G, F major and A minor, chords I IV V VI, perfect/imperfect cadences, compound time and the N5 concept list), matching the 40-mark, 45-minute listening paper.</li>
+        </ul>
+      </div>`;
+    $('#clef').value = S.settings.clef;
+    $('#target').value = String(S.settings.target);
+    $('#clef').onchange = e => { S.settings.clef = e.target.value; applySettings(); save(); };
+    $('#target').onchange = e => { S.settings.target = +e.target.value; save(); };
+    $('#sound').onchange = e => { S.settings.sound = e.target.checked; applySettings(); save(); };
+    $('#test').onclick = () => { Sound.unlock(); Sound.seq([60, 64, 67, 72].map(m => ({ m, d: 0.5 })), 120); };
+    $('#copy').onclick = () => { const t = $('#code'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } $('#copy').textContent = 'Copied ✓'; };
+    $('#load').onclick = () => {
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));
+        if (!data || typeof data !== 'object' || !data.stages) throw new Error();
+        modal('<h2>Load this progress?</h2><p>This will replace the progress saved on this device.</p>', [{ label: 'Yes, load it', primary: true, run: () => { S = Object.assign(DEFAULT(), data); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+      } catch (e) { modal('<h2>That code didn’t work</h2><p>Check you copied the whole code.</p>', [{ label: 'OK', primary: true }]); }
+    };
+    $('#unlock').onchange = e => { S.unlockAll = e.target.checked; save(); };
+    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+  }
+
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+
+</script>
+</body>
+</html>
