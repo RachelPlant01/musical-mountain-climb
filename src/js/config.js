@@ -9,5 +9,8 @@
    ===================================================================== */
 window.MMC_CONFIG = {
   supabaseUrl: '',
-  supabaseKey: ''
+  supabaseKey: '',
+  // Code a teacher types to stamp "Level passed" in a pupil's logbook. Change it to anything you like.
+  // (It only stops pupils stamping their own logbook – it is visible to anyone who reads this file.)
+  teacherCode: 'SUMMIT'
 };

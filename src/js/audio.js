@@ -274,8 +274,47 @@ const Sound = (() => {
     return T(END + 1 + hold) + 0.6;
   }
 
+  /* The first 8 bars of the polka with only some parts playing (for "What's my part?").
+     parts: any of 'tune', 'oom' (bass on the beat), 'pah' (chords off the beat), 'beat' (drums).
+     Returns the length in seconds. */
+  function bandParts(parts, o = {}) {
+    stop();
+    const has = k => parts.includes(k), bpm = o.bpm || 112, b = 60 / bpm, beats = o.beats || 16;
+    let t = 0;
+    MEL.forEach(([m, d]) => { if (t < beats && m != null && has('tune')) voice(m, t * b, d * b * (d < 1 ? 0.7 : 0.8), o.tuneKind || 'brass', 0.3); t += d; });
+    BARS.slice(0, beats / 2).forEach((name, bar) => {
+      const [root, tri] = CH[name], s0 = bar * 2, fifth = root - 5 >= 38 ? root - 5 : root + 7;
+      [0, 1].forEach(k => {
+        if (has('oom')) voice(k ? fifth : root, (s0 + k) * b, b * 0.4, 'lowbrass', 0.3);
+        if (has('pah')) tri.forEach(m => voice(m, (s0 + k + 0.5) * b, b * 0.22, 'brass', 0.13));
+        if (has('beat')) { drum('kick', (s0 + k) * b, 0.6); drum('snare', (s0 + k + 0.5) * b, 0.35); drum('hat', (s0 + k + 0.5) * b, 0.35); }
+      });
+    });
+    return beats * b + 0.5;
+  }
+  /* Two long notes together for tuning: a steady reference and a second note "cents" out of tune. */
+  function tuning(midi, cents) {
+    stop();
+    const w = { vol: 0.32, sustain: 0.9, wave: 'sawtooth' };
+    tone(midi, 0, 1.3, w);                       // first player alone
+    tone(midi + cents / 100, 1.6, 1.3, w);       // second player alone
+    tone(midi, 3.3, 3.4, w); tone(midi + cents / 100, 3.3, 3.4, w);   // both together: listen for the wobble
+    return 6.9;
+  }
+  /* A rhythm in any metre: durs in crotchets; beatUnits = crotchets per beat (1.5 for 6/8). */
+  function meterRhythm(durs, o = {}) {
+    stop();
+    const bu = o.beatUnits || 1, per = o.beatsPerBar || 4, unit = 60 / (o.bpm || 70) / bu;   // seconds per crotchet
+    let t = 0;
+    for (let i = 0; i < per; i++) { tick(t, i === 0, 0.4); t += unit * bu; }
+    const start = t, total = durs.reduce((a, x) => a + (x.d || x), 0);
+    for (let k = 0; k * bu < total - 1e-6; k++) tick(start + k * bu * unit, k % per === 0, o.loudMetro ? 0.35 : 0.12);
+    durs.forEach(x => { const d = x.d || x; if (!x.rest) tone(o.pitch || 67, t, d * unit * 0.85, { vol: 0.55, sustain: 0.6 }); t += d * unit; });
+    return t;
+  }
+
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }

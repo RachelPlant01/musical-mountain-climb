@@ -1,0 +1,639 @@
+/* =====================================================================
+   Musical Mountain Climb — side trails and logbook extras
+   Everything here comes from the paper "Pupil Practice & Progress Logbook":
+   • Composer's Camp (composition skills, every level) + manuscript printing
+   • Draw a clef and the Listening corner (Level 1)
+   • Performance diary, teacher "Level passed" stamps, printable logbook
+   • Instrument care & band kit (tailored to the pupil's instrument) and the
+     "Pack for the concert" game
+   • The 5-5-10 practice timer (drone + metronome)
+   Side trails never block a checkpoint: they open with their level.
+   The app passes in what this file needs through Trails.init(api).
+   ===================================================================== */
+const Trails = (() => {
+  let A = null;                      // the app's helpers (S, save, earn, modal, go …)
+  const N = Notation;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = s => document.querySelector(s);
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const niceDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${+d}/${+m}/${y}`; };
+  let cleanup = [];                  // timers etc. to stop when the pupil leaves a screen
+  function leave() { cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = []; }
+
+  /* ---------------- the side trails ---------------- */
+  const TRAILS = [
+    { id: 'l1-clef', level: 1, title: 'Draw a clef', kind: 'theory', gear: { e: '✏️', n: 'Pencil case' }, desc: 'Trace, then draw a treble or bass clef on your own.', book: 'Theory: I can draw a treble or bass clef', href: '#trail/l1-clef' },
+    { id: 'l1-listen', level: 1, title: 'Listening corner', kind: 'aural', gear: { e: '🎧', n: 'Headphones' }, desc: 'Listen to an expert on your instrument and write what you noticed.', book: 'Aural: I have listened to a short piece played by an expert on my instrument', href: '#trail/l1-listen' },
+    { id: 'l1-compose', level: 1, title: 'Composer’s Camp: rhythm riff', kind: 'compose', gear: { e: '📒', n: 'Composer’s notebook' }, desc: 'Compose a 2-bar rhythm riff with semibreves, minims and crotchets.', book: 'Composition: I can compose a short rhythm riff using three notes', href: '#compose/l1' },
+    { id: 'l2-compose', level: 2, title: 'Composer’s Camp: five-note tune', kind: 'compose', gear: { e: '📜', n: 'Song scroll' }, desc: 'Compose a 4-bar tune using your first five notes.', book: 'Composition: I can compose a short piece using five notes', href: '#compose/l2' },
+    { id: 'l3-compose', level: 3, title: 'Composer’s Camp: 8-bar melody', kind: 'compose', gear: { e: '🖋️', n: 'Fountain pen' }, desc: 'An 8-bar melody on 6 notes in 3/4 or 4/4, with p, f and a repeat sign.', book: 'Composition: 8-bar melody using 6 notes in 3/4 or 4/4 with dynamics and a repeat sign', href: '#compose/l3' },
+    { id: 'l4-compose', level: 4, title: 'Composer’s Camp: melody & bass line', kind: 'compose', gear: { e: '🎖️', n: 'Composer’s medal' }, desc: 'A 16-bar melody (major or minor) with a bass line to play with a partner.', book: 'Composition: 16-bar melody with expressive dynamics, plus a bass line for a partner', href: '#compose/l4' }
+  ];
+  const trailDone = id => !!(A.S.trails[id] && A.S.trails[id].done);
+  function complete(id, coins, html) {
+    const S = A.S;
+    const first = !trailDone(id);
+    S.trails[id] = Object.assign(S.trails[id] || {}, { done: true, date: S.trails[id] && S.trails[id].date || today() });
+    if (first) A.earn(coins);
+    A.save();
+    const t = TRAILS.find(x => x.id === id);
+    A.celebrate();
+    A.modal(`${t ? `<div class="gear-pop">${t.gear.e}</div><h2>Side trail complete!</h2><p>You have earned the <b>${esc(t.gear.n)}</b>.</p>` : ''}${html || ''}${first ? `<p class="coin-win">+${coins} 🪙 coins</p>` : ''}`,
+      [{ label: 'Back to the mountain', primary: true, run: () => A.go('#map') }, { label: 'Stay here' }]);
+  }
+  // For the map and kit bag: this level's side trails (custom ones here + listening ones from content.js)
+  function list(n) {
+    const L = A.LEVELS.find(x => x.n === n);
+    const fromContent = (L.extras || []).map(s => ({ id: s.id, title: s.title, kind: s.kind, gear: s.gear, desc: s.desc, href: '#stage/' + s.id, done: A.mastered(s.id), date: A.S.stages[s.id] && A.S.stages[s.id].date }));
+    const mine = TRAILS.filter(t => t.level === n).map(t => Object.assign({}, t, { done: trailDone(t.id), date: A.S.trails[t.id] && A.S.trails[t.id].date }));
+    // composition first, then theory, then listening
+    const order = { compose: 0, theory: 1, mixed: 1, aural: 2 };
+    return mine.concat(fromContent).sort((a, b) => order[a.kind] - order[b.kind]);
+  }
+
+  /* =================================================================
+     COMPOSER'S CAMP
+     ================================================================= */
+  const CSPEC = {
+    l1: { n: 1, bars: 2, perLine: 2, rhythm: true, times: [[4, 4]], durs: [4, 2, 1], rests: [1], intro: 'Compose a <b>rhythm riff</b>: 2 bars of 4/4 using <b>semibreves, minims and crotchets</b>. Clap it, then play it on one note of your instrument!' },
+    l2: { n: 2, bars: 4, perLine: 4, pitches: 5, times: [[4, 4]], durs: [4, 2, 1, 1.5, 0.5], rests: [2, 1], intro: 'Compose a <b>4-bar tune</b> in 4/4 using your <b>first five notes</b>. Try to finish on the home note so it sounds finished.' },
+    l3: { n: 3, bars: 8, perLine: 4, pitches: 6, times: [[4, 4], [3, 4]], durs: [3, 2, 1, 1.5, 0.5], rests: [2, 1], dyn: true, repeat: true, intro: 'Compose an <b>8-bar melody</b> using <b>6 notes</b> in <b>3/4 or 4/4</b>. Add dynamics (<i>p</i> and <i>f</i>) and finish with a <b>repeat sign</b>.' },
+    l4: { n: 4, bars: 16, perLine: 4, pitches: 8, times: [[4, 4], [3, 4]], durs: [4, 3, 2, 1, 1.5, 0.5], rests: [2, 1], dyn: true, modes: true, bass: true, intro: 'Compose a <b>16-bar melody</b> in a <b>major or minor</b> key using the whole octave, with expressive dynamics – then add a <b>bass line</b> for a partner to play with you.' }
+  };
+  const DNAME = { 4: 'semibreve', 3: 'dotted minim', 2: 'minim', 1.5: 'dotted crotchet', 1: 'crotchet', 0.5: 'quaver' };
+  const clefNow = () => (A.S.settings.clef === 'bass' ? 'bass' : 'treble');
+  function scaleOf(mode) {
+    const bass = clefNow() === 'bass';
+    if (mode === 'minor') return bass ? ['A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3'] : ['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4'];
+    return bass ? ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'] : ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+  }
+  // chords for the bass line: label, root note (bass octave)
+  const CHORDS = {
+    major: [['C (I)', 'C'], ['F (IV)', 'F'], ['G (V)', 'G'], ['Am (vi)', 'A']],
+    minor: [['Am (i)', 'A'], ['Dm (iv)', 'D'], ['E (V)', 'E'], ['F (VI)', 'F']]
+  };
+  const BASS = { C: 'C3', D: 'D3', E: 'E3', F: 'F2', G: 'G2', A: 'A2' };   // bass notes, kept low in the bass clef
+  const bassNote = L => BASS[L];
+  const BAR_W = 150;   // every bar the same width, so the tune and the bass line up
+  function comp(lid) {
+    const S = A.S, sp = CSPEC[lid];
+    const c = S.comps[lid] || (S.comps[lid] = { title: '', time: sp.times[0], notes: [], mode: 'major', rep: false, bass: [] });
+    c.bass = c.bass || []; c.notes = c.notes || [];
+    return c;
+  }
+  const barLen = c => c.time[0] * 4 / c.time[1];
+  // split the notes into bars: [{notes:[], beats}]
+  function barsOf(c) {
+    const bl = barLen(c), bars = [{ notes: [], beats: 0 }];
+    c.notes.forEach(n => { let b = bars[bars.length - 1]; if (b.beats >= bl - 1e-6) { b = { notes: [], beats: 0 }; bars.push(b); } b.notes.push(n); b.beats += n.d; });
+    return bars;
+  }
+  function stats(lid) {
+    const c = comp(lid), sp = CSPEC[lid], bars = barsOf(c), bl = barLen(c);
+    const full = bars.filter(b => b.beats >= bl - 1e-6).length;
+    const done = full >= sp.bars;
+    const sounding = c.notes.filter(n => !n.rest);
+    const pitches = new Set(sounding.map(n => n.p));
+    const last = [...c.notes].reverse().find(n => !n.rest);
+    const home = (c.mode === 'minor' ? 'A' : 'C');
+    const dyn = new Set(c.notes.filter(n => n.dyn).map(n => n.dyn));
+    const vals = new Set(sounding.map(n => n.d));
+    const items = [];
+    if (!sp.rhythm) items.push({ ok: true, t: `Clef at the start (${clefNow()} clef)` });
+    items.push({ ok: true, t: `Time signature (${c.time[0]}/${c.time[1]})` });
+    items.push({ ok: done, t: `${sp.bars} full bars – every bar has ${bl} beats (${Math.min(full, sp.bars)}/${sp.bars} so far)` });
+    if (sp.rhythm) items.push({ ok: [4, 2, 1].every(v => vals.has(v)), t: 'Use a semibreve, a minim and a crotchet' });
+    if (lid === 'l2') items.push({ ok: pitches.size >= 3, t: 'Use at least 3 different notes' });
+    if (lid === 'l4') items.push({ ok: pitches.size >= 6, t: `Use at least 6 different notes of the scale (${pitches.size} so far)` });
+    if (!sp.rhythm) items.push({ ok: !!last && last.p[0] === home, t: `Finish on the home note, ${home}` });
+    if (sp.dyn) items.push({ ok: [...dyn].some(d => d.startsWith('p') || d === 'mp') && [...dyn].some(d => d.startsWith('f') || d === 'mf'), t: 'Mark dynamics: at least one quiet (p) and one loud (f)' });
+    if (sp.repeat) items.push({ ok: !!c.rep, t: 'Add a repeat sign at the end' });
+    if (sp.bass) items.push({ ok: c.bass.filter(Boolean).length >= sp.bars, t: `Bass line: choose a bass note for every bar (${c.bass.filter(Boolean).length}/${sp.bars})` });
+    if (!sp.repeat) items.push({ ok: done, t: 'Double bar line at the end' });
+    items.push({ ok: !!c.title.trim(), t: 'Give your piece a title' });
+    return { items, done, bars, bl, full, all: items.every(i => i.ok) };
+  }
+  // stave(s) for the score
+  function scoreSVG(lid, o = {}) {
+    const c = comp(lid), sp = CSPEC[lid], { bars, bl } = stats(lid), clef = sp.rhythm ? 'perc' : clefNow();
+    const lines = [], per = !o.print && window.innerWidth < 640 ? Math.min(2, sp.perLine) : sp.perLine;   // 2 bars a line on phones
+    for (let i = 0; i < Math.max(sp.bars, bars.length); i += per) lines.push([i, Math.min(i + per, sp.bars)]);
+    return lines.map(([a, b], li) => {
+      const items = [];
+      for (let k = a; k < b; k++) {
+        const bar = bars[k] || { notes: [], beats: 0 };
+        const w = d => Math.max(22, (BAR_W - 14) * d / bl);
+        bar.notes.forEach(n => items.push(n.rest ? { d: n.d, rest: true, p: 'B4', label: n.dyn, w: w(n.d) } : { p: sp.rhythm ? 'B4' : n.p, d: n.d, label: n.dyn, w: w(n.d) }));
+        if (bar.beats < bl - 1e-6) items.push({ gap: (BAR_W - 14) * (bl - bar.beats) / bl });
+        const lastBar = k === sp.bars - 1;
+        if (lastBar) items.push(c.rep && sp.repeat ? { repEnd: 1 } : { fin: 1 });
+        else items.push({ bar: 1 });
+      }
+      let svg = N.staff({ clef, time: li === 0 ? c.time : null, notes: items, scale: o.scale || 1, aria: 'your composition' });
+      if (sp.bass && !sp.rhythm) {
+        const bn = [];
+        for (let k = a; k < b; k++) { const r = c.bass[k]; bn.push(r ? { p: bassNote(r), d: bl, w: BAR_W - 14 } : { d: bl, rest: true, p: 'D3', w: BAR_W - 14 }); bn.push(k === sp.bars - 1 ? { fin: 1 } : { bar: 1 }); }
+        svg += `<div class="bassline">${N.staff({ clef: 'bass', time: li === 0 ? c.time : null, notes: bn, scale: o.scale || 1, aria: 'bass line' })}</div>`;
+      }
+      return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
+    }).join('');
+  }
+  let picked = { d: 1, dyn: '' };
+  function composeView(lid) {
+    const sp = CSPEC[lid], L = A.LEVELS.find(x => x.n === sp.n);
+    if (!A.TEACHER && !A.levelOpen(sp.n)) return A.go('#map');
+    const c = comp(lid), st = stats(lid), t = TRAILS.find(x => x.id === lid + '-compose');
+    if (!sp.durs.includes(picked.d)) picked.d = sp.durs.includes(1) ? 1 : sp.durs[0];
+    const cur = st.bars[st.bars.length - 1], left = st.done ? 0 : (cur.beats >= st.bl - 1e-6 ? st.bl : st.bl - cur.beats);
+    const pitches = sp.rhythm ? [] : scaleOf(c.mode).slice(0, sp.pitches);
+    const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 44, scale: 0.42 });
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name} · Side trail</div></div>
+      <div class="stage-head card compose-head"><div><h2>🎼 ${esc(t.title)} <span class="cr-tag compose">Composition</span></h2><p>${sp.intro}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : 'Finish your piece to earn the'}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="card comp">
+        <label class="comp-title">Title <input id="c-title" maxlength="60" value="${esc(c.title)}" placeholder="Give your piece a name"></label>
+        <div class="comp-opts">
+          ${sp.times.length > 1 ? `<span>Time: ${sp.times.map(ts => `<button class="chip ${c.time[0] === ts[0] ? 'on' : ''}" data-time="${ts[0]}">${ts[0]}/${ts[1]}</button>`).join('')}</span>` : ''}
+          ${sp.modes ? `<span>Key: <button class="chip ${c.mode === 'major' ? 'on' : ''}" data-mode="major">C major</button><button class="chip ${c.mode === 'minor' ? 'on' : ''}" data-mode="minor">A minor</button></span>` : ''}
+          ${(sp.times.length > 1 || sp.modes) ? '<small class="muted">(changing these starts the notes again)</small>' : ''}
+        </div>
+        <div class="score">${scoreSVG(lid)}</div>
+        <p class="comp-status">${st.done ? '✅ All the bars are full!' : `Bar <b>${Math.min(st.bars.length + (cur.beats >= st.bl - 1e-6 ? 1 : 0), sp.bars)}</b> of ${sp.bars} · <b>${left}</b> beat${left === 1 ? '' : 's'} left in this bar`}</p>
+        <div class="palette">
+          <div class="pal-row"><span class="pal-lbl">1. Choose a note length</span>${sp.durs.map(d => `<button class="dur ${picked.d === d ? 'on' : ''}" data-d="${d}" ${d > left + 1e-6 ? 'disabled' : ''} title="${DNAME[d]}">${mini(d)}<small>${DNAME[d]}</small></button>`).join('')}</div>
+          ${sp.dyn ? `<div class="pal-row"><span class="pal-lbl">Dynamic for the next note</span>${['', 'p', 'mp', 'mf', 'f'].map(x => `<button class="chip dyn ${picked.dyn === x ? 'on' : ''}" data-dyn="${x}">${x ? `<i>${x}</i>` : 'none'}</button>`).join('')}</div>` : ''}
+          <div class="pal-row"><span class="pal-lbl">2. ${sp.rhythm ? 'Add it' : 'Tap a note to add it'}</span>
+            ${sp.rhythm ? `<button class="btn primary" data-add="B4" ${picked.d > left + 1e-6 || st.done ? 'disabled' : ''}>＋ Add ${DNAME[picked.d]}</button>`
+              : pitches.map((p, i) => `<button class="pkey" style="--h:${i * 40}" data-add="${p}" ${picked.d > left + 1e-6 || st.done ? 'disabled' : ''}>${p[0]}<small>${p.slice(1)}</small></button>`).join('')}
+            ${sp.rests.map(r => `<button class="btn ghost" data-rest="${r}" ${r > left + 1e-6 || st.done ? 'disabled' : ''}>＋ ${DNAME[r]} rest</button>`).join('')}
+          </div>
+          <div class="pal-row">
+            <button class="btn" id="c-play">▶ Play my ${sp.rhythm ? 'riff' : 'piece'}</button>
+            <button class="btn ghost" id="c-undo" ${c.notes.length ? '' : 'disabled'}>↶ Undo</button>
+            ${sp.repeat ? `<label class="chk inline"><input type="checkbox" id="c-rep" ${c.rep ? 'checked' : ''}> Repeat sign at the end</label>` : ''}
+            <button class="btn ghost" id="c-clear" ${c.notes.length ? '' : 'disabled'}>🗑 Start again</button>
+          </div>
+        </div>
+        ${sp.bass ? `<div class="bass-pick"><h3>Bass line for a partner</h3><p class="small muted">Choose a chord for each bar – your partner plays its bass note (one long note per bar). Chords I, IV and V work almost everywhere; finish on the home chord.</p>
+          <div class="bass-grid">${Array.from({ length: sp.bars }, (_, k) => `<label>Bar ${k + 1}<select data-bass="${k}"><option value="">–</option>${CHORDS[c.mode].map(([lab, r]) => `<option value="${r}" ${c.bass[k] === r ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`).join('')}</div></div>` : ''}
+      </div>
+      <div class="card"><h3>✅ Composition checklist (from your logbook)</h3><ul class="clist">${st.items.map(i => `<li class="${i.ok ? 'ok' : ''}">${i.ok ? '✅' : '⬜'} ${i.t}</li>`).join('')}</ul>
+        <p class="small muted">Logbook hint: draw your clef at the start of each line, add your key &amp; time signatures, mark dynamics (p, f), and finish with a double bar line!</p>
+        <div class="pal-row"><button class="btn primary" id="c-finish" ${st.all ? '' : 'disabled'}>🎉 ${trailDone(t.id) ? 'Save my finished piece' : 'Finish & earn the ' + esc(t.gear.n)}</button><button class="btn ghost" id="c-print" ${c.notes.length ? '' : 'disabled'}>🖨️ Print / copy into my logbook</button></div></div>`;
+    A.bindGo();
+    const rerender = () => { A.save(); composeView(lid); };
+    $('#c-title').addEventListener('input', e => { c.title = e.target.value.slice(0, 60); A.save(); });
+    $('#c-title').addEventListener('change', () => composeView(lid));
+    document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { picked.d = +b.dataset.d; composeView(lid); });
+    document.querySelectorAll('[data-dyn]').forEach(b => b.onclick = () => { picked.dyn = b.dataset.dyn; composeView(lid); });
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const n = { p: b.dataset.add, d: picked.d }; if (picked.dyn) { n.dyn = picked.dyn; picked.dyn = ''; }
+      c.notes.push(n);
+      if (!sp.rhythm) { try { Sound.tone(N.midi(n.p), 0, 0.35, { vol: 0.45 }); } catch (e) {} }
+      const nl = stats(lid), cb = nl.bars[nl.bars.length - 1];
+      const room = nl.done ? 0 : (cb.beats >= nl.bl - 1e-6 ? nl.bl : nl.bl - cb.beats);
+      if (picked.d > room) picked.d = [...sp.durs].filter(d => d <= room).sort((x, y) => y - x)[0] || picked.d;
+      rerender();
+    });
+    document.querySelectorAll('[data-rest]').forEach(b => b.onclick = () => { const n = { rest: true, d: +b.dataset.rest }; if (picked.dyn) { n.dyn = picked.dyn; picked.dyn = ''; } c.notes.push(n); rerender(); });
+    $('#c-undo').onclick = () => { c.notes.pop(); rerender(); };
+    $('#c-clear').onclick = () => A.modal('<h2>Start again?</h2><p>This clears all the notes in this piece.</p>', [{ label: 'Yes, clear it', primary: true, run: () => { c.notes = []; c.rep = false; rerender(); } }, { label: 'No, keep it' }]);
+    const rep = $('#c-rep'); if (rep) rep.onchange = () => { c.rep = rep.checked; rerender(); };
+    document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { if (c.time[0] === +b.dataset.time) return; c.time = [+b.dataset.time, 4]; c.notes = []; c.bass = []; rerender(); });
+    document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (c.mode === b.dataset.mode) return; c.mode = b.dataset.mode; c.notes = []; c.bass = []; rerender(); });
+    document.querySelectorAll('[data-bass]').forEach(s => s.onchange = () => { c.bass[+s.dataset.bass] = s.value; rerender(); });
+    $('#c-play').onclick = () => { Sound.unlock(); playComp(lid); };
+    $('#c-print').onclick = () => printComp(lid);
+    $('#c-finish').onclick = () => {
+      c.saved = today(); A.save();
+      complete(t.id, 40, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p><p class="small">Print it to stick or copy into the manuscript pages of your paper logbook – and play it to your teacher!</p>`);
+    };
+  }
+  function playComp(lid) {
+    const c = comp(lid), sp = CSPEC[lid], bl = barLen(c);
+    const times = sp.repeat && c.rep ? 2 : 1;
+    if (sp.rhythm) { let d = []; for (let i = 0; i < times; i++) d = d.concat(c.notes.map(n => n.rest ? { d: n.d, rest: true } : n.d)); return Sound.rhythm(d, 92, { beats: c.time[0] }); }
+    const VOL = { p: 0.2, mp: 0.32, mf: 0.45, f: 0.6 };
+    let vol = 0.42, mel = [];
+    for (let i = 0; i < times; i++) c.notes.forEach(n => { if (n.dyn) vol = VOL[n.dyn]; mel.push({ m: n.rest ? null : N.midi(n.p), d: n.d, vol }); });
+    const lines = [mel];
+    if (sp.bass) { const b = []; for (let i = 0; i < times; i++) for (let k = 0; k < sp.bars; k++) b.push({ m: c.bass[k] ? N.midi(bassNote(c.bass[k])) : null, d: bl, vol: 0.32 }); lines.push(b); }
+    return Sound.parts(lines, c.time[0] === 3 ? 100 : 96);
+  }
+  function printWin(title, body) {
+    const w = window.open('', '_blank');
+    if (!w) { A.modal('<h2>Printing was blocked</h2><p>Your browser stopped the print window from opening. Allow pop-ups for this site, or use your browser’s own Print button.</p>', [{ label: 'OK', primary: true }]); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+      body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:18mm 14mm;--paper:#fff;--muted:#333}
+      h1{font-size:22px;margin:0 0 2px}h2{font-size:17px;margin:18px 0 6px;padding:4px 8px;border-radius:6px;color:#fff;background:var(--c,#1c3d5a)}
+      h3{font-size:14px;margin:10px 0 4px}.sub{color:#555;margin:0 0 10px}svg{display:block;max-width:100%;height:auto;color:#111}
+      .lbl{font-family:Georgia,serif;font-style:italic;font-weight:800}.comp-line{margin:4px 0 10px;page-break-inside:avoid}.barno{font-size:11px;color:#666}
+      table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.tick{font-size:13px;margin:2px 0}.stamp{display:inline-block;border:3px double #c92a2a;color:#c92a2a;border-radius:8px;padding:4px 10px;font-weight:800;transform:rotate(-3deg)}
+      .sec{page-break-inside:avoid}.foot{margin-top:24px;text-align:center;font-weight:800;color:#1c3d5a}
+      @page{margin:12mm}
+    </style></head><body>${body}<script>setTimeout(()=>print(),400)<\/script></body></html>`);
+    w.document.close();
+  }
+  function printComp(lid) {
+    const c = comp(lid), sp = CSPEC[lid];
+    printWin(c.title || 'My composition', `<h1>${esc(c.title || 'My composition')}</h1><p class="sub">by ${esc(A.S.passport.name || '__________')} · ${niceDate(c.saved || today())} · Level ${sp.n} Composer’s Camp · ${c.time[0]}/${c.time[1]}${sp.modes ? ' · ' + (c.mode === 'minor' ? 'A minor' : 'C major') : ''}</p>${scoreSVG(lid, { print: true, scale: 1 })}<p class="foot">The Musical Mountain Climb – keep climbing!</p>`);
+  }
+
+  /* =================================================================
+     DRAW A CLEF (Level 1)
+     ================================================================= */
+  let clefRound = 0, clefKind = null;
+  function clefView() {
+    const L = A.LEVELS[0], t = TRAILS[0];
+    if (!clefKind) clefKind = A.S.settings.clef === 'bass' ? 'bass' : 'treble';
+    const rounds = ['Trace over the clef', 'Trace the faint clef', 'Now draw it on your own!'];
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level 1 · Base Camp · Side trail</div></div>
+      <div class="stage-head card"><div><h2>✏️ Draw a clef <span class="cr-tag theory">Theory</span></h2><p class="muted">${esc(t.desc)} Use your finger, a stylus or the mouse.</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : 'Draw 3 clefs to earn the'}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="card clef-card">
+        <div class="pal-row"><button class="chip ${clefKind === 'treble' ? 'on' : ''}" data-clef="treble">𝄞 Treble clef</button><button class="chip ${clefKind === 'bass' ? 'on' : ''}" data-clef="bass">𝄢 Bass clef</button></div>
+        <div class="clef-steps">${rounds.map((r, i) => `<span class="${i < clefRound ? 'done' : i === clefRound ? 'now' : ''}">${i < clefRound ? '✅' : i + 1 + '.'} ${r}</span>`).join('')}</div>
+        <div class="clef-wrap"><canvas id="clef-c" width="300" height="360"></canvas></div>
+        <p class="small">${clefKind === 'treble' ? '<b>Tip:</b> the treble clef is the <b>G clef</b> – start on the G line (2nd line up), curl round it, go up into the loop, then down through the middle with a little hook at the bottom.' : '<b>Tip:</b> the bass clef is the <b>F clef</b> – start with a dot on the F line (4th line up), curve up and round, then add <b>two dots</b> either side of the F line.'}</p>
+        <div class="pal-row"><button class="btn primary" id="clef-check">✔ Check my clef</button><button class="btn ghost" id="clef-clear">🧽 Rub out</button></div>
+        <div id="clef-fb"></div>
+      </div>`;
+    A.bindGo();
+    const cv = $('#clef-c'), g = cv.getContext('2d');
+    const glyph = clefKind === 'treble' ? '𝄞' : '𝄢';
+    // size the clef to the stave (lines at y = 110 … 246): treble from above the top line to below the bottom line,
+    // bass from the top line down to the 4th space – measured, so it fits whatever music font the device has
+    const FONT = '"Noto Music","Segoe UI Symbol","Apple Symbols","Bravura",serif';
+    const fit = (() => { const m = document.createElement('canvas').getContext('2d'); m.font = `200px ${FONT}`; const t = m.measureText(glyph);
+      const asc = t.actualBoundingBoxAscent || 150, desc = t.actualBoundingBoxDescent || 50, top = clefKind === 'treble' ? 62 : 104, bottom = clefKind === 'treble' ? 312 : 216;
+      const k = (bottom - top) / (asc + desc); return { px: 200 * k, base: top + asc * k }; })();
+    // the guide, drawn in its own canvas so we can compare
+    const guide = document.createElement('canvas'); guide.width = 300; guide.height = 360;
+    const gg = guide.getContext('2d');
+    const lines = (ctx) => { ctx.strokeStyle = '#adb5bd'; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = 110 + i * 34; ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(290, y); ctx.stroke(); } };
+    const drawGlyph = (ctx, fill) => { ctx.fillStyle = fill; ctx.font = `${fit.px}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(glyph, 150, fit.base); };
+    drawGlyph(gg, '#000');
+    const ink = document.createElement('canvas'); ink.width = 300; ink.height = 360;
+    const ig = ink.getContext('2d'); ig.lineCap = 'round'; ig.lineJoin = 'round'; ig.lineWidth = 13; ig.strokeStyle = '#1c3d5a';
+    const paint = () => {
+      g.clearRect(0, 0, 300, 360); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 360); lines(g);
+      if (clefRound < 2) drawGlyph(g, clefRound === 0 ? 'rgba(28,126,214,.35)' : 'rgba(28,126,214,.12)');
+      g.drawImage(ink, 0, 0);
+    };
+    paint();
+    let down = false, last = null;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 360 / r.height]; };
+    cv.addEventListener('pointerdown', e => { down = true; last = pos(e); cv.setPointerCapture(e.pointerId); ig.beginPath(); ig.arc(last[0], last[1], 6, 0, 7); ig.fillStyle = '#1c3d5a'; ig.fill(); paint(); e.preventDefault(); });
+    cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); ig.beginPath(); ig.moveTo(last[0], last[1]); ig.lineTo(p[0], p[1]); ig.stroke(); last = p; paint(); e.preventDefault(); });
+    const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    $('#clef-clear').onclick = () => { ig.clearRect(0, 0, 300, 360); paint(); $('#clef-fb').innerHTML = ''; };
+    document.querySelectorAll('[data-clef]').forEach(b => b.onclick = () => { clefKind = b.dataset.clef; clefRound = 0; clefView(); });
+    $('#clef-check').onclick = () => {
+      // compare the drawing with the guide: how much of the clef is covered, and how much ink is near it
+      const gd = gg.getImageData(0, 0, 300, 360).data, id = ig.getImageData(0, 0, 300, 360).data;
+      // widen the guide by stamping it around itself
+      const wide = document.createElement('canvas'); wide.width = 300; wide.height = 360; const wg = wide.getContext('2d');
+      for (let dx = -14; dx <= 14; dx += 7) for (let dy = -14; dy <= 14; dy += 7) wg.drawImage(guide, dx, dy);
+      const wd = wg.getImageData(0, 0, 300, 360).data;
+      let gCount = 0, gHit = 0, iCount = 0, iNear = 0;
+      // the guide is covered if ink is within a few pixels: stamp the ink too
+      const fat = document.createElement('canvas'); fat.width = 300; fat.height = 360; const fg = fat.getContext('2d');
+      for (let dx = -8; dx <= 8; dx += 4) for (let dy = -8; dy <= 8; dy += 4) fg.drawImage(ink, dx, dy);
+      const fd = fg.getImageData(0, 0, 300, 360).data;
+      for (let i = 3; i < gd.length; i += 4 * 3) {
+        if (gd[i] > 100) { gCount++; if (fd[i] > 40) gHit++; }
+        if (id[i] > 40) { iCount++; if (wd[i] > 40) iNear++; }
+      }
+      const fb = $('#clef-fb');
+      if (gCount < 50) { fb.innerHTML = '<p class="bad">This device can’t show the clef shape, so it can’t check your drawing – ask your teacher to check it instead.</p>'; return; }
+      if (iCount < 30) { fb.innerHTML = '<p class="bad">Draw the clef first – use your finger or the mouse.</p>'; return; }
+      const cover = gHit / gCount, tidy = iNear / iCount, need = clefRound === 2 ? [0.4, 0.5] : [0.55, 0.6];
+      if (cover >= need[0] && tidy >= need[1]) {
+        clefRound++;
+        if (clefRound >= 3) { clefRound = 0; complete('l1-clef', 25, `<p>You can draw a <b>${clefKind} clef</b>! Tick it off in your paper logbook too.</p>`); return; }
+        A.celebrate(); fb.innerHTML = `<p class="good">Lovely ${clefKind} clef! ${clefRound === 1 ? 'Now trace the faint one.' : 'Now try it on your own – no outline this time!'}</p>`;
+        setTimeout(() => clefView(), 1200);
+      } else fb.innerHTML = `<p class="bad">${cover < need[0] ? 'Nearly – try to go over <b>more of the clef shape</b>.' : 'Nearly – try to keep your line <b>closer to the clef shape</b>.'} Rub out and have another go!</p>`;
+    };
+  }
+
+  /* =================================================================
+     LISTENING CORNER (Level 1)
+     Teachers: change or add the suggested players here. Each link opens a
+     YouTube search, so it never goes out of date.
+     ================================================================= */
+  const LISTEN = {
+    'my-flute': ['Emmanuel Pahud flute', 'James Galway flute'],
+    'my-clarinet': ['Martin Fröst clarinet', 'Julian Bliss clarinet'],
+    'my-sax': ['Jess Gillam saxophone', 'Amy Dickson saxophone'],
+    'my-trumpet': ['Alison Balsom trumpet', 'Wynton Marsalis trumpet'],
+    'my-horn': ['Felix Klieser horn', 'Sarah Willis horn'],
+    'my-trombone': ['Christian Lindberg trombone', 'Peter Moore trombone'],
+    'my-tuba': ['Øystein Baadsvik tuba', 'Carol Jantsch tuba'],
+    'my-drumkit': ['Steve Gadd drum solo', 'Sheila E drums'],
+    'my-tuned': ['Evelyn Glennie marimba', 'Colin Currie marimba'],
+    'my-timpani': ['Evelyn Glennie timpani', 'timpani solo concert']
+  };
+  function listenView() {
+    const S = A.S, t = TRAILS[1], L = A.LEVELS[0];
+    const inst = Avatar.BY[S.myInst] ? S.myInst : '';
+    const rec = S.trails['l1-listen'] || {};
+    const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    let feel = rec.feel || '';
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level 1 · Base Camp · Side trail</div></div>
+      <div class="stage-head card"><div><h2>🎧 Listening corner <span class="cr-tag aural">Listening</span></h2><p class="muted">${esc(t.desc)}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : 'Listen and write to earn the'}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="card">
+        <h3>1. Pick an expert to listen to</h3>
+        <p class="small muted">These open YouTube in a new tab. <b>Ask your teacher or a grown-up first</b>, or listen together in your lesson.</p>
+        ${inst ? `<p>Experts on <b>your instrument, the ${esc(Avatar.BY[inst].name.toLowerCase())}</b>:</p>` : '<p><a href="#instrument">Choose your instrument</a> to see experts on it – or try any of these:</p>'}
+        <div class="listen-list">${(inst ? [inst] : Object.keys(LISTEN)).map(k => LISTEN[k].map(q => `<a class="btn ghost" href="${yt(q)}" target="_blank" rel="noopener">▶ ${esc(q)}</a>`).join('')).join('')}</div>
+        ${inst ? `<details class="small"><summary>Other instruments</summary><div class="listen-list">${Object.keys(LISTEN).filter(k => k !== inst).map(k => LISTEN[k].map(q => `<a class="btn ghost" href="${yt(q)}" target="_blank" rel="noopener">▶ ${esc(q)}</a>`).join('')).join('')}</div></details>` : ''}
+        <h3>2. Write about it</h3>
+        <label>Who or what did you listen to? <input id="ls-what" maxlength="80" value="${esc(rec.what || '')}" placeholder="e.g. Alison Balsom playing Haydn"></label>
+        <label>One thing you noticed (the tone, how fast, loud or quiet, a tricky bit…) <textarea id="ls-note" maxlength="300" rows="3" placeholder="e.g. Her sound was really smooth and she played very high notes quietly">${esc(rec.note || '')}</textarea></label>
+        <p>How did it make you feel?</p><div class="feel">${['🤩', '😊', '😌', '😮', '🤔'].map(f => `<button class="chip ${feel === f ? 'on' : ''}" data-feel="${f}">${f}</button>`).join('')}</div>
+        <div class="pal-row"><button class="btn primary" id="ls-save">✔ ${trailDone(t.id) ? 'Save' : 'I have listened – earn the ' + esc(t.gear.n)}</button></div>
+        <div id="ls-fb"></div>
+      </div>`;
+    A.bindGo();
+    document.querySelectorAll('[data-feel]').forEach(b => b.onclick = () => { feel = b.dataset.feel; document.querySelectorAll('[data-feel]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#ls-save').onclick = () => {
+      const what = $('#ls-what').value.trim(), note = $('#ls-note').value.trim();
+      if (!what || note.length < 8) { $('#ls-fb').innerHTML = '<p class="bad">Write who you listened to and at least one thing you noticed.</p>'; return; }
+      S.trails['l1-listen'] = Object.assign(S.trails['l1-listen'] || {}, { what, note, feel });
+      if (trailDone('l1-listen')) { A.save(); $('#ls-fb').innerHTML = '<p class="good">Saved!</p>'; return; }
+      complete('l1-listen', 25, '<p>Great listening! Tell your teacher what you noticed.</p>');
+    };
+  }
+
+  /* =================================================================
+     INSTRUMENT CARE & BAND KIT (logbook page 12), tailored to the instrument
+     ================================================================= */
+  const FAMILY = { 'my-flute': 'flute', 'my-clarinet': 'reed', 'my-sax': 'reed', 'my-trumpet': 'valve', 'my-horn': 'valve', 'my-tuba': 'valve', 'my-trombone': 'slide', 'my-drumkit': 'kit', 'my-tuned': 'tuned', 'my-timpani': 'timp' };
+  const CARE = {
+    general: ['Clean hands & no sugary drinks right before playing', 'Swab moisture out of woodwind joints after every session', 'Empty brass water keys and wipe valves/slides gently', 'Oil brass valves or grease woodwind corks regularly', 'Store your instrument safely in its closed case after practice'],
+    flute: ['Clean hands & no sugary drinks right before playing', 'Twist the joints gently – hold the ends, never the keys', 'Pull the cleaning rod & cloth through every joint after playing', 'Wipe finger marks off the keys with a soft cloth', 'Store your flute safely in its closed case'],
+    reed: ['Clean hands & no sugary drinks right before playing', 'Swab the moisture out of every joint after playing', 'Dry your reed and keep it in a reed guard', 'Grease the corks when the joints feel stiff', 'Store your instrument safely in its closed case'],
+    valve: ['Clean hands & no sugary drinks right before playing', 'Empty the water key(s) as you play and when you finish', 'Oil the valves when they feel slow or sticky', 'Wipe the instrument gently with a soft cloth', 'Store it safely in its closed case (never balanced on its bell!)'],
+    slide: ['Clean hands & no sugary drinks right before playing', 'Empty the water key as you play and when you finish', 'Keep the slide smooth with slide cream or a water spray', 'Lock the slide before you put the trombone down', 'Store it safely in its closed case'],
+    kit: ['Clean hands before playing', 'Set the stool height and pedal positions before you start', 'Keep your sticks in a stick bag – swap chipped sticks', 'Wipe the cymbals with a dry cloth (no fingerprints!)', 'Cover the kit when you finish'],
+    tuned: ['Clean hands before playing', 'Use the right mallets (softer for marimba, harder for glockenspiel)', 'Never lean on or put things on the bars', 'Wipe the bars gently with a dry cloth', 'Put the cover back on after playing'],
+    timp: ['Clean hands before playing', 'Never lean on or put things on the drum heads', 'Use proper timpani sticks only', 'Move the tuning pedals gently', 'Put the covers back on after playing']
+  };
+  const KIT = {
+    general: ['Instrument, mouthpiece & spare reeds (at least 2 good ones!)', 'Valve oil / slide grease & cleaning cloth/swab', 'Band music folder & The Musical Mountain Climb logbook', 'Sharp pencil and eraser for marking conductor cues', 'Music stand (for home practice and community events)'],
+    flute: ['Flute (all three joints)', 'Cleaning rod & soft cloth'], reed: ['Instrument, mouthpiece & spare reeds (at least 2 good ones!)', 'Cork grease & swab'],
+    valve: ['Instrument & mouthpiece', 'Valve oil & cleaning cloth'], slide: ['Trombone & mouthpiece', 'Slide cream or water spray'],
+    kit: ['Sticks (and a spare pair!) & brushes', 'Drum key'], tuned: ['Mallets – soft and hard', 'Mallet bag'], timp: ['Timpani sticks – soft and hard', 'Tuning fork or tuner']
+  };
+  const KIT_COMMON = ['Band music folder & The Musical Mountain Climb logbook', 'Sharp pencil and eraser for marking conductor cues', 'Music stand (for home practice and community events)'];
+  const fam = () => FAMILY[A.S.myInst] || 'general';
+  const kitList = () => fam() === 'general' ? KIT.general : KIT[fam()].concat(KIT_COMMON);
+  function careCard() {
+    const S = A.S, f = fam(), day = today(), ticks = S.care[day] || {};
+    const n = CARE[f].filter((_, i) => ticks[i]).length;
+    return `<div class="card care"><h2>🧽 Instrument care &amp; band kit</h2>
+      <p class="muted small">${f === 'general' ? 'From page 12 of your logbook. <a href="#instrument">Choose your instrument</a> to see care steps just for it.' : `Care steps for your <b>${esc(Avatar.BY[S.myInst].name.toLowerCase())}</b> (logbook page 12).`}</p>
+      <h3>Today’s instrument care <small class="muted">(${n}/${CARE[f].length})</small></h3>
+      <div class="checklist">${CARE[f].map((t, i) => `<label class="chk"><input type="checkbox" data-care="${i}" ${ticks[i] ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
+      <h3>Rehearsal &amp; concert kit</h3><ul class="kitlist">${kitList().map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="pal-row"><button class="btn primary" data-go="#trail/pack">🎒 Play: pack for the concert${trailDone('pack') ? ' ✓' : ''}</button></div></div>`;
+  }
+  function bindCare() {
+    const S = A.S, day = today();
+    document.querySelectorAll('[data-care]').forEach(c => c.onchange = () => {
+      const t = S.care[day] || (S.care[day] = {}); t[c.dataset.care] = c.checked ? 1 : 0;
+      Object.keys(S.care).sort().slice(0, -14).forEach(k => delete S.care[k]);   // keep two weeks
+      if (CARE[fam()].every((_, i) => t[i]) && !t.coin) { t.coin = 1; A.earn(5); A.toast && A.toast('🧽 All care done today: +5 coins'); }
+      A.save();
+    });
+  }
+  // the packing game
+  const ITEM_E = s => /reed/i.test(s) ? '🎋' : /grease|oil|cream|spray/i.test(s) ? '🧴' : /swab|cloth|rod/i.test(s) ? '🧽' : /folder|logbook/i.test(s) ? '📁' : /pencil/i.test(s) ? '✏️' : /stand/i.test(s) ? '🎼' : /stick|mallet|brush/i.test(s) ? '🥢' : /key/i.test(s) ? '🔑' : /tuner|fork/i.test(s) ? '🎚️' : '🎵';
+  const JUNK = [['🥤', 'Fizzy drink'], ['🎮', 'Games console'], ['⚽', 'Football'], ['🍬', 'Bag of sweets'], ['🧸', 'Teddy bear'], ['🛹', 'Skateboard']];
+  let packState = null;
+  function packView() {
+    const S = A.S, inst = Avatar.BY[S.myInst];
+    if (!packState) {
+      const good = (inst ? [{ e: Avatar.icon(inst, 34), n: 'My ' + inst.name.toLowerCase(), ok: 1 }] : []).concat(kitList().map(t => ({ e: ITEM_E(t), n: t.replace(/ \(.*\)$/, ''), ok: 1 })));
+      const items = good.concat(JUNK.map(([e, n]) => ({ e, n, ok: 0 })));
+      packState = { items: items.sort(() => Math.random() - 0.5).map((x, i) => Object.assign(x, { i })), packed: {}, wrong: 0 };
+    }
+    const P = packState, need = P.items.filter(x => x.ok).length, have = P.items.filter(x => x.ok && P.packed[x.i]).length;
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#log">← Logbook</button></div>
+      <div class="card pack"><h2>🎒 Pack for the concert</h2><p>The band concert is tonight! Tap everything you need to pack into your bag – but leave behind anything that doesn’t belong in a band bag.</p>
+        <div class="bag"><span class="bag-e">🎒</span><div>${P.items.filter(x => P.packed[x.i]).map(x => `<span class="packed">${x.e}</span>`).join('') || '<small class="muted">Your bag is empty</small>'}</div><b>${have}/${need}</b></div>
+        <div class="pack-grid">${P.items.map(x => `<button class="pack-item ${P.packed[x.i] ? 'in' : ''}" data-pk="${x.i}" ${P.packed[x.i] ? 'disabled' : ''}><span>${x.e}</span><small>${esc(x.n)}</small></button>`).join('')}</div>
+        <div id="pk-fb"></div></div>`;
+    A.bindGo();
+    document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
+      const x = P.items[+b.dataset.pk];
+      if (!x.ok) { P.wrong++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 500); $('#pk-fb').innerHTML = `<p class="bad">${x.e} ${esc(x.n)}? That doesn’t belong in a band bag!</p>`; try { Sound.tone(52, 0, 0.25, { vol: 0.3 }); } catch (e) {} return; }
+      P.packed[x.i] = 1; try { Sound.tone(76, 0, 0.15, { vol: 0.35 }); } catch (e) {}
+      if (P.items.filter(y => y.ok).every(y => P.packed[y.i])) {
+        const wrong = P.wrong; packState = null;
+        complete('pack', 20, `<div class="gear-pop">🧳</div><h2>Packed and ready!</h2><p>Everything you need for the concert${wrong ? '' : ' – and nothing silly in the bag'}! You’ve earned the <b>Packed &amp; ready</b> badge in your kit bag.</p>`);
+        return;
+      }
+      packView();
+    });
+  }
+
+  /* =================================================================
+     PERFORMANCE DIARY (the performance milestones of each level)
+     ================================================================= */
+  const PERF = {
+    l1: ['Perform as part of a unison group for an early years class'],
+    l2: ['Perform in unison at a school event'],
+    l3: ['Sit my first music exam', 'School solo performance', 'Performance at Western Isles Young Musician of the Year'],
+    l4: ['Sit a Nat 5 level exam or ABRSM Grade 3 exam', 'Public performance', 'Performance at Western Isles Young Musician of the Year', 'Chamber music (trio/quartet) or a community event']
+  };
+  const FEEL = { '🤩': 'Amazing', '😊': 'Good', '😬': 'Nervous but did it' };
+  function perfCard() {
+    const S = A.S, entry = (lid, i) => S.perf.filter(p => p.lid === lid && p.i === i);
+    const row = p => `<div class="perf-entry"><span class="ticket">🎟️</span><div><b>${esc(p.what || 'Performance')}</b><small>${niceDate(p.date)} · ${p.feel || ''} ${esc(FEEL[p.feel] || '')}${p.next ? ' · Next: ' + esc(p.next) : ''}</small></div><button class="btn ghost small" data-delperf="${p.id}" title="Remove">✕</button></div>`;
+    return `<div class="card perf"><h2>🎤 Performance diary</h2><p class="muted small">The real performances from each level of your logbook. Add one after you perform – each earns a ticket stamp and 25 coins.</p>
+      ${A.LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3>${PERF[L.id].map((t, i) => { const es = entry(L.id, i); return `<div class="perf-item ${es.length ? 'got' : ''}"><span>${es.length ? '✅' : '⬜'} ${esc(t)}</span><button class="btn ghost small" data-addperf="${L.id}|${i}">＋ Add</button></div>${es.map(row).join('')}`; }).join('')}`).join('')}
+      <h3>Other performances</h3>${S.perf.filter(p => p.i === -1).map(row).join('') || '<p class="small muted">Concerts, band nights, festivals, playing for family…</p>'}
+      <button class="btn ghost" data-addperf="other|-1">＋ Add another performance</button></div>`;
+  }
+  function bindPerf(refresh) {
+    const S = A.S;
+    document.querySelectorAll('[data-delperf]').forEach(b => b.onclick = () => A.modal('<h2>Remove this performance?</h2>', [{ label: 'Remove', primary: true, run: () => { S.perf = S.perf.filter(p => p.id !== b.dataset.delperf); A.save(); refresh(); } }, { label: 'Keep it' }]));
+    document.querySelectorAll('[data-addperf]').forEach(b => b.onclick = () => {
+      const [lid, i] = b.dataset.addperf.split('|'), title = +i >= 0 ? PERF[lid][+i] : 'Another performance';
+      const v = { date: today(), what: '', feel: '😊', next: '' };
+      A.modal(`<h2>🎤 ${esc(title)}</h2>
+        <label>Date <input type="date" id="pf-date" value="${v.date}"></label>
+        <label>What did you play or perform? <input id="pf-what" maxlength="100" placeholder="e.g. Ode to Joy with the P4 class"></label>
+        <p>How did it go?</p><div class="feel">${Object.keys(FEEL).map(f => `<button class="chip ${f === v.feel ? 'on' : ''}" data-pf="${f}">${f} ${FEEL[f]}</button>`).join('')}</div>
+        <label>What will you work on next time? <input id="pf-next" maxlength="100" placeholder="e.g. counting the rests"></label>`,
+        [{ label: '🎟️ Save', primary: true, run: () => {
+          if (!v.what.trim()) v.what = title;
+          S.perf.push({ id: Date.now().toString(36), lid, i: +i, date: v.date, what: v.what.trim().slice(0, 100), feel: v.feel, next: v.next.trim().slice(0, 100) });
+          A.earn(25); A.save(); A.celebrate(); refresh();
+        } }, { label: 'Cancel' }]);
+      $('#pf-date').oninput = e => v.date = e.target.value || today();
+      $('#pf-what').oninput = e => v.what = e.target.value;
+      $('#pf-next').oninput = e => v.next = e.target.value;
+      document.querySelectorAll('[data-pf]').forEach(x => x.onclick = () => { v.feel = x.dataset.pf; document.querySelectorAll('[data-pf]').forEach(y => y.classList.toggle('on', y === x)); });
+      $('#pf-what').focus();
+    });
+  }
+
+  /* =================================================================
+     TEACHER "LEVEL PASSED" STAMP
+     The code is in js/config.js (teacherCode). It keeps pupils from stamping
+     their own logbook – it isn't a password for anything else.
+     ================================================================= */
+  const teacherCode = () => String((window.MMC_CONFIG && window.MMC_CONFIG.teacherCode) || 'SUMMIT').toUpperCase();
+  function stampHTML(lid) {
+    const st = A.S.stamps[lid], L = A.LEVELS.find(x => x.id === lid);
+    return st ? `<div class="tstamp"><span>LEVEL ${L.n} PASSED</span><b>${niceDate(st.date)}</b><small>Teacher: ${esc(st.by)}</small></div>`
+      : `<div class="tstamp-row"><span>LEVEL ${L.n} PASSED — Date: ___ Teacher: ___</span><button class="btn ghost small" data-stamp="${lid}">👩‍🏫 Teacher stamp</button></div>`;
+  }
+  function bindStamps(refresh) {
+    const S = A.S;
+    document.querySelectorAll('[data-stamp]').forEach(b => b.onclick = () => {
+      const lid = b.dataset.stamp, L = A.LEVELS.find(x => x.id === lid), v = { by: '', code: '' };
+      A.modal(`<h2>👩‍🏫 Level ${L.n} passed – teacher stamp</h2>
+        <p>Your <b>teacher</b> fills this in when you have passed Level ${L.n} (${esc(L.name)}).${A.levelPassed(L.n) ? '' : ' <br><small class="muted">You haven’t passed this level’s checkpoint in the app yet – that’s fine if your teacher says you’ve passed.</small>'}</p>
+        <label>Teacher’s name or initials <input id="ts-by" maxlength="30" placeholder="e.g. Mr M"></label>
+        ${A.TEACHER ? '' : '<label>Teacher code <input id="ts-code" maxlength="20" autocomplete="off" autocapitalize="characters"></label>'}`,
+        [{ label: '✔ Stamp it', primary: true, run: () => {
+          if (!v.by.trim() || (!A.TEACHER && v.code.trim().toUpperCase() !== teacherCode())) {
+            A.modal('<h2>Not stamped</h2><p>The teacher’s name and the right teacher code are needed. Ask your teacher to stamp it in your lesson.</p>', [{ label: 'OK', primary: true }]); return;
+          }
+          S.stamps[lid] = { date: today(), by: v.by.trim() };
+          A.earn(40); A.save(); A.celebrate(); refresh();
+        } }, { label: 'Cancel' }]);
+      $('#ts-by').oninput = e => v.by = e.target.value;
+      const cc = $('#ts-code'); if (cc) cc.oninput = e => v.code = e.target.value;
+      $('#ts-by').focus();
+    });
+  }
+
+  /* =================================================================
+     5-5-10 PRACTICE TIMER
+     ================================================================= */
+  const STAGES = [
+    { n: 'Warm-up', mins: 5, e: '🌬️', tips: ['Long tones – hold each note steady for 4 slow beats', 'Breathing: in for 4, out for 8', 'Lip slurs (brass) or finger patterns (woodwind)', 'Percussion: slow, even strokes – right, left, right, left'], drone: true },
+    { n: 'Skill builder', mins: 5, e: '🧗', tips: ['Scales and arpeggios', 'The tricky bars from your piece – slowly, then faster', 'Tonguing challenges: “tu tu tu tu”', 'Use the metronome and speed it up a little each time'], metro: true },
+    { n: 'Music & fun', mins: 10, e: '🎶', tips: ['Your unit pieces', 'Your Junior or Senior Band part', 'Tunes by ear – or the piece you composed in Composer’s Camp!'] }
+  ];
+  const DRONES = [['Concert B♭', 58], ['Concert F', 53], ['Concert E♭', 51], ['C', 60], ['A', 57]];
+  let PT = null;
+  function practiceView() {
+    if (!PT) PT = { stage: 0, left: STAGES[0].mins * 60, running: false, last: 0, speed: 1, drone: false, droneM: 58, metro: false, bpm: 72, practised: 0 };
+    const st = STAGES[PT.stage];
+    const mm = Math.floor(PT.left / 60), ss = Math.floor(PT.left % 60);
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#log">← Logbook</button></div>
+      <div class="card timer"><h2>⏱️ My 20-minute practice – the “5-5-10 rule”</h2>
+        <div class="t-stages">${STAGES.map((s, i) => `<span class="${i < PT.stage ? 'done' : i === PT.stage ? 'now' : ''}">${i < PT.stage ? '✅' : s.e} ${i + 1}. ${s.n} <small>${s.mins} min</small></span>`).join('')}</div>
+        <div class="t-clock" id="t-clock">${mm}:${String(ss).padStart(2, '0')}</div>
+        <h3>${st.e} ${st.n}</h3><ul class="t-tips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        ${st.drone ? `<div class="t-tool"><b>🎵 Drone</b> – play long tones in tune with it <select id="t-dnote">${DRONES.map(([l, m]) => `<option value="${m}" ${PT.droneM === m ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="btn ${PT.drone ? 'primary' : 'ghost'}" id="t-drone">${PT.drone ? '■ Stop drone' : '▶ Start drone'}</button></div>` : ''}
+        ${st.metro ? `<div class="t-tool"><b>🥁 Metronome</b> <input type="range" id="t-bpm" min="40" max="160" value="${PT.bpm}"> <span id="t-bpmv">${PT.bpm}</span> bpm <button class="btn ${PT.metro ? 'primary' : 'ghost'}" id="t-metro">${PT.metro ? '■ Stop' : '▶ Start'}</button></div>` : ''}
+        <div class="pal-row"><button class="btn primary big" id="t-go">${PT.running ? '⏸ Pause' : PT.left < st.mins * 60 ? '▶ Carry on' : '▶ Start'}</button><button class="btn ghost" id="t-next">⏭ Next part</button><button class="btn ghost" id="t-reset">↺ Start again</button>
+        ${A.TEACHER ? `<button class="btn ghost" id="t-fast">⏩ Demo speed${PT.speed > 1 ? ' (on)' : ''}</button>` : ''}</div>
+        <p class="small muted">When all three parts are done, today is ticked off in your practice tracker automatically.</p></div>`;
+    A.bindGo();
+    const tickClock = () => {
+      if (!PT.running) return;
+      const now = Date.now(), dt = (now - PT.last) / 1000 * PT.speed; PT.left -= dt; PT.practised += dt; PT.last = now;
+      if (PT.left <= 0) return nextStage();
+      const c = $('#t-clock'); if (c) c.textContent = `${Math.floor(PT.left / 60)}:${String(Math.floor(PT.left % 60)).padStart(2, '0')}`;
+    };
+    if (ptIv) clearInterval(ptIv);
+    ptIv = setInterval(tickClock, 250);
+    cleanup.push(() => { clearInterval(ptIv); ptIv = null; stopDrone(); stopMetro(); if (PT) PT.running = false; });
+    $('#t-go').onclick = () => { Sound.unlock(); PT.running = !PT.running; PT.last = Date.now(); if (PT.running) chime(1); leaveKeep(); };
+    $('#t-next').onclick = () => nextStage();
+    $('#t-reset').onclick = () => { stopDrone(); stopMetro(); PT = null; leaveKeep(); };
+    const f = $('#t-fast'); if (f) f.onclick = () => { PT.speed = PT.speed > 1 ? 1 : 30; leaveKeep(); };
+    const dn = $('#t-dnote'); if (dn) dn.onchange = () => { PT.droneM = +dn.value; if (PT.drone) startDrone(); };
+    const db = $('#t-drone'); if (db) db.onclick = () => { Sound.unlock(); PT.drone ? stopDrone() : startDrone(); leaveKeep(); };
+    const br = $('#t-bpm'); if (br) br.oninput = () => { PT.bpm = +br.value; $('#t-bpmv').textContent = PT.bpm; if (PT.metro) startMetro(); };
+    const mb = $('#t-metro'); if (mb) mb.onclick = () => { Sound.unlock(); PT.metro ? stopMetro() : startMetro(); leaveKeep(); };
+  }
+  // re-draw the timer screen without stopping the drone/metronome
+  function leaveKeep() { practiceView(); }
+  let droneOn = false, metroIv = null, ptIv = null;
+  function startDrone() { Sound.stop(); Sound.tone(PT.droneM, 0, 900, { vol: 0.2, sustain: 0.95, wave: 'sine' }); Sound.tone(PT.droneM - 12, 0, 900, { vol: 0.12, sustain: 0.95, wave: 'sine' }); PT.drone = droneOn = true; }
+  function stopDrone() { if (droneOn) Sound.stop(); droneOn = false; if (PT) PT.drone = false; }
+  function startMetro() { stopMetro(); let k = 0; PT.metro = true; const beat = () => { Sound.tick(0, k % 4 === 0, 0.4); k++; }; beat(); metroIv = setInterval(beat, 60000 / PT.bpm); }
+  function stopMetro() { if (metroIv) clearInterval(metroIv); metroIv = null; if (PT) PT.metro = false; }
+  function chime(n) { try { for (let i = 0; i < n; i++) Sound.tone(84, i * 0.25, 0.2, { vol: 0.3 }); } catch (e) {} }
+  function nextStage() {
+    stopDrone(); stopMetro();
+    if (PT.stage >= STAGES.length - 1) return finishPractice();
+    PT.stage++; PT.left = STAGES[PT.stage].mins * 60; PT.last = Date.now(); chime(2);
+    practiceView();
+  }
+  function finishPractice() {
+    const S = A.S, wk = A.weekKey(new Date()), di = (new Date().getDay() + 6) % 7, real = PT.practised >= 15 * 60;
+    if (!real) {
+      PT.running = false; stopDrone(); stopMetro();
+      A.modal(`<h2>Finish early?</h2><p>You’ve practised for <b>${Math.max(1, Math.round(PT.practised / 60))} minute${PT.practised < 90 ? '' : 's'}</b> with the timer. Practise for at least 15 of the 20 minutes and the timer ticks today off for you.</p>`, [{ label: 'Keep going', primary: true, run: () => practiceView() }, { label: 'Stop for today', run: () => { PT = null; A.go('#log'); } }]);
+      return;
+    }
+    const P = S.practice[wk] || (S.practice[wk] = { days: [0, 0, 0, 0, 0, 0, 0], focus: '' });
+    const already = !!P.days[di];
+    P.days[di] = 1; S.sessions = (S.sessions || 0) + 1; if (!already) A.earn(15);
+    A.save(); PT = null; stopDrone(); stopMetro(); chime(3); A.celebrate();
+    A.modal(`<div class="gear-pop">🏅</div><h2>20 minutes done!</h2><p>Warm-up, skill builder and music &amp; fun – brilliant training. Today is ticked off in your practice tracker.</p>${already ? '' : '<p class="coin-win">+15 🪙 coins</p>'}<p class="small">Practice sessions with the timer: <b>${S.sessions}</b></p>`, [{ label: 'Back to my logbook', primary: true, run: () => A.go('#log') }]);
+  }
+
+  /* =================================================================
+     PRINTABLE LOGBOOK
+     ================================================================= */
+  function printLogbook() {
+    const S = A.S, LEVELS = A.LEVELS;
+    const tick = b => b ? '☑' : '☐';
+    const weeks = Object.keys(S.practice).sort();
+    const body = `<h1>The Musical Mountain Climb – my logbook</h1><p class="sub">Pupil Practice &amp; Progress Logbook · printed ${niceDate(today())}</p>
+      <div class="sec"><h2>Climber’s passport</h2><p><b>Climber’s name:</b> ${esc(S.passport.name || '')} &nbsp; <b>Instrument:</b> ${esc(S.passport.instrument || (Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : ''))} &nbsp; <b>School / band:</b> ${esc(S.passport.school || '')}</p></div>
+      ${LEVELS.map(L => {
+        const camps = L.stages.map(s => `<div class="tick">${tick(A.mastered(s.id))} ${esc(s.title)} <small>(${s.kind === 'aural' ? 'aural' : s.kind === 'mixed' ? 'theory & aural' : 'theory'})</small></div>`).join('');
+        const side = list(L.n).map(t => `<div class="tick">${tick(t.done)} ${esc(t.title)}</div>`).join('');
+        const prac = Content.CHECKLIST[L.id].map((t, i) => `<div class="tick">${tick(S.checklist[L.id + '-' + i])} ${esc(t)}</div>`).join('');
+        const perfs = PERF[L.id].map((t, i) => { const es = S.perf.filter(p => p.lid === L.id && p.i === i); return `<div class="tick">${tick(es.length)} ${esc(t)}${es.map(p => ` – ${niceDate(p.date)}: ${esc(p.what)}`).join('')}</div>`; }).join('');
+        const cp = S.checkpoints[L.id];
+        const c = S.comps[L.id];
+        const st = S.stamps[L.id];
+        return `<div class="sec" style="--c:${L.colour}"><h2>Level ${L.n}: ${L.name} <small>(${L.when}) · Gear: ${L.gear.n}</small></h2>
+          <div class="grid"><div><h3>On my instrument</h3>${prac}</div><div><h3>Theory &amp; aural camps</h3>${camps}</div>
+          <div><h3>Side trails</h3>${side}</div><div><h3>Performance</h3>${perfs}</div></div>
+          <p class="tick">${tick(cp && cp.passed)} <b>Unit ${L.n} test</b>${cp ? ` – best ${cp.best}/10` : ''}${L.badge ? ` &nbsp; ${tick(cp && cp.passed)} <b>${esc(L.badgeText)}</b>` : ''}</p>
+          ${c && c.notes && c.notes.length ? `<h3>My composition: ${esc(c.title || 'Untitled')}</h3>${scoreSVG(L.id, { print: true })}` : ''}
+          <p>${st ? `<span class="stamp">LEVEL ${L.n} PASSED – ${niceDate(st.date)} – Teacher: ${esc(st.by)}</span>` : `LEVEL ${L.n} PASSED — Date: ____/____/______ &nbsp; Teacher: ______________________`}</p></div>`;
+      }).join('')}
+      <div class="sec"><h2>Weekly practice tracker &amp; teacher notes</h2>${weeks.length ? `<table><tr><th>Week of</th><th>Days (Mon–Sun)</th><th>Focus piece / skill</th><th>Teacher’s top tip</th><th>Initials</th></tr>${weeks.map(k => { const w = S.practice[k]; return `<tr><td>${niceDate(k)}</td><td>${(w.days || []).map(d => d ? '✔' : '·').join(' ')}</td><td>${esc(w.focus || '')}</td><td>${esc(w.tip || '')}</td><td>${esc(w.tipBy || '')}</td></tr>`; }).join('')}</table>` : '<p>No weeks ticked yet.</p>'}</div>
+      ${S.perf.filter(p => p.i === -1).length ? `<div class="sec"><h2>Other performances</h2>${S.perf.filter(p => p.i === -1).map(p => `<div class="tick">🎟️ ${niceDate(p.date)} – ${esc(p.what)} ${p.feel || ''}</div>`).join('')}</div>` : ''}
+      <p class="foot">EVERY GREAT MUSICIAN STARTS AT BASE CAMP — KEEP CLIMBING!</p>`;
+    printWin('My Musical Mountain Climb logbook', body);
+  }
+
+  /* ---------------- routing for the new screens ---------------- */
+  function view(name, arg) {
+    leave();
+    if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
+    if (name === 'practice') { practiceView(); return true; }
+    if (name === 'trail') {
+      if (arg === 'l1-clef') { clefView(); return true; }
+      if (arg === 'l1-listen') { listenView(); return true; }
+      if (arg === 'pack') { packView(); return true; }
+    }
+    return false;
+  }
+
+  function init(api) { A = api; }
+  return { init, view, leave, list, trailDone, TRAILS, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
+})();

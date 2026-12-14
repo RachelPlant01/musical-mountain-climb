@@ -178,6 +178,7 @@ const Notation = (() => {
       });
       const x1 = sx(g[0]) - 0.8, x2 = sx(g[g.length - 1]) + 0.8;
       body += `<rect x="${x1}" y="${up ? beamY : beamY - 5}" width="${x2 - x1}" height="5" fill="${col}"/>`;
+      if (g.every(n => Math.abs(n.d - 1 / 3) < 0.02)) body += `<text x="${(x1 + x2) / 2}" y="${up ? beamY - 4 : beamY + 15}" font-size="13" font-weight="800" font-style="italic" text-anchor="middle" fill="${col}">3</text>`;
       // secondary beams for semiquavers
       const sy = up ? beamY + 8 : beamY - 13;
       g.forEach((n, i) => {
@@ -249,7 +250,8 @@ const Notation = (() => {
     });
 
     const sc = o.scale || 1;
-    const top = perc ? 22 : -8, h = perc ? 100 : 130;
+    const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
+    const top = perc ? (tri ? 10 : 22) : -8, h = perc ? (tri ? 112 : 100) : 130;
     return `<svg class="stave" viewBox="0 ${top} ${width} ${h}" width="${Math.round(width * sc)}" height="${Math.round(h * sc)}" role="img" aria-label="${o.aria || 'music notation'}">${body}</svg>`;
   }
 

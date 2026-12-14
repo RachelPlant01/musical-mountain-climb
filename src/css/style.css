@@ -1,7 +1,8 @@
 :root{
   --bg:#eef3f8; --card:#fff; --paper:#fff; --ink:#1d2433; --muted:#5d6577; --line:#dde3ea;
   --navy:#1d2a4d; --accent:#e8590c; --gold:#f59f00; --good:#2b8a3e; --bad:#c92a2a;
-  --theory:#1c7ed6; --aural:#ae3ec9; --mixed:#0c8599;
+  /* the logbook's colour code: blue practical, green theory, red aural, teal composition, yellow test */
+  --practical:#2563eb; --theory:#2f9e44; --aural:#e03131; --mixed:#c2255c; --compose:#0c8599; --test:#f59f00;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -71,7 +72,7 @@ h3{margin:14px 0 8px;font-size:1.05rem;font-weight:900}
 .cr-main{flex:1;display:flex;flex-direction:column;min-width:0}
 .cr-main small{color:var(--muted)}
 .cr-tag{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 8px;color:#fff;background:var(--theory);vertical-align:middle;white-space:nowrap}
-.cr-tag.aural{background:var(--aural)} .cr-tag.mixed{background:var(--mixed)}
+.cr-tag.aural{background:var(--aural)} .cr-tag.mixed{background:var(--mixed)} .cr-tag.mixed{background:linear-gradient(90deg,var(--theory),var(--aural))} .cr-tag.compose{background:var(--compose)} .cr-tag.test{background:var(--test);color:#3d2a00}
 .mini-rope{display:block;height:6px;background:#e9ecef;border-radius:9px;margin-top:5px;overflow:hidden}
 .mini-rope i{display:block;height:100%;background:linear-gradient(90deg,#c08a3e,#f59f00)}
 
@@ -326,3 +327,91 @@ a.kit{text-decoration:none;color:inherit}
 @keyframes fly{0%{transform:translate(520px,4px)}25%{transform:translate(260px,-4px)}50%{transform:translate(0,4px)}75%{transform:translate(-260px,-4px)}100%{transform:translate(-500px,4px)}}
 @keyframes prop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}
 @media (prefers-reduced-motion:reduce){.band-pic.playing .band .fly,.band-pic.playing .band .prop{animation:none}}
+
+/* ================= logbook colour legend, route highlights, side trails ================= */
+.legend{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.85rem}
+.legend .k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px}
+.k.practical{background:var(--practical)} .k.theory{background:var(--theory)} .k.aural{background:var(--aural)} .k.compose{background:var(--compose)} .k.test{background:var(--test)}
+.route-chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.route-chips span{font-size:.78rem;font-weight:800;background:color-mix(in srgb,var(--lc) 12%,#fff);color:color-mix(in srgb,var(--lc) 80%,#000);border:1px solid color-mix(in srgb,var(--lc) 35%,#fff);border-radius:999px;padding:2px 9px}
+.camp-row.check{background:#fff9db}
+.side-trails{margin-top:10px;border-top:2px dashed var(--line);padding-top:8px}
+.st-head{margin:2px 2px 6px}.st-head small{color:var(--muted)}
+.camp-row.side{background:#f8fbfa}
+.side-kit{margin-top:8px}
+
+/* ================= Composer's Camp ================= */
+.comp .score{overflow-x:auto;margin:8px 0;padding:6px;background:#fffef8;border:1px solid #efe6c8;border-radius:12px}
+.comp-line{display:flex;align-items:flex-start;gap:4px;margin-bottom:2px}
+.comp-line .barno{font-size:.75rem;color:var(--muted);padding-top:22px;min-width:16px}
+.comp-line svg{max-width:100%;height:auto}
+.comp .lbl{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:800;font-size:15px}
+.bassline{border-left:3px solid var(--compose);padding-left:2px}
+.comp-title input{font-size:1.1rem;font-weight:800}
+.comp-opts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0}
+.comp-opts .chip{margin-left:4px}
+.comp-status{font-weight:700;margin:4px 0 8px}
+.palette{display:grid;gap:8px}
+.pal-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.pal-lbl{font-weight:900;font-size:.85rem;color:var(--muted);flex-basis:100%}
+.dur{display:flex;flex-direction:column;align-items:center;border:2px solid var(--line);background:#fff;border-radius:12px;padding:2px 6px 4px;min-width:64px}
+.dur.on{border-color:var(--compose);background:#e6fcf5}
+.dur small{font-size:.68rem;font-weight:800}
+.dur[disabled],.pkey[disabled]{opacity:.35}
+.pkey{width:52px;height:56px;border-radius:12px;border:2px solid hsl(var(--h),55%,45%);background:hsl(var(--h),85%,94%);font-size:1.4rem;font-weight:900;color:hsl(var(--h),60%,28%);line-height:1}
+.pkey small{display:block;font-size:.65rem;opacity:.7}
+.chip.dyn i{font-family:Georgia,serif;font-weight:800}
+.chk.inline{display:inline-flex;gap:6px;align-items:center}
+.bass-pick{margin-top:10px;border-top:2px dashed var(--line);padding-top:8px}
+.bass-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.bass-grid label{font-size:.8rem;font-weight:800}
+.clist{list-style:none;padding:0;margin:6px 0}.clist li{padding:3px 0}.clist li.ok{color:var(--good);font-weight:700}
+
+/* ================= Draw a clef ================= */
+.clef-wrap{display:flex;justify-content:center;margin:8px 0}
+#clef-c{width:min(300px,86vw);height:auto;aspect-ratio:300/360;border:2px solid var(--line);border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}
+.clef-steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.clef-steps span{border-radius:999px;padding:3px 10px;background:#f1f3f5;font-weight:700;font-size:.85rem}
+.clef-steps span.now{background:var(--navy);color:#fff}.clef-steps span.done{background:#d3f9d8}
+
+/* ================= Listening corner ================= */
+.listen-list{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.feel{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.feel .chip{font-size:1.1rem}
+
+/* ================= performance diary, teacher stamp, care, pack game ================= */
+.log-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tip-row{display:grid;grid-template-columns:1fr 120px;gap:8px}
+.practical h2{color:var(--practical)}
+.perf-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.perf-item.got>span{font-weight:700}
+.perf-entry{display:flex;align-items:center;gap:8px;background:#fff9db;border:1px dashed #f08c00;border-radius:10px;padding:6px 10px;margin:4px 0 6px 18px}
+.perf-entry .ticket{font-size:1.5rem;transform:rotate(-8deg)}
+.perf-entry div{flex:1}.perf-entry small{display:block;color:var(--muted)}
+.btn.small{padding:4px 10px;font-size:.85rem}
+.tstamp{display:inline-flex;flex-direction:column;align-items:center;border:4px double var(--bad);color:var(--bad);border-radius:12px;padding:4px 14px;margin:8px 0 4px;transform:rotate(-3deg);font-weight:900;letter-spacing:.04em;background:#fff5f5}
+.tstamp small{font-weight:700}
+.tstamp-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:800;color:var(--muted);font-size:.85rem}
+.care h3 small{font-weight:700}
+.kitlist{margin:4px 0 8px;padding-left:20px}
+.pack .bag{display:flex;align-items:center;gap:10px;background:#fff4e6;border:2px solid #ffa94d;border-radius:16px;padding:10px;margin:10px 0;min-height:60px}
+.pack .bag-e{font-size:2.6rem}.pack .bag div{flex:1;display:flex;flex-wrap:wrap;gap:4px}.pack .bag b{font-size:1.2rem}
+.packed{font-size:1.6rem;display:inline-flex;align-items:center}
+.packed .inst-icon,.pack-item .inst-icon{height:34px;width:auto}
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pack-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px;min-height:92px}
+.pack-item span{font-size:2rem;display:flex;align-items:center;justify-content:center;min-height:38px}
+.pack-item small{font-weight:700;font-size:.75rem;text-align:center}
+.pack-item.in{opacity:.25}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ================= practice timer ================= */
+.timer{text-align:center}
+.t-stages{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.t-stages span{border-radius:999px;padding:4px 12px;background:#f1f3f5;font-weight:800}
+.t-stages span.now{background:var(--navy);color:#fff}.t-stages span.done{background:#d3f9d8}
+.t-clock{font-size:clamp(3rem,14vw,5.5rem);font-weight:900;font-variant-numeric:tabular-nums;color:var(--navy);margin:6px 0}
+.t-tips{text-align:left;display:inline-block;margin:0 auto 8px}
+.t-tool{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:#f8f9fa;border-radius:12px;padding:8px;margin:8px 0}
+.timer .pal-row{justify-content:center}

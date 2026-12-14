@@ -45,3 +45,11 @@ Sources (in `docs/source documents/`):
 
 ## Not covered by the app (by design)
 Things that need a real instrument, a real recording or a teacher: tuning against a drone, performing, critiquing a recording, recognising real instruments and voices (timbre). The N5 timbre and style concepts are covered as definitions only.
+
+## Side trails (extra activities from the logbook)
+These open with their level and never block a checkpoint.
+- Level 1: Composer’s Camp – rhythm riff (composition) · Draw a clef (theory: draw a treble or bass clef) · Listening corner (aural: listen to an expert on my instrument)
+- Level 2: Composer’s Camp – five-note tune (composition)
+- Level 3: Composer’s Camp – 8-bar melody with dynamics and a repeat sign (composition) · What’s my part? (aural: identify my instrument’s role in an ensemble)
+- Level 4: Composer’s Camp – 16-bar melody with a bass line (composition) · Tuning game (aural: tune a unison note) · Tricky rhythms (aural: syncopation, triplets, 6/8)
+Performance milestones are recorded in the Logbook’s performance diary; teachers stamp “Level passed” with the teacher code.

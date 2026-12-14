@@ -7,7 +7,8 @@
   const $ = s => document.querySelector(s);
   const LEVELS = Content.LEVELS;
   const ALL = LEVELS.flatMap(L => L.stages);
-  const byId = id => ALL.find(s => s.id === id);
+  const EXTRAS = LEVELS.flatMap(L => L.extras || []);   // side-trail camps: open with their level, never block a checkpoint
+  const byId = id => ALL.find(s => s.id === id) || EXTRAS.find(s => s.id === id);
   const levelOf = n => LEVELS.find(L => L.n === n);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -15,7 +16,7 @@
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', bandSeed: Math.floor(Math.random() * 1e6), avatar: Avatar.DEFAULT() });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', trails: {}, comps: {}, perf: [], stamps: {}, care: {}, sessions: 0, bandSeed: Math.floor(Math.random() * 1e6), avatar: Avatar.DEFAULT() });
   /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
   const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
@@ -25,6 +26,8 @@
     s.settings = Object.assign(DEFAULT().settings, raw.settings);
     s.avatar = Object.assign(Avatar.DEFAULT(), raw.avatar);
     s.owned = Object.assign({}, raw.owned);
+    if (!Array.isArray(s.perf)) s.perf = [];
+    ['trails', 'comps', 'stamps', 'care'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     s.coins = Math.max(0, +s.coins || 0); s.coinsTotal = Math.max(s.coins, +s.coinsTotal || 0);
     if (raw.coinsV == null) {
       // Progress from before coins existed: pay back coins for what has already been climbed.
@@ -46,7 +49,7 @@
   const mastered = id => !!(S.stages[id] && S.stages[id].mastered);
   const levelPassed = n => !!(S.checkpoints['l' + n] && S.checkpoints['l' + n].passed);
   const levelOpen = n => S.unlockAll || n === 1 || levelPassed(n - 1);
-  const stageOpen = s => S.unlockAll || (levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
+  const stageOpen = s => S.unlockAll || (s.extra ? levelOpen(s.level) : levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
   const checkOpen = L => S.unlockAll || (levelOpen(L.n) && L.stages.every(s => mastered(s.id)));
   const target = () => +S.settings.target || 10;
 
@@ -125,7 +128,9 @@
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
   function render() {
+    Trails.leave();
     Sound.stop();
+    Content.cfg.myInst = S.myInst;
     closeModal();
     const h = location.hash.replace(/^#/, '') || 'map';
     const [view, arg] = h.split('/');
@@ -134,6 +139,7 @@
     const nc = $('#nav-code'); if (nc) { nc.hidden = TEACHER || !Cloud.ready; nc.querySelector('span').textContent = session ? session.code : 'Sign in'; }
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
+    if (Trails.view(view, arg)) return;
     if (view === 'climber') return climberView();
     if (view === 'instrument') return instrumentView();
     if (view === 'code') return codeView();
@@ -230,6 +236,8 @@
     s += `<text x="${W / 2}" y="${peakY - 12}" font-size="22" text-anchor="middle">${levelPassed(4) ? '🚩' : ''}</text>`;
     return `<svg class="mountain" viewBox="0 0 ${W} ${H}" role="img" aria-label="The mountain map">${s}</svg>`;
   }
+  const KIND_ICON = { theory: '♪', aural: '👂', mixed: '♪', compose: '🎼' };
+  const KIND_NAME = { theory: 'Theory', aural: 'Listening', mixed: 'Mixed', compose: 'Composition' };
   function mapView() {
     const cur = currentCamp();
     const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
@@ -249,12 +257,13 @@
             ${!TEACHER && Cloud.ready && !session ? '<div class="tnote code-note">🔑 Got a climber code from your teacher? <a href="#code">Sign in</a> to save your climb online.</div>' : ''}
             <h2>Your climbing route</h2>
             <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
-            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><a href="#climber">🪙 Coins: <b>${S.coins}</b></a><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
+            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><a href="#climber">🪙 Coins: <b>${S.coins}</b></a><span class="legend"><i class="k practical"></i>Practical <i class="k theory"></i>Theory <i class="k aural"></i>Listening <i class="k compose"></i>Composition <i class="k test"></i>Test</span></div>
             ${next}
           </div>
           ${LEVELS.map(L => `
             <div class="card level ${levelOpen(L.n) ? '' : 'locked'}" style="--lc:${L.colour}">
               <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="when">${L.when}</span><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
+              <div class="route-chips">${(L.route || []).map(r => `<span>${esc(r)}</span>`).join('')}</div>
               <div class="camps">
                 ${L.stages.map(s => {
                   const r = S.stages[s.id], open = stageOpen(s), done = mastered(s.id);
@@ -268,7 +277,13 @@
                 <button class="camp-row check ${levelPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
                   <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : checkOpen(L) ? '🏁' : '🔒'}</span>
                   <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help. 8 or more to earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                  <span class="cr-tag test">Test</span>
                 </button>
+                <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small></div>
+                ${Trails.list(L.n).map(t => `<button class="camp-row side ${t.done ? 'done' : ''}" ${levelOpen(L.n) ? `data-go="${t.href}"` : 'disabled'}>
+                    <span class="cr-icon">${t.done ? t.gear.e : levelOpen(L.n) ? KIND_ICON[t.kind] : '🔒'}</span>
+                    <span class="cr-main"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></span>
+                    <span class="cr-tag ${t.kind}">${KIND_NAME[t.kind]}</span></button>`).join('')}</div>
               </div>
             </div>`).join('')}
         </section>
@@ -452,11 +467,11 @@
       r.mastered = true; r.date = new Date().toISOString().slice(0, 10); earn(COINS.camp);
       drawRope(stage);
       const L = levelOf(stage.level);
-      const nextS = L.stages[stage.index + 1];
+      const nextS = stage.extra ? null : L.stages[stage.index + 1];
       setTimeout(() => {
         celebrate();
-        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p><p class="coin-win">+${COINS.camp} 🪙 bonus coins</p>${nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
-          [{ label: nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
+        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p><p class="coin-win">+${COINS.camp} 🪙 bonus coins</p>${stage.extra ? '<p>Side trail complete – tick it off in your paper logbook too!</p>' : nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
+          [{ label: stage.extra ? 'Back to the mountain' : nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(stage.extra ? '#map' : nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
       }, 700);
     }
   }
@@ -652,12 +667,14 @@
     $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
       <div class="card kit-level" style="--lc:var(--navy)"><h3>First piece of equipment</h3><div class="kit-grid">
         ${Avatar.BY[S.myInst] ? `<a class="kit big got" href="#instrument"><span>${Avatar.icon(Avatar.BY[S.myInst], 56)}</span><b>${esc(Avatar.BY[S.myInst].name)}</b><small>My instrument · tap to change</small></a>`
-          : `<a class="kit big" href="#instrument" style="filter:none;opacity:1"><span>🎒</span><b>My instrument</b><small>Tap to choose yours</small></a>`}</div></div>
+          : `<a class="kit big" href="#instrument" style="filter:none;opacity:1"><span>🎒</span><b>My instrument</b><small>Tap to choose yours</small></a>`}
+        <a class="kit ${Trails.trailDone('pack') ? 'got' : ''}" href="#trail/pack"><span>${Trails.trailDone('pack') ? '🧳' : '❔'}</span><b>${Trails.trailDone('pack') ? 'Packed &amp; ready' : '???'}</b><small>Pack for the concert</small></a></div></div>
       ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
         <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
+        <div class="kit-grid side-kit">${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}"><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
         ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Pass the checkpoint to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
     bindBand($('#view'));
   }
@@ -670,6 +687,7 @@
     const past = Object.keys(S.practice).filter(k => k !== wk).sort().reverse().slice(0, 8);
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     $('#view').innerHTML = `
+      <div class="card log-actions"><button class="btn primary" data-go="#practice">⏱️ Practice timer (5-5-10)</button><button class="btn" id="print-log">🖨️ Print my logbook</button><a class="btn ghost" href="#log-perf">🎤 Performance diary</a><a class="btn ghost" href="#log-care">🧽 Instrument care</a></div>
       <div class="card passport"><h2>🪪 Climber’s passport</h2>
         <label>Climber’s name <input id="pp-name" value="${esc(S.passport.name)}" autocomplete="off" placeholder="First name"></label>
         <label>Instrument <input id="pp-inst" value="${esc(S.passport.instrument)}" placeholder="e.g. trumpet, clarinet"></label>
@@ -677,20 +695,30 @@
         <p class="small muted">Saved on this device only – your name is never sent online${session ? ', even when you are signed in with a climber code' : ''}.</p></div>
       <div class="card"><h2>🏋️ Daily training: the “5-5-10 rule”</h2>
         <p>20 minutes, 4–5 days a week: <b>1. Warm-up (5 mins)</b> long tones, breathing, lip slurs or finger patterns · <b>2. Skill builder (5 mins)</b> scales, tricky rhythms, tonguing · <b>3. Music &amp; fun (10 mins)</b> your pieces, band parts or tunes by ear.</p>
+        <button class="btn primary" data-go="#practice">⏱️ Start a 20-minute practice with the timer</button>
         <h3>This week (from ${wk})</h3>
         <div class="days">${days.map((d, i) => `<button class="day ${P.days[i] ? 'on' : ''}" data-day="${i}">${d}<span>${P.days[i] ? '✓' : ''}</span></button>`).join('')}</div>
         <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'}</p>
         <label>Focus piece / skill this week <input id="focus" value="${esc(P.focus)}" placeholder="e.g. G major scale, Band piece bars 9–16"></label>
-        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th><th>Focus</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td><td>${esc(S.practice[k].focus || '')}</td></tr>`).join('')}</table>` : ''}
+        <div class="tip-row"><label>My teacher’s top tip this week <input id="tip" value="${esc(P.tip || '')}" maxlength="140" placeholder="e.g. Breathe before the long note in bar 6"></label><label class="short">Teacher initials <input id="tipby" value="${esc(P.tipBy || '')}" maxlength="6"></label></div>
+        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th><th>Focus</th><th>Teacher’s tip</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td><td>${esc(S.practice[k].focus || '')}</td><td>${esc(S.practice[k].tip || '')}${S.practice[k].tipBy ? ' – ' + esc(S.practice[k].tipBy) : ''}</td></tr>`).join('')}</table>` : ''}
       </div>
-      <div class="card"><h2>✅ On my instrument (from the logbook)</h2><p class="muted small">These are done with your instrument and your teacher, so tick them off here when your teacher agrees.</p>
-        ${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3><div class="checklist">${Content.CHECKLIST[L.id].map((t, i) => { const k = L.id + '-' + i; return `<label class="chk"><input type="checkbox" data-chk="${k}" ${S.checklist[k] ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>`).join('')}
-      </div>`;
+      <div class="card practical"><h2>✅ On my instrument (from the logbook)</h2><p class="muted small">These are done with your instrument and your teacher, so tick them off here when your teacher agrees. When you pass a level, your teacher can stamp it.</p>
+        ${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3><div class="checklist">${Content.CHECKLIST[L.id].map((t, i) => { const k = L.id + '-' + i; return `<label class="chk"><input type="checkbox" data-chk="${k}" ${S.checklist[k] ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>${Trails.stampHTML(L.id)}`).join('')}
+      </div>
+      <div id="log-perf">${Trails.perfCard()}</div>
+      <div id="log-care">${Trails.careCard()}</div>`;
     const bindInput = (id, fn) => $(id).addEventListener('input', e => { fn(e.target.value); save(); });
     bindInput('#pp-name', v => S.passport.name = v.slice(0, 40));
     bindInput('#pp-inst', v => S.passport.instrument = v.slice(0, 40));
     bindInput('#pp-school', v => S.passport.school = v.slice(0, 60));
     bindInput('#focus', v => P.focus = v.slice(0, 120));
+    bindInput('#tip', v => P.tip = v.slice(0, 140));
+    bindInput('#tipby', v => P.tipBy = v.slice(0, 6));
+    bindGo();
+    $('#print-log').onclick = () => Trails.printLogbook();
+    document.querySelectorAll('.log-actions a[href^="#log-"]').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
+    Trails.bindStamps(logView); Trails.bindPerf(logView); Trails.bindCare();
     document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.days[+b.dataset.day] = P.days[+b.dataset.day] ? 0 : 1; save(); logView(); });
     document.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { S.checklist[c.dataset.chk] = c.checked; save(); });
     save();
@@ -909,6 +937,7 @@
     w.document.close();
   }
 
+  Trails.init({ get S() { return S; }, save, earn, modal, go, celebrate, bindGo, LEVELS, TEACHER, levelOpen, levelPassed, mastered, weekKey });
   render();
   pullOnStart();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

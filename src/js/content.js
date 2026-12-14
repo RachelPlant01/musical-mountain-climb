@@ -1036,11 +1036,102 @@ const Content = (() => {
     { id: 'l4-ear', title: 'Concepts by ear', kind: 'aural', gear: { e: '☕', n: 'Flask of cocoa' }, desc: 'Hear Alberti bass, walking bass, trills, glissandos, whole-tone scales and more.', sqa: 'N3–N5 concepts identified in listening excerpts', gen: qEarConcepts }
   ];
 
+  /* ================= SIDE TRAILS (extra activities from the logbook) =================
+     These don't block the checkpoints: they open with their level and earn gear and coins. */
+
+  // Level 3 — "What's my part?": the jobs in a wind band, heard in the app's oom-pah polka
+  const ROLES = {
+    tune: { name: 'The tune (melody)', d: 'the main tune – the part you could sing along to', who: 'clarinets, flutes, trumpets and saxophones (and xylophone or glockenspiel for sparkle)' },
+    oom: { name: 'The bass – “oom” on the beat', d: 'low notes on the beat that hold the music up', who: 'tubas (and bass trombones)' },
+    pah: { name: 'The chords – “pah” off the beat', d: 'short chords in between the beats', who: 'horns and trombones' },
+    beat: { name: 'The beat (percussion)', d: 'drums that keep everyone in time', who: 'drum kit, bass drum and snare (timpani add power)' }
+  };
+  const INST_ROLE = { 'my-flute': 'tune', 'my-clarinet': 'tune', 'my-sax': 'tune', 'my-trumpet': 'tune', 'my-tuned': 'tune', 'my-horn': 'pah', 'my-trombone': 'pah', 'my-tuba': 'oom', 'my-drumkit': 'beat', 'my-timpani': 'beat' };
+  const INST_NAME = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-sax': 'saxophone', 'my-trumpet': 'trumpet', 'my-tuned': 'xylophone', 'my-horn': 'horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-drumkit': 'drum kit', 'my-timpani': 'timpani' };
+  const ROLE_KEYS = Object.keys(ROLES);
+  const partActs = () => [{ label: '▶ Whole band', run: () => Sound.bandParts(ROLE_KEYS) }].concat(ROLE_KEYS.map(k => ({ label: '▶ ' + ROLES[k].name.split(' (')[0].split(' –')[0] + ' alone', run: () => Sound.bandParts([k]) })));
+  function qPart() {
+    const t = R.pick([0, 0, 1, 2]);
+    const roleOpts = ROLE_KEYS.map(k => ROLES[k].name);
+    const hints = [{ html: `<ul class="defs">${ROLE_KEYS.map(k => `<li><b>${ROLES[k].name}</b> – ${ROLES[k].d}.</li>`).join('')}</ul>` }, { html: 'Hear each part on its own and compare:', acts: partActs() }];
+    if (t === 0) {
+      const r = R.pick(ROLE_KEYS);
+      return { prompt: 'Listen to <b>one part</b> of the band playing on its own. What job is it doing?', play: () => Sound.bandParts([r]), playLabel: '▶ Play the part', options: roleOpts, answer: ROLES[r].name, cols: 2, hints,
+        explain: `It was <b>${ROLES[r].name}</b>: ${ROLES[r].d}. In a band this is usually played by ${ROLES[r].who}.` };
+    }
+    if (t === 1) {
+      const r = R.pick(ROLE_KEYS), rest = ROLE_KEYS.filter(k => k !== r);
+      return { prompt: 'Listen to the band. <b>One part has been left out.</b> Which part is missing?', play: () => Sound.bandParts(rest), playLabel: '▶ Play the band', options: roleOpts, answer: ROLES[r].name, cols: 2, hints,
+        explain: `<b>${ROLES[r].name}</b> was missing – ${ROLES[r].who} were having a rest!` };
+    }
+    const inst = cfg.myInst && INST_ROLE[cfg.myInst] && R.chance(0.6) ? cfg.myInst : R.pick(Object.keys(INST_ROLE));
+    const r = INST_ROLE[inst], mine = inst === cfg.myInst;
+    return { prompt: `In this band, which part does ${mine ? '<b>your instrument</b>, the' : 'the'} <b>${INST_NAME[inst]}</b> usually play?`, play: () => Sound.bandParts(ROLE_KEYS), playLabel: '▶ Hear the whole band', options: roleOpts, answer: ROLES[r].name, cols: 2, hints,
+      explain: `The ${INST_NAME[inst]} usually plays <b>${ROLES[r].name.toLowerCase()}</b>: ${ROLES[r].d}. Many instruments swap jobs in different pieces – look at your band part to find yours!` };
+  }
+
+  // Level 4 — the tuning game: is the second player sharp, flat or in tune?
+  function qTune() {
+    const ref = R.pick([58, 60, 65, 69]), kind = R.pick(['sharp', 'flat', 'in']);
+    const cents = kind === 'in' ? 0 : (kind === 'sharp' ? 1 : -1) * R.int(25, 45);
+    const A = { sharp: 'Sharp – too high', flat: 'Flat – too low', in: 'In tune' };
+    const fix = { sharp: 'They should <b>pull out</b> their tuning slide (or barrel/head joint/mouthpiece) a little, or relax their air.', flat: 'They should <b>push in</b> their tuning slide (or barrel/head joint/mouthpiece) a little, or use faster air.', in: 'The two notes lock together with no wobble.' };
+    return {
+      prompt: 'You hear the <b>first player</b>, then the <b>second player</b>, then both together. Is the second player <b>in tune</b>, <b>sharp</b> or <b>flat</b>?',
+      play: () => Sound.tuning(ref, cents), playLabel: '▶ Play the tuning notes',
+      options: [A.sharp, A.in, A.flat], answer: A[kind], cols: 3,
+      steps: [{ prompt: 'Listen to the two notes <b>together</b> at the end. Can you hear a “wah-wah” wobble?', options: ['Yes – a wobble', 'No – smooth'], answer: cents ? 'Yes – a wobble' : 'No – smooth', cols: 2,
+        done: cents ? 'Yes – a wobble (called <b>beats</b>) means the notes are out of tune. Now: was the second note higher or lower?' : 'No wobble – the notes are smooth. That usually means they are in tune!' }],
+      hints: ['When two notes are out of tune you hear a <b>wobble</b> (“beats”). The faster the wobble, the further out of tune they are.', { html: 'Hear what very sharp, very flat and in tune sound like:', acts: [{ label: '▶ Very sharp', run: () => Sound.tuning(ref, 70) }, { label: '▶ In tune', run: () => Sound.tuning(ref, 0) }, { label: '▶ Very flat', run: () => Sound.tuning(ref, -70) }] }],
+      explain: `The second player was <b>${A[kind].toLowerCase()}</b>. ${fix[kind]}`
+    };
+  }
+
+  // Level 4 — tricky rhythms: triplets and syncopation in 4/4, and 6/8 time
+  const T3 = 1 / 3;
+  const TRICKY = {
+    '44': { 1: [[1], [0.5, 0.5], [T3, T3, T3], [T3, T3, T3]], 2: [[0.5, 1, 0.5], [0.5, 1, 0.5], [1.5, 0.5], [2]] },
+    '68': { 1.5: [[1.5], [0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [1, 0.5], [0.5, 1]], 3: [[3]] }
+  };
+  const special = u => u.some(x => x.length === 3 && Math.abs(x[0] - T3) < 0.01) || u.some(x => x.length === 3 && x[1] === 1);
+  function trickyMutate(units, table) {
+    for (let t = 0; t < 30; t++) {
+      const i = R.int(0, units.length - 1), size = Math.round(units[i].reduce((a, b) => a + b, 0) * 6) / 6;
+      const alt = R.pick(table[size] || [units[i]]);
+      if (!eq(alt, units[i])) { const u = units.slice(); u[i] = alt; return u; }
+    }
+    return units;
+  }
+  function qTricky() {
+    const m = R.pick(['44', '44', '68']), table = TRICKY[m], per = m === '44' ? 4 : 3, bars = 2;
+    let u;
+    for (let g = 0; g < 40; g++) { u = []; for (let b = 0; b < bars; b++) u.push(...unitBar(per, table)); if (m === '68' || special(u)) break; }
+    const answerBar = flat(u), dist = [];
+    for (let g = 0; dist.length < 2 && g < 80; g++) { const x = flat(trickyMutate(u, table)); if (!eq(x, answerBar) && !dist.some(y => eq(y, x))) dist.push(x); }
+    const all = R.shuffle([answerBar, ...dist]), answer = ABC[all.findIndex(x => eq(x, answerBar))];
+    const opt = { time: m === '44' ? [4, 4] : [6, 8], barEvery: per, end: true, scale: 0.7 };
+    const play = (loud) => Sound.meterRhythm(answerBar, m === '44' ? { beatUnits: 1, beatsPerBar: 4, bpm: loud ? 60 : 72, loudMetro: loud } : { beatUnits: 1.5, beatsPerBar: 2, bpm: loud ? 46 : 56, loudMetro: loud });
+    return {
+      prompt: `Listen to the rhythm in <b>${m === '44' ? '4/4' : '6/8'}</b> (after a count-in). Which rhythm did you hear?`,
+      play: () => play(false), playLabel: '▶ Play the rhythm',
+      options: all.map((b, i) => ({ key: ABC[i], html: rStaff(b, opt) })), answer, cols: 1,
+      hints: [m === '44' ? 'A <b>triplet</b> (marked 3) squeezes three quavers into one beat: “tri-pl-et”. <b>Syncopation</b> (quaver–crotchet–quaver) puts the long note <i>off</i> the beat: “short–LONG–short”.' : 'In <b>6/8</b> there are two big beats in a bar, each worth a dotted crotchet. Count “<b>1</b> 2 3 <b>4</b> 5 6” – three quavers in each big beat.',
+        { html: 'Hear it again, slower, with a loud metronome:', acts: [{ label: '🔊 Play slower with loud clicks', run: () => play(true) }] }],
+      explain: `It was rhythm <b>${answer}</b>.`
+    };
+  }
+
+  const L3_EXTRA = [{ id: 'l3-part', title: 'What’s my part?', kind: 'aural', gear: { e: '🎼', n: 'Band folder' }, desc: 'Hear the tune, the “oom”, the “pah” and the beat in a band – and find your instrument’s job.', sqa: 'Logbook aural: listen to an ensemble and identify my instrument’s role', gen: qPart }];
+  const L4_EXTRA = [
+    { id: 'l4-tune', title: 'Tuning game', kind: 'aural', gear: { e: '🎚️', n: 'Tuning fork' }, desc: 'Is the second player sharp, flat or in tune? Listen for the wobble.', sqa: 'Logbook aural: tune a unison note against a drone or partner', gen: qTune },
+    { id: 'l4-rhythm', title: 'Tricky rhythms', kind: 'aural', gear: { e: '🪘', n: 'Signal drum' }, desc: 'Clap back rhythms with triplets, syncopation and 6/8 time.', sqa: 'Logbook aural: rhythm with syncopation, triplets or 6/8 compound time', gen: qTricky }
+  ];
+
   const LEVELS = [
-    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, stages: L1 },
-    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L2 },
-    { n: 3, id: 'l3', name: 'Ridge Trail', when: 'Year 2', colour: '#8a6d3b', gear: { e: '🪢', n: 'Climbing rope', tag: 'Building Skill' }, badge: '🎷 Senior Band', badgeText: 'Welcome to SENIOR BAND!', stages: L3 },
-    { n: 4, id: 'l4', name: 'The Summit', when: 'Year 3+ (Nat 5)', colour: '#5f6b7a', gear: { e: '🚩', n: 'Summit flag', tag: 'Peak Performer' }, badge: '🏔️ Peak Performer', badgeText: 'You have reached the SUMMIT – National 5 level!', stages: L4 }
+    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, route: ['5 notes', 'Early years unison'], extras: [], stages: L1 },
+    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', route: ['6 notes', '4/4 time', 'Dotted crotchet–quaver', 'School event unison'], extras: [], stages: L2 },
+    { n: 3, id: 'l3', name: 'Ridge Trail', when: 'Year 2', colour: '#8a6d3b', gear: { e: '🪢', n: 'Climbing rope', tag: 'Building Skill' }, badge: '🎷 Senior Band', badgeText: 'Welcome to SENIOR BAND!', route: ['Octave & 3 scales', 'Dotted quaver–semiquaver', 'First music exam', 'School solo & WIYMotY'], extras: L3_EXTRA, stages: L3 },
+    { n: 4, id: 'l4', name: 'The Summit', when: 'Year 3+ (Nat 5)', colour: '#5f6b7a', gear: { e: '🚩', n: 'Summit flag', tag: 'Peak Performer' }, badge: '🏔️ Peak Performer', badgeText: 'You have reached the SUMMIT – National 5 level!', route: ['Small group & ABRSM Grade 3', 'Compound & triplets', 'Nat 5 / Grade 3 exam', 'Public & WIYMotY'], extras: L4_EXTRA, stages: L4 }
   ];
 
   // Things from the logbook that happen on your instrument or with your teacher (ticked off, not tested)
@@ -1053,6 +1144,7 @@ const Content = (() => {
 
   // every stage gets its level number
   LEVELS.forEach(L => L.stages.forEach((s, i) => { s.level = L.n; s.index = i; }));
+  LEVELS.forEach(L => L.extras.forEach((s, i) => { s.level = L.n; s.index = i; s.extra = true; }));
 
   return { LEVELS, CHECKLIST, cfg, R, EAR };
 })();
