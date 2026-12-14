@@ -7,6 +7,7 @@ A pupil app based on the *Musical Mountain Climb* logbook (Base Camp → Forest 
 - **At a camp**: questions are generated fresh every time. Correct on your own = 1 step up the rope; correct with help or on a second try = ½ step. Reach the target (default 10 steps) to master the camp and earn its gear.
 - **Help (scaffolding)**: “🪢 Take it step by step” breaks a question into small steps (e.g. intervals: name the bottom note → name the top note → count the letters). “💡 Need a hint?” gives hints, and listening hints have example buttons (major vs minor, perfect vs imperfect cadence, “climb the scale” for intervals, beat lights for 3/4 vs 4/4).
 - **Checkpoint**: 10 questions from the level, no help, 8/10 to pass. Passing gives the level gear (Backpack, Compass, Climbing rope, Summit flag) and the band milestones from the logbook (Junior Band after Level 1, Senior Band after Level 3).
+- **Coins & My climber**: right answers earn coins (2 on your own, 1 with help, 1 at a camp already mastered), plus 20 for mastering a camp and 50 for passing a checkpoint (5 for passing it again). In **🧗 My climber** pupils change their look for free and spend coins on hats, glasses, jackets, scarves, backpacks, instruments, pets and scenes; some items unlock only after a level's checkpoint. Tap an item to try it on before buying. Their climber appears on the mountain map and on the rope at each camp. Pupils with progress from before coins existed get coins back for what they have already climbed. The teacher view starts with 5,000 coins for demonstrating.
 - **Kit bag**: all the gear collected. **Logbook**: climber’s passport, the 5-5-10 practice tracker and the instrument checklist from the logbook.
 - **Settings**: treble/bass clef, steps needed per camp, sound, progress code (to move to another device), and a teacher “unlock everything” switch.
 
@@ -35,6 +36,7 @@ Musical Mountain Climb/
   src/                  source: index.html, css/style.css, js/
     js/audio.js         sound engine (Web Audio)
     js/notation.js      draws staves, notes, rests, key signatures, keyboard
+    js/avatar.js        the climber avatar (SVG) and the coin shop items and prices
     js/content.js       levels, camps, gear and all the question generators
     js/app.js           screens, progress, scaffolding, checkpoints
   tools/build.py        builds index.html from src/
@@ -49,3 +51,4 @@ Edit files in `src/`, then run:
 python3 tools/build.py
 ```
 To change gear, camp names or the number of camps, edit the `L1`–`L4` lists and `LEVELS` near the end of `src/js/content.js`.
+To change shop items or prices, edit `ITEMS` in `src/js/avatar.js`; to change how many coins are earned, edit `COINS` near the top of `src/js/app.js`.

@@ -15,14 +15,31 @@
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {} });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, avatar: Avatar.DEFAULT() });
+  /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
+  const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
+  // Turn saved data (from this device, a progress code or the server) into a full progress object.
+  function hydrate(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    const s = Object.assign(DEFAULT(), raw);
+    s.settings = Object.assign(DEFAULT().settings, raw.settings);
+    s.avatar = Object.assign(Avatar.DEFAULT(), raw.avatar);
+    s.owned = Object.assign({}, raw.owned);
+    s.coins = Math.max(0, +s.coins || 0); s.coinsTotal = Math.max(s.coins, +s.coinsTotal || 0);
+    if (raw.coinsV == null) {
+      // Progress from before coins existed: pay back coins for what has already been climbed.
+      const st = Object.values(s.stages || {}), cp = Object.values(s.checkpoints || {});
+      const back = st.reduce((a, r) => a + (r.correct || 0) + (r.mastered ? COINS.camp : 0), 0) + cp.filter(c => c.passed).length * COINS.check;
+      s.coins += back; s.coinsTotal += back;
+    }
+    return s;
+  }
   let S;
-  try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
-  S.settings = Object.assign(DEFAULT().settings, S.settings);
+  try { S = hydrate(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEFAULT(); }
   const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const save = () => { saveLocal(); queueSync(); };
   const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
-  if (TEACHER) { S.unlockAll = true; document.body.classList.add('teacher'); }
+  if (TEACHER) { S.unlockAll = true; S.coins = Math.max(S.coins, 5000); document.body.classList.add('teacher'); }
   applySettings();
 
   const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
@@ -32,6 +49,21 @@
   const stageOpen = s => S.unlockAll || (levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
   const checkOpen = L => S.unlockAll || (levelOpen(L.n) && L.stages.every(s => mastered(s.id)));
   const target = () => +S.settings.target || 10;
+
+  // The header is sticky and its height changes with screen width; sticky panels sit just below it.
+  function headerHeight() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
+  window.addEventListener('resize', headerHeight);
+
+  /* ---------------- coins ---------------- */
+  function showCoins(bump) {
+    const el = $('#coins'); if (!el) return;
+    el.querySelector('b').textContent = S.coins;
+    if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  }
+  function earn(n) {
+    if (n > 0) { S.coins += n; S.coinsTotal += n; }
+    save(); showCoins(n > 0);
+  }
 
   function currentCamp() {
     for (const L of LEVELS) {
@@ -71,8 +103,7 @@
   window.addEventListener('online', () => { if (localStorage.getItem(DIRTY_KEY)) pushNow(); });
   function loadFrom(progress) {
     const pass = S.passport;
-    S = Object.assign(DEFAULT(), progress || {});
-    S.settings = Object.assign(DEFAULT().settings, S.settings);
+    S = hydrate(progress);
     S.passport = pass; S.unlockAll = false;
     saveLocal(); applySettings();
   }
@@ -102,7 +133,8 @@
     $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}${session ? ' · ' + session.code : ''}` : session ? `Climber code: ${session.code}` : 'Brass, woodwind & every musician – Base Camp to National 5';
     const nc = $('#nav-code'); if (nc) { nc.hidden = TEACHER || !Cloud.ready; nc.querySelector('span').textContent = session ? session.code : 'Sign in'; }
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
-    showSync();
+    showSync(); showCoins(); headerHeight();
+    if (view === 'climber') return climberView();
     if (view === 'code') return codeView();
     if (view === 'class' && TEACHER) return classView();
     if (view === 'stage' && byId(arg)) return stageView(byId(arg));
@@ -193,7 +225,7 @@
     // climber
     const ci = cur.kind === 'top' ? n - 1 : camps.findIndex(c => (c.kind === 'stage' && c.s.id === cur.id) || (c.kind === 'check' && cur.kind === 'check' && c.L.n === cur.level));
     const cp = pts[Math.max(0, ci)];
-    s += `<text x="${cp.x + 24}" y="${cp.y + 8}" font-size="24" class="climber">🧗</text>`;
+    s += `<g class="climber"><svg x="${(cp.x + 12).toFixed(1)}" y="${(cp.y - 30).toFixed(1)}" width="34" height="42" viewBox="0 0 120 150">${Avatar.inner(S.avatar, { bg: false })}</svg></g>`;
     s += `<text x="${W / 2}" y="${peakY - 12}" font-size="22" text-anchor="middle">${levelPassed(4) ? '🚩' : ''}</text>`;
     return `<svg class="mountain" viewBox="0 0 ${W} ${H}" role="img" aria-label="The mountain map">${s}</svg>`;
   }
@@ -214,7 +246,7 @@
             ${!TEACHER && Cloud.ready && !session ? '<div class="tnote code-note">🔑 Got a climber code from your teacher? <a href="#code">Sign in</a> to save your climb online.</div>' : ''}
             <h2>Your climbing route</h2>
             <p>Work up the mountain one camp at a time. At each camp, get <b>${target()}</b> steps up the rope to master it and collect your gear. Pass each checkpoint (8 out of 10) to reach the next level.</p>
-            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
+            <div class="stats"><span>🎒 Gear: <b>${gearCount}/${total}</b></span><a href="#climber">🪙 Coins: <b>${S.coins}</b></a><span>👂 = listening camp</span><span>♪ = theory camp</span></div>
             ${next}
           </div>
           ${LEVELS.map(L => `
@@ -281,7 +313,7 @@
     const r = rec(stage.id);
     const t = target();
     const pct = Math.min(100, r.pts / t * 100);
-    $('#rope').innerHTML = `<div class="rope-bar"><div class="rope-fill" style="width:${pct}%"></div><span class="rope-climber" style="left:${pct}%">🧗</span><span class="rope-goal">${stage.gear.e}</span></div>
+    $('#rope').innerHTML = `<div class="rope-bar"><div class="rope-fill" style="width:${pct}%"></div><span class="rope-climber" style="left:${pct}%">${Avatar.svg(S.avatar, { bg: false, pet: false, w: 44 })}</span><span class="rope-goal">${stage.gear.e}</span></div>
       <div class="rope-text"><b>${halfs(r.pts)} / ${t}</b> steps up the rope${r.mastered ? ' – camp mastered! Keep practising if you like.' : ''}<span class="muted"> · On your own = 1 step · With help or a second try = ½ step</span></div>`;
   }
 
@@ -370,12 +402,14 @@
     if (ok) {
       Q.answered = true;
       btn.classList.add('right');
-      let earned = 1;
+      let earned = 1, coins = 0;
       if (Q.mode === 'practice') {
         earned = (Q.helpUsed || Q.tries > 0) ? 0.5 : 1;
+        coins = mastered(Q.stage.id) ? COINS.mastered : earned === 1 ? COINS.own : COINS.help;
         award(Q.stage, earned, true);
+        earn(coins);
       } else Q.cpScore++;
-      fb.innerHTML = `<div class="good">${R.pick(['Brilliant!', 'Spot on!', 'Great climbing!', 'Yes – well done!', 'Nailed it!'])} ${Q.mode === 'practice' ? `<span class="pill">+${earned === 1 ? '1 step' : '½ step'}</span>` : ''}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
+      fb.innerHTML = `<div class="good">${R.pick(['Brilliant!', 'Spot on!', 'Great climbing!', 'Yes – well done!', 'Nailed it!'])} ${Q.mode === 'practice' ? `<span class="pill">+${earned === 1 ? '1 step' : '½ step'}</span><span class="pill coin">+${coins} 🪙</span>` : ''}</div><div class="explain">${Q.q.explain || ''}</div>${Q.q.reveal ? `<div class="visual">${Q.q.reveal}</div>` : ''}`;
       markAnswered();
       if (Q.mode === 'check') { Q.cpLog.push(true); }
       else checkMastery(Q.stage);
@@ -412,13 +446,13 @@
   function checkMastery(stage) {
     const r = rec(stage.id);
     if (!r.mastered && r.pts >= target()) {
-      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); save();
+      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); earn(COINS.camp);
       drawRope(stage);
       const L = levelOf(stage.level);
       const nextS = L.stages[stage.index + 1];
       setTimeout(() => {
         celebrate();
-        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p>${nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
+        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p><p class="coin-win">+${COINS.camp} 🪙 bonus coins</p>${nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
           [{ label: nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
       }, 700);
     }
@@ -463,11 +497,12 @@
     const passed = score >= 8;
     const firstPass = passed && !prev.passed;
     S.checkpoints[L.id] = { best: Math.max(prev.best || 0, score), passed: prev.passed || passed, date: passed ? new Date().toISOString().slice(0, 10) : prev.date };
-    save();
+    const cpCoins = firstPass ? COINS.check : passed ? COINS.recheck : 0;
+    if (cpCoins) earn(cpCoins); else save();
     if (passed) {
       celebrate();
       const nextL = levelOf(L.n + 1);
-      modal(`<div class="gear-pop">${L.gear.e}</div><h2>${score}/10 – Checkpoint passed!</h2><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
+      modal(`<div class="gear-pop">${L.gear.e}</div><h2>${score}/10 – Checkpoint passed!</h2><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p><p class="coin-win">+${cpCoins} 🪙 coins</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
         [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
     } else {
       const weak = [...new Set(CP.wrong)].map(id => byId(id));
@@ -475,6 +510,77 @@
         [{ label: 'Try the checkpoint again', primary: true, run: () => go('#check/' + L.id) }, { label: 'Back to the mountain', run: () => go('#map') }]);
       document.querySelectorAll('.weak a').forEach(a => a.addEventListener('click', closeModal));
     }
+  }
+
+  /* ================= MY CLIMBER (avatar + coin shop) ================= */
+  let shopTab = 'look', tryOn = null;
+  const itemLocked = x => !!x.need && !S.unlockAll && !levelPassed(x.need);
+  const owns = x => !x.price || !!S.owned[x.id];
+  function climberView() {
+    const it = tryOn && Avatar.BY[tryOn];
+    const shown = it ? Object.assign({}, S.avatar, { [it.slot]: it.id }) : S.avatar;
+    const tabs = [{ id: 'look', n: 'My look', e: '🙂' }].concat(Avatar.SLOTS);
+    let box = '<p class="small muted">Tap anything in the shop to try it on.</p>';
+    if (it) {
+      const short = it.price - S.coins;
+      box = `<div class="buybox"><div><b>${esc(it.name)}</b> <span class="price">🪙 ${it.price}</span></div>
+        ${itemLocked(it) ? `<p class="small">🔒 Pass the <b>Level ${it.need}: ${esc(levelOf(it.need).name)}</b> checkpoint to unlock this.</p>`
+        : short > 0 ? `<p class="small">You need <b>${short}</b> more coin${short === 1 ? '' : 's'}. Keep climbing!</p>`
+        : `<p class="small">You’ll have ${S.coins - it.price} coin${S.coins - it.price === 1 ? '' : 's'} left.</p><button class="btn primary" id="buy">Buy and wear it</button>`}
+        <button class="btn ghost small" id="untry">Take it off</button></div>`;
+    }
+    let grid;
+    if (shopTab === 'look') {
+      const sw = (key, cols, label) => `<div class="swatches">${cols.map((c, i) => `<button class="swatch ${S.avatar[key] === i ? 'on' : ''}" style="background:${c}" data-look="${key}" data-v="${i}" aria-label="${label} ${i + 1}"></button>`).join('')}</div>`;
+      grid = `<h3>Skin</h3>${sw('skin', Avatar.SKIN, 'Skin tone')}
+        <h3>Hair</h3><div class="chips">${Avatar.HAIR.map(h => `<button class="chip ${S.avatar.hair === h.id ? 'on' : ''}" data-look="hair" data-v="${h.id}">${h.n}</button>`).join('')}</div>
+        <h3>Hair colour</h3>${sw('hairCol', Avatar.HAIR_COL, 'Hair colour')}
+        <p class="small muted">Changing your look is always free.</p>`;
+    } else {
+      const slot = Avatar.SLOTS.find(x => x.id === shopTab);
+      grid = `<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
+        ${Avatar.ITEMS.filter(x => x.slot === slot.id).map(x => {
+          const wearing = S.avatar[x.slot] === x.id, own = owns(x), lock = !own && itemLocked(x);
+          return `<button class="item ${wearing ? 'wearing' : ''} ${own ? 'owned' : ''} ${lock ? 'locked' : ''} ${tryOn === x.id ? 'trying' : ''}" data-item="${x.id}">
+            <span class="ie">${x.sw ? `<i class="sw" style="background:${x.sw}"></i>` : x.e}</span><b>${esc(x.name)}</b>
+            <small>${wearing ? 'Wearing ✓' : own ? 'Yours – tap to wear' : lock ? `🔒 Level ${x.need}` : `🪙 ${x.price}`}</small></button>`;
+        }).join('')}</div>`;
+    }
+    $('#view').innerHTML = `<div class="shop-layout">
+      <section class="card shop-preview">
+        <div class="av-big ${it ? 'trying' : ''}">${Avatar.svg(shown)}</div>
+        <div class="shop-info"><h2>🧗 My climber</h2>
+          <div class="coin-bal">🪙 <b>${S.coins}</b> coin${S.coins === 1 ? '' : 's'}</div>
+          ${box}</div>
+      </section>
+      <section>
+        <div class="card"><div class="tabs" role="tablist">${tabs.map(t => `<button class="tab ${shopTab === t.id ? 'on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${shopTab === t.id}">${t.e} <span>${t.n}</span></button>`).join('')}</div>${grid}</div>
+        <div class="card how"><h3>🪙 How to earn coins</h3><ul class="small">
+          <li>Right answer on your own: <b>${COINS.own}</b> · with help or on a second try: <b>${COINS.help}</b></li>
+          <li>Extra practice at a camp you’ve already mastered: <b>${COINS.mastered}</b> for each right answer</li>
+          <li>Master a camp: <b>${COINS.camp}</b> bonus · Pass a checkpoint: <b>${COINS.check}</b> (<b>${COINS.recheck}</b> for passing it again)</li>
+          <li>🔒 Some items unlock when you reach a new level of the mountain.</li></ul></div>
+      </section></div>`;
+    const v = $('#view');
+    v.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; tryOn = null; climberView(); });
+    v.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { const k = b.dataset.look; S.avatar[k] = k === 'hair' ? b.dataset.v : +b.dataset.v; save(); climberView(); });
+    v.querySelectorAll('[data-none]').forEach(b => b.onclick = () => { S.avatar[b.dataset.none] = null; tryOn = null; save(); climberView(); });
+    v.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
+      const x = Avatar.BY[b.dataset.item];
+      if (owns(x)) {
+        const slot = Avatar.SLOTS.find(t => t.id === x.slot);
+        S.avatar[x.slot] = S.avatar[x.slot] === x.id && slot.opt ? null : x.id;
+        tryOn = null; save();
+      } else tryOn = tryOn === x.id ? null : x.id;
+      climberView();
+    });
+    const buy = $('#buy'); if (buy) buy.onclick = () => {
+      const x = Avatar.BY[tryOn];
+      if (!x || itemLocked(x) || S.coins < x.price) return;
+      S.coins -= x.price; S.owned[x.id] = true; S.avatar[x.slot] = x.id; tryOn = null;
+      save(); showCoins(); climberView(); celebrate();
+    };
+    const un = $('#untry'); if (un) un.onclick = () => { tryOn = null; climberView(); };
   }
 
   /* ================= KIT BAG ================= */
@@ -560,11 +666,11 @@
       try {
         const data = JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));
         if (!data || typeof data !== 'object' || !data.stages) throw new Error();
-        modal('<h2>Load this progress?</h2><p>This will replace the progress saved on this device.</p>', [{ label: 'Yes, load it', primary: true, run: () => { S = Object.assign(DEFAULT(), data); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+        modal('<h2>Load this progress?</h2><p>This will replace the progress saved on this device.</p>', [{ label: 'Yes, load it', primary: true, run: () => { S = hydrate(data); save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
       } catch (e) { modal('<h2>That code didn’t work</h2><p>Check you copied the whole code.</p>', [{ label: 'OK', primary: true }]); }
     };
     $('#unlock').onchange = e => { S.unlockAll = TEACHER || e.target.checked; save(); };
-    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) S.unlockAll = true; save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints, coins, your climber’s outfit and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) { S.unlockAll = true; S.coins = 5000; } save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
   }
 
   /* ================= SIGN IN WITH A CLIMBER CODE ================= */
@@ -675,8 +781,8 @@
     const used = new Set(list.map(p => p.code));
     v.innerHTML = `
       <div class="card"><div class="level-head"><h2>👩‍🏫 Class list</h2><span class="when">${list.length} climber code${list.length === 1 ? '' : 's'}</span><span class="spacer"></span><button class="btn small" id="t-refresh">↻ Refresh</button><button class="btn small" id="t-lock">🔒 Lock</button></div>
-        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Checkpoints</th><th>Accuracy</th><th></th></tr>
-          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.acc}</td>
+        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Checkpoints</th><th>Accuracy</th><th>Coins</th><th></th></tr>
+          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.acc}</td><td>${(p.progress && p.progress.coinsTotal) || 0}</td>
             <td class="acts-cell"><button class="btn small" data-det="${esc(p.code)}">Details</button><button class="btn small" data-pin="${esc(p.code)}">New PIN</button><button class="btn small danger" data-del="${esc(p.code)}">Delete</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">No climber codes yet – create some below.</p>'}
       </div>
       <div class="card"><h2>➕ Create climber codes</h2>

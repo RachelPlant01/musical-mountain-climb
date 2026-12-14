@@ -1,0 +1,145 @@
+/* =====================================================================
+   Musical Mountain Climb — the climber avatar and the coin shop catalogue
+   Everything is drawn as SVG (no image files), so it works offline.
+   To add an item: add it to ITEMS with a slot, emoji, price, optional
+   `need` (the level whose checkpoint must be passed first) and a draw().
+   ===================================================================== */
+const Avatar = (() => {
+  let uid = 0;
+  const SKIN = ['#fde0c5', '#f3c79e', '#e0ac69', '#c68642', '#8d5524', '#5c3a1e'];
+  const HAIR_COL = ['#2b1d14', '#6b4226', '#b5651d', '#e8c07a', '#d9480f', '#868e96', '#4263eb', '#e64980'];
+  const HAIR = [{ id: 'short', n: 'Short' }, { id: 'long', n: 'Long' }, { id: 'curly', n: 'Curly' }, { id: 'bun', n: 'Bun' }, { id: 'spiky', n: 'Spiky' }, { id: 'buzz', n: 'Buzz cut' }];
+  const DEFAULT = () => ({ skin: 1, hair: 'short', hairCol: 1, top: 'top-red', hat: null, face: null, neck: null, back: null, hand: null, pet: null, bg: 'bg-sky' });
+
+  const SLOTS = [
+    { id: 'hat', n: 'Hats', e: '🎩', opt: true },
+    { id: 'face', n: 'Faces', e: '👓', opt: true },
+    { id: 'top', n: 'Jackets', e: '🧥' },
+    { id: 'neck', n: 'Neck', e: '🧣', opt: true },
+    { id: 'back', n: 'Back', e: '🎒', opt: true },
+    { id: 'hand', n: 'Instruments', e: '🎺', opt: true },
+    { id: 'pet', n: 'Pets', e: '🐐', opt: true },
+    { id: 'bg', n: 'Scenes', e: '🌄' }
+  ];
+
+  const star = (cx, cy, R, r) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); } return p.join(' '); };
+  const vgrad = (id, stops, y1 = 0, y2 = 150) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const plainTop = (id, name, col, dark, price = 0, need = 0) => ({ id, slot: 'top', name, col, dark, price, need, sw: col });
+
+  const ITEMS = [
+    /* ---------- hats ---------- */
+    { id: 'hat-beanie', slot: 'hat', name: 'Bobble hat', e: '🧶', price: 20, draw: () => `<path d="M37 44 Q37 21 60 21 Q83 21 83 44Z" fill="#e03131"/><path d="M46 26 L46 42 M54 22 L54 42 M66 22 L66 42 M74 26 L74 42" stroke="#c92a2a" stroke-width="2"/><rect x="35" y="39" width="50" height="9" rx="4.5" fill="#fff"/><circle cx="60" cy="19" r="6" fill="#fff"/>` },
+    { id: 'hat-cap', slot: 'hat', name: 'Baseball cap', e: '🧢', price: 25, draw: () => `<path d="M38 43 Q38 23 60 23 Q82 23 82 43Z" fill="#1c7ed6"/><path d="M60 39 Q90 37 99 44 Q82 47 60 44Z" fill="#1864ab"/><circle cx="60" cy="23.5" r="2.2" fill="#1864ab"/>` },
+    { id: 'hat-party', slot: 'hat', name: 'Party hat', e: '🥳', price: 30, draw: () => `<path d="M45 36 L60 4 L75 36Z" fill="#7048e8"/><path d="M50 26 L70 26 M54 17 L66 17" stroke="#ffd43b" stroke-width="3"/><circle cx="60" cy="4" r="4.5" fill="#ffd43b"/>` },
+    { id: 'hat-phones', slot: 'hat', name: 'Headphones', e: '🎧', price: 35, draw: () => `<path d="M37 50 Q37 23 60 23 Q83 23 83 50" stroke="#343a40" stroke-width="5" fill="none"/><rect x="31" y="43" width="11" height="18" rx="5" fill="#e64980"/><rect x="78" y="43" width="11" height="18" rx="5" fill="#e64980"/>` },
+    { id: 'hat-helmet', slot: 'hat', name: 'Climbing helmet', e: '⛑️', price: 40, need: 1, draw: () => `<path d="M35 45 Q35 19 60 19 Q85 19 85 45Z" fill="#f76707"/><rect x="33" y="41" width="54" height="7" rx="3.5" fill="#d9480f"/><circle cx="60" cy="31" r="5.5" fill="#fff3bf" stroke="#495057" stroke-width="2"/>` },
+    { id: 'hat-explorer', slot: 'hat', name: 'Explorer hat', e: '🤠', price: 50, need: 1, draw: () => `<ellipse cx="60" cy="38" rx="33" ry="6" fill="#b8935a"/><path d="M42 38 Q43 20 60 20 Q77 20 78 38Z" fill="#c9a66b"/><rect x="42" y="32" width="36" height="5" fill="#6b4f2a"/>` },
+    { id: 'hat-top', slot: 'hat', name: 'Top hat', e: '🎩', price: 60, need: 2, draw: () => `<rect x="44" y="6" width="32" height="30" rx="2" fill="#212529"/><rect x="44" y="27" width="32" height="5" fill="#c92a2a"/><ellipse cx="60" cy="36" rx="25" ry="4.5" fill="#212529"/>` },
+    { id: 'hat-crown', slot: 'hat', name: 'Summit crown', e: '👑', price: 150, need: 4, draw: () => `<polygon points="39,38 39,18 50,29 60,12 70,29 81,18 81,38" fill="#fcc419" stroke="#f08c00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="33" r="2.5" fill="#e03131"/><circle cx="60" cy="33" r="2.5" fill="#1c7ed6"/><circle cx="70" cy="33" r="2.5" fill="#2f9e44"/>` },
+
+    /* ---------- faces ---------- */
+    { id: 'face-cheeks', slot: 'face', name: 'Rosy cheeks', e: '😊', price: 10, draw: () => `<circle cx="46.5" cy="59" r="4.5" fill="#ff8787" opacity=".5"/><circle cx="73.5" cy="59" r="4.5" fill="#ff8787" opacity=".5"/>` },
+    { id: 'face-glasses', slot: 'face', name: 'Round glasses', e: '👓', price: 20, draw: () => `<g stroke="#343a40" stroke-width="2" fill="rgba(255,255,255,.25)"><circle cx="52" cy="52" r="6.5"/><circle cx="68" cy="52" r="6.5"/></g><path d="M58.5 51 Q60 49.5 61.5 51 M45.5 51 L40 49 M74.5 51 L80 49" stroke="#343a40" stroke-width="2" fill="none"/>` },
+    { id: 'face-paint', slot: 'face', name: 'Music note face paint', e: '🎵', price: 25, draw: () => `<g fill="#7048e8"><ellipse cx="71" cy="63" rx="2.6" ry="2" transform="rotate(-20 71 63)"/><rect x="73" y="54.5" width="1.4" height="8.5"/><path d="M74.4 54.5 q4 1.5 3 5 q-.5 -2.5 -3 -2.7z"/></g>` },
+    { id: 'face-shades', slot: 'face', name: 'Cool sunglasses', e: '🕶️', price: 35, draw: () => `<rect x="43.5" y="47" width="16" height="10" rx="4" fill="#212529"/><rect x="60.5" y="47" width="16" height="10" rx="4" fill="#212529"/><path d="M43.5 50 L39 48.5 M76.5 50 L81 48.5" stroke="#212529" stroke-width="2"/><path d="M46 49.5 L50 49.5" stroke="#fff" stroke-width="1.4" opacity=".7"/>` },
+    { id: 'face-stars', slot: 'face', name: 'Star glasses', e: '⭐', price: 45, need: 1, draw: () => `<g fill="#f783ac" stroke="#c2255c" stroke-width="1.5" stroke-linejoin="round"><polygon points="${star(51, 52, 9, 4.2)}"/><polygon points="${star(69, 52, 9, 4.2)}"/></g><circle cx="51" cy="52.5" r="1.8" fill="#212529"/><circle cx="69" cy="52.5" r="1.8" fill="#212529"/>` },
+    { id: 'face-goggles', slot: 'face', name: 'Snow goggles', e: '🥽', price: 50, need: 2, draw: () => `<rect x="37" y="47" width="46" height="7" rx="3" fill="#343a40"/><ellipse cx="51.5" cy="51" rx="8.5" ry="6.5" fill="#ffa94d" opacity=".9" stroke="#495057" stroke-width="2"/><ellipse cx="68.5" cy="51" rx="8.5" ry="6.5" fill="#ffa94d" opacity=".9" stroke="#495057" stroke-width="2"/><path d="M47 48 L51 48" stroke="#fff" stroke-width="1.5" opacity=".8"/>` },
+
+    /* ---------- jackets ---------- */
+    plainTop('top-red', 'Red jacket', '#e03131', '#a51111'),
+    plainTop('top-blue', 'Blue jacket', '#1c7ed6', '#1864ab'),
+    plainTop('top-green', 'Green jacket', '#2f9e44', '#2b8a3e'),
+    plainTop('top-purple', 'Purple jacket', '#7048e8', '#5f3dc4'),
+    plainTop('top-orange', 'Orange jacket', '#f76707', '#d9480f', 15),
+    plainTop('top-pink', 'Pink jacket', '#e64980', '#c2255c', 15),
+    { id: 'top-gold', slot: 'top', name: 'Gold jacket', price: 60, need: 1, dark: '#e67700', sw: 'linear-gradient(#ffe066,#f59f00)', grad: id => vgrad(id, [[0, '#ffe066'], [1, '#f59f00']], 76, 114) },
+    { id: 'top-band', slot: 'top', name: 'Band uniform', price: 100, need: 1, col: '#1d2a4d', dark: '#fcc419', sw: '#1d2a4d', extra: () => `<rect x="40" y="76" width="11" height="5" rx="2" fill="#fcc419"/><rect x="69" y="76" width="11" height="5" rx="2" fill="#fcc419"/><g fill="#fcc419"><circle cx="60" cy="87" r="2.3"/><circle cx="60" cy="96" r="2.3"/><circle cx="60" cy="105" r="2.3"/></g><path d="M52 76 L60 83 L68 76" stroke="#fff" stroke-width="2.5" fill="none"/>` },
+    { id: 'top-rainbow', slot: 'top', name: 'Rainbow jumper', price: 80, need: 2, dark: 'rgba(255,255,255,.6)', sw: 'linear-gradient(#e03131,#f76707,#fcc419,#2f9e44,#1c7ed6,#7048e8)',
+      grad: id => vgrad(id, [['0', '#e03131'], ['.17', '#e03131'], ['.17', '#f76707'], ['.34', '#f76707'], ['.34', '#fcc419'], ['.5', '#fcc419'], ['.5', '#2f9e44'], ['.67', '#2f9e44'], ['.67', '#1c7ed6'], ['.84', '#1c7ed6'], ['.84', '#7048e8'], ['1', '#7048e8']], 76, 114) },
+    { id: 'top-puffy', slot: 'top', name: 'Summit down jacket', price: 120, need: 3, col: '#dee2e6', dark: '#868e96', sw: '#dee2e6', extra: () => `<path d="M40 87 H80 M39.5 98 H80.5 M40 109 H80" stroke="#adb5bd" stroke-width="2"/><rect x="47" y="73" width="26" height="7" rx="3.5" fill="#ced4da"/>` },
+
+    /* ---------- neck ---------- */
+    { id: 'neck-scarf', slot: 'neck', name: 'Stripy scarf', e: '🧣', price: 15, draw: () => `<rect x="45" y="70" width="30" height="9" rx="4.5" fill="#f03e3e"/><rect x="64" y="74" width="8" height="21" rx="3" fill="#f03e3e"/><path d="M52 70 V79 M60 70 V79 M64 86 H72" stroke="#fff" stroke-width="2.2"/>` },
+    { id: 'neck-bow', slot: 'neck', name: 'Bow tie', e: '🎀', price: 20, draw: () => `<polygon points="60,79 49,73 49,85" fill="#c92a2a"/><polygon points="60,79 71,73 71,85" fill="#c92a2a"/><circle cx="60" cy="79" r="3" fill="#a51111"/>` },
+    { id: 'neck-medal', slot: 'neck', name: 'Gold medal', e: '🏅', price: 70, need: 3, draw: () => `<path d="M51 75 L60 93 L69 75" stroke="#1c7ed6" stroke-width="4.5" fill="none"/><circle cx="60" cy="98" r="7" fill="#fcc419" stroke="#f08c00" stroke-width="2"/><polygon points="${star(60, 98.5, 4, 1.8)}" fill="#f08c00"/>` },
+
+    /* ---------- back ---------- */
+    { id: 'back-pack', slot: 'back', name: 'Rucksack', e: '🎒', price: 25, behind: () => `<rect x="32" y="80" width="56" height="33" rx="10" fill="#8b5a2b"/>`, front: () => `<path d="M47 77 V110 M73 77 V110" stroke="#5c3a1e" stroke-width="4"/>` },
+    { id: 'back-rope', slot: 'back', name: 'Climbing rope', e: '🪢', price: 30, behind: () => `<g stroke="#c08a3e" stroke-width="4" fill="none"><circle cx="86" cy="94" r="13"/><circle cx="86" cy="94" r="8"/></g>`, front: () => `<path d="M44 78 L77 112" stroke="#c08a3e" stroke-width="4"/>` },
+    { id: 'back-cape', slot: 'back', name: 'Hero cape', e: '🦸', price: 60, behind: () => `<path d="M42 77 L24 134 Q60 142 96 134 L78 77Z" fill="#c92a2a"/>`, front: () => `<circle cx="44" cy="79" r="3" fill="#fcc419"/><circle cx="76" cy="79" r="3" fill="#fcc419"/>` },
+    { id: 'back-guitar', slot: 'back', name: 'Guitar on your back', e: '🎸', price: 90, need: 2, behind: () => `<g transform="rotate(-35 60 96)"><rect x="57" y="44" width="6" height="40" fill="#5c3a1e"/><rect x="55" y="40" width="10" height="7" rx="2" fill="#343a40"/><ellipse cx="60" cy="100" rx="17" ry="13" fill="#e8590c"/><ellipse cx="60" cy="88" rx="12" ry="9" fill="#e8590c"/><circle cx="60" cy="96" r="4" fill="#5c3a1e"/></g>`, front: () => `<path d="M44 78 L77 112" stroke="#343a40" stroke-width="3"/>` },
+    { id: 'back-wings', slot: 'back', name: 'Eagle wings', e: '🦅', price: 150, need: 3, behind: () => `<g fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5"><path d="M44 84 Q14 62 4 76 Q10 82 6 88 Q14 92 10 100 Q26 104 44 100Z"/><path d="M76 84 Q106 62 116 76 Q110 82 114 88 Q106 92 110 100 Q94 104 76 100Z"/></g>` },
+
+    /* ---------- instruments (held in the right hand) ---------- */
+    { id: 'hand-baton', slot: 'hand', name: 'Conductor’s baton', e: '🪄', price: 25, draw: () => `<path d="M89 112 L108 86" stroke="#495057" stroke-width="4" stroke-linecap="round"/><path d="M89 112 L108 86" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` },
+    { id: 'hand-recorder', slot: 'hand', name: 'Recorder', e: '🎶', price: 30, draw: () => `<rect x="86" y="84" width="6" height="40" rx="3" fill="#a0522d"/><path d="M85 124 h8 l1 4 h-10z" fill="#a0522d"/><g fill="#5c3a1e"><circle cx="89" cy="92" r="1"/><circle cx="89" cy="97" r="1"/><circle cx="89" cy="102" r="1"/></g>` },
+    { id: 'hand-trumpet', slot: 'hand', name: 'Trumpet', e: '🎺', price: 50, draw: () => `<rect x="82" y="106" width="23" height="5" rx="2" fill="#fab005"/><g fill="#f59f00"><rect x="91" y="99" width="3" height="8"/><rect x="95" y="99" width="3" height="8"/><rect x="99" y="99" width="3" height="8"/></g><path d="M104 104 L115 98 L115 119 L104 113Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/>` },
+    { id: 'hand-drum', slot: 'hand', name: 'Snare drum', e: '🥁', price: 60, draw: () => `<rect x="45" y="106" width="30" height="17" fill="#e03131"/><path d="M45 109 L52 121 L60 109 L68 121 L75 109" stroke="#fff" stroke-width="1.5" fill="none"/><ellipse cx="60" cy="123" rx="15" ry="3.5" fill="#c92a2a"/><ellipse cx="60" cy="106" rx="15" ry="3.5" fill="#f8f9fa" stroke="#adb5bd"/><path d="M31 112 L52 104 M89 112 L68 104" stroke="#c08a3e" stroke-width="2.5" stroke-linecap="round"/>` },
+    { id: 'hand-violin', slot: 'hand', name: 'Violin', e: '🎻', price: 70, need: 1, draw: () => `<g transform="rotate(20 97 108)"><rect x="95" y="80" width="4" height="22" fill="#212529"/><ellipse cx="97" cy="104" rx="8" ry="6" fill="#a0522d"/><ellipse cx="97" cy="114" rx="9.5" ry="7.5" fill="#a0522d"/><path d="M94 108 q-1.5 2 0 4 M100 108 q1.5 2 0 4" stroke="#5c3a1e" stroke-width="1.2" fill="none"/></g>` },
+    { id: 'hand-sax', slot: 'hand', name: 'Saxophone', e: '🎷', price: 80, need: 2, draw: () => `<path d="M90 84 L92 114 Q93 126 101 126 Q108 126 108 117 L108 110" stroke="#fab005" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="108" rx="6.5" ry="3" fill="#f08c00"/><g fill="#e67700"><circle cx="91" cy="94" r="1.4"/><circle cx="91.5" cy="101" r="1.4"/><circle cx="92" cy="108" r="1.4"/></g><path d="M89 84 L86 80" stroke="#212529" stroke-width="3" stroke-linecap="round"/>` },
+
+    /* ---------- pets (drawn at the climber's feet, around 0,0) ---------- */
+    { id: 'pet-owl', slot: 'pet', name: 'Snowy owl', e: '🦉', price: 60, draw: () => `<polygon points="-9,-13 -6,-20 -3,-14" fill="#a0522d"/><polygon points="9,-13 6,-20 3,-14" fill="#a0522d"/><ellipse cx="0" cy="-3" rx="10" ry="13" fill="#a0522d"/><ellipse cx="0" cy="1" rx="6" ry="8" fill="#e9c39b"/><circle cx="-4" cy="-8" r="4" fill="#fff"/><circle cx="4" cy="-8" r="4" fill="#fff"/><circle cx="-4" cy="-8" r="1.8"/><circle cx="4" cy="-8" r="1.8"/><polygon points="-1.6,-5 1.6,-5 0,-2" fill="#f08c00"/><path d="M-4 10 v2 M4 10 v2" stroke="#f08c00" stroke-width="2"/>` },
+    { id: 'pet-puppy', slot: 'pet', name: 'Puppy', e: '🐶', price: 70, draw: () => `<path d="M11 0 q7 -4 4 -10" stroke="#c68642" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="2" cy="2" rx="11" ry="7" fill="#c68642"/><rect x="-6" y="5" width="4" height="6" rx="2" fill="#c68642"/><rect x="6" y="5" width="4" height="6" rx="2" fill="#c68642"/><circle cx="-6" cy="-7" r="7" fill="#c68642"/><ellipse cx="-12" cy="-6" rx="3" ry="6" fill="#7a4a24"/><ellipse cx="0" cy="-6" rx="3" ry="6" fill="#7a4a24"/><circle cx="-8.5" cy="-8" r="1.2"/><circle cx="-3.5" cy="-8" r="1.2"/><circle cx="-6" cy="-4" r="1.6"/>` },
+    { id: 'pet-goat', slot: 'pet', name: 'Mountain goat', e: '🐐', price: 80, need: 1, draw: () => `<path d="M-6 4 v7 M-1 5 v6 M5 5 v6 M9 4 v7" stroke="#868e96" stroke-width="2.5"/><ellipse cx="2" cy="0" rx="11" ry="7" fill="#f8f9fa" stroke="#adb5bd"/><path d="M-11 -13 q-5 -4 -2 -9 M-6 -13 q0 -6 4 -8" stroke="#868e96" stroke-width="2" fill="none"/><circle cx="-8" cy="-8" r="6" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="-10" cy="-9" r="1.1"/><path d="M-9 -2.5 l-1 5 l2.5 -1.5z" fill="#adb5bd"/>` },
+    { id: 'pet-penguin', slot: 'pet', name: 'Penguin', e: '🐧', price: 90, need: 2, draw: () => `<ellipse cx="-9" cy="-1" rx="3" ry="7" fill="#212529" transform="rotate(15 -9 -1)"/><ellipse cx="9" cy="-1" rx="3" ry="7" fill="#212529" transform="rotate(-15 9 -1)"/><ellipse cx="0" cy="-3" rx="9" ry="13" fill="#212529"/><ellipse cx="0" cy="0" rx="6" ry="9" fill="#fff"/><circle cx="-3" cy="-10" r="2" fill="#fff"/><circle cx="3" cy="-10" r="2" fill="#fff"/><circle cx="-3" cy="-10" r="1"/><circle cx="3" cy="-10" r="1"/><polygon points="-2,-7 2,-7 0,-4" fill="#f08c00"/><ellipse cx="-4" cy="10" rx="3" ry="1.5" fill="#f08c00"/><ellipse cx="4" cy="10" rx="3" ry="1.5" fill="#f08c00"/>` },
+    { id: 'pet-yeti', slot: 'pet', name: 'Baby yeti', e: '❄️', price: 200, need: 4, draw: () => `<g fill="#f8f9fa" stroke="#ced4da"><ellipse cx="-11" cy="-1" rx="3.5" ry="7"/><ellipse cx="11" cy="-1" rx="3.5" ry="7"/><ellipse cx="0" cy="-4" rx="12" ry="15"/><circle cx="-5" cy="-18" r="3.5"/><circle cx="0" cy="-19.5" r="3.5"/><circle cx="5" cy="-18" r="3.5"/></g><ellipse cx="0" cy="-9" rx="7" ry="6" fill="#74c0fc"/><circle cx="-3" cy="-10" r="1.3"/><circle cx="3" cy="-10" r="1.3"/><path d="M-3 -6 q3 2.5 6 0" stroke="#212529" stroke-width="1.3" fill="none"/>` },
+
+    /* ---------- scenes ---------- */
+    { id: 'bg-sky', slot: 'bg', name: 'Blue sky', e: '☀️', price: 0, draw: u => `<defs>${vgrad(u + 'b', [[0, '#a5d8ff'], [1, '#e7f5ff']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><circle cx="99" cy="20" r="9" fill="#ffd43b"/><g fill="#fff"><ellipse cx="24" cy="24" rx="12" ry="5"/><ellipse cx="32" cy="20" rx="8" ry="5"/></g><path d="M0 132 Q60 122 120 132 V150 H0Z" fill="#8ce99a"/>` },
+    { id: 'bg-forest', slot: 'bg', name: 'Forest path', e: '🌲', price: 30, draw: u => `<defs>${vgrad(u + 'b', [[0, '#d3f9d8'], [1, '#b2f2bb']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><g fill="#2b8a3e">${[[8, 70], [24, 58], [100, 62], [114, 74], [40, 80], [84, 82]].map(([x, y]) => `<path d="M${x} ${y} l12 ${140 - y - 10} h-24z"/>`).join('')}</g><path d="M0 132 Q60 124 120 132 V150 H0Z" fill="#69db7c"/>` },
+    { id: 'bg-sunset', slot: 'bg', name: 'Sunset', e: '🌅', price: 40, draw: u => `<defs>${vgrad(u + 'b', [[0, '#7048e8'], [.5, '#f783ac'], [1, '#ffa94d']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><circle cx="88" cy="112" r="20" fill="#ffd43b" opacity=".9"/><path d="M0 130 Q40 118 80 128 Q104 124 120 130 V150 H0Z" fill="#5c940d"/>` },
+    { id: 'bg-night', slot: 'bg', name: 'Starry night', e: '🌙', price: 50, draw: u => `<defs>${vgrad(u + 'b', [[0, '#10163a'], [1, '#364fc7']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><g fill="#fff">${[[12, 14], [30, 34], [52, 10], [78, 30], [108, 50], [16, 66], [102, 86], [64, 22]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.6}"/>`).join('')}</g><circle cx="96" cy="22" r="10" fill="#fff3bf"/><circle cx="101" cy="18" r="9" fill="#1b2560"/><path d="M0 132 Q60 124 120 132 V150 H0Z" fill="#2b8a3e"/>` },
+    { id: 'bg-peak', slot: 'bg', name: 'Snowy peaks', e: '🏔️', price: 60, need: 2, draw: u => `<defs>${vgrad(u + 'b', [[0, '#74c0fc'], [1, '#e7f5ff']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><polygon points="-5,134 28,56 52,100 80,36 125,126 125,134" fill="#adb5bd"/><polygon points="28,56 36,74 28,70 22,76 19,72" fill="#fff"/><polygon points="80,36 92,60 84,56 78,62 72,54" fill="#fff"/><path d="M0 132 Q60 126 120 132 V150 H0Z" fill="#f1f3f5"/>` },
+    { id: 'bg-stage', slot: 'bg', name: 'Concert stage', e: '🎭', price: 80, need: 3, draw: () => `<rect width="120" height="150" fill="#2b0a14"/><polygon points="46,0 74,0 104,136 16,136" fill="#fff3bf" opacity=".22"/><path d="M0 0 H22 Q12 70 18 150 H0Z" fill="#c92a2a"/><path d="M120 0 H98 Q108 70 102 150 H120Z" fill="#c92a2a"/><path d="M6 0 Q2 70 6 150 M114 0 Q118 70 114 150" stroke="#a51111" stroke-width="3" fill="none"/><path d="M0 0 H120 V8 Q110 14 100 8 Q90 14 80 8 Q70 14 60 8 Q50 14 40 8 Q30 14 20 8 Q10 14 0 8Z" fill="#a51111"/><rect y="134" width="120" height="16" fill="#8b5a2b"/>` }
+  ];
+  ITEMS.forEach(i => { i.price = i.price || 0; i.need = i.need || 0; });
+  const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+  function hairFront(style, c) {
+    const cap = `<path d="M39 50 Q37 27 60 27 Q83 27 81 50 Q77 38 60 37 Q45 37 39 50Z" fill="${c}"/>`;
+    if (style === 'curly') return `<g fill="${c}">${[[40, 47], [42, 38], [48, 31], [56, 28], [64, 28], [72, 31], [78, 38], [80, 47]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</g>`;
+    if (style === 'bun') return `<circle cx="60" cy="24" r="8" fill="${c}"/>` + cap;
+    if (style === 'spiky') return `<path d="M38 50 L39 34 L46 38 L48 25 L55 33 L60 20 L65 33 L72 25 L74 38 L81 34 L82 50 Q74 38 60 38 Q46 38 38 50Z" fill="${c}"/>`;
+    if (style === 'buzz') return `<path d="M40 46 Q40 29 60 29 Q80 29 80 46 Q71 36 60 36 Q49 36 40 46Z" fill="${c}" opacity=".85"/>`;
+    return cap; // short and long
+  }
+
+  // The SVG contents (no outer <svg>), so it can be placed inside another SVG such as the mountain map.
+  function inner(av, o = {}) {
+    av = Object.assign(DEFAULT(), av || {});
+    const u = 'av' + (++uid);
+    const part = slot => { const x = av[slot] && BY[av[slot]]; return x && x.slot === slot ? x : null; };
+    const skin = SKIN[av.skin] || SKIN[1], hc = HAIR_COL[av.hairCol] || HAIR_COL[1];
+    const top = part('top') || BY['top-red'];
+    const back = part('back'), hat = part('hat'), face = part('face'), neck = part('neck'), hand = part('hand');
+    const pet = o.pet === false ? null : part('pet');
+    const fill = top.grad ? `url(#${u}t)` : top.col;
+    let s = top.grad ? `<defs>${top.grad(u + 't')}</defs>` : '';
+    if (o.bg !== false) s += `<defs><clipPath id="${u}c"><rect width="120" height="150" rx="14"/></clipPath></defs><g clip-path="url(#${u}c)">${(part('bg') || BY['bg-sky']).draw(u)}</g>`;
+    if (back && back.behind) s += back.behind(u);
+    if (av.hair === 'long') s += `<path d="M37 48 Q35 25 60 25 Q85 25 83 48 L87 90 Q60 97 33 90Z" fill="${hc}"/>`;
+    s += `<rect x="47" y="106" width="11" height="26" rx="4" fill="#34405e"/><rect x="62" y="106" width="11" height="26" rx="4" fill="#34405e"/>
+      <rect x="43" y="128" width="16" height="9" rx="4" fill="#7a4a24"/><rect x="61" y="128" width="16" height="9" rx="4" fill="#7a4a24"/>
+      <rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>
+      <rect x="55" y="66" width="10" height="14" rx="3" fill="${skin}"/><rect x="39" y="76" width="42" height="38" rx="12" fill="${fill}"/>
+      <line x1="60" y1="80" x2="60" y2="112" stroke="${top.dark || 'rgba(0,0,0,.25)'}" stroke-width="2"/>`;
+    if (top.extra) s += top.extra(u);
+    if (back && back.front) s += back.front(u);
+    if (neck) s += neck.draw(u);
+    if (hand) s += hand.draw(u);
+    s += `<circle cx="31" cy="112" r="5" fill="${skin}"/><circle cx="89" cy="112" r="5" fill="${skin}"/>
+      <circle cx="39.5" cy="52" r="4.5" fill="${skin}"/><circle cx="80.5" cy="52" r="4.5" fill="${skin}"/><circle cx="60" cy="50" r="21" fill="${skin}"/>
+      <circle cx="52" cy="52" r="2.7" fill="#212529"/><circle cx="68" cy="52" r="2.7" fill="#212529"/><circle cx="53" cy="51" r=".9" fill="#fff"/><circle cx="69" cy="51" r=".9" fill="#fff"/>
+      <path d="M53 60 Q60 66 67 60" stroke="#212529" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    s += hairFront(av.hair, hc);
+    if (face) s += face.draw(u);
+    if (hat) s += hat.draw(u);
+    if (pet) s += `<g transform="translate(17 127)">${pet.draw(u)}</g>`;
+    return s;
+  }
+  function svg(av, o = {}) {
+    return `<svg class="avatar ${o.cls || ''}" viewBox="0 0 120 150" ${o.w ? `width="${o.w}" height="${Math.round(o.w * 1.25)}"` : ''} role="img" aria-label="${o.label || 'Your climber'}">${inner(av, o)}</svg>`;
+  }
+  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, DEFAULT, inner, svg };
+})();
