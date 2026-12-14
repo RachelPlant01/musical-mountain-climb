@@ -15,7 +15,7 @@
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, avatar: Avatar.DEFAULT() });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', avatar: Avatar.DEFAULT() });
   /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
   const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
@@ -135,6 +135,7 @@
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
     if (view === 'climber') return climberView();
+    if (view === 'instrument') return instrumentView();
     if (view === 'code') return codeView();
     if (view === 'class' && TEACHER) return classView();
     if (view === 'stage' && byId(arg)) return stageView(byId(arg));
@@ -234,9 +235,11 @@
     const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
     const total = ALL.length + LEVELS.length;
     let next = '';
+    const needInst = !TEACHER && !Avatar.BY[S.myInst];
     if (cur.kind === 'stage') { const s = byId(cur.id); next = `<button class="btn primary big" data-go="#stage/${s.id}">Continue the climb: ${esc(s.title)} →</button>`; }
     else if (cur.kind === 'check') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#check/${L.id}">🏁 Take the ${esc(L.name)} checkpoint →</button>`; }
     else next = `<div class="summit-msg">🚩 You have reached the summit – Peak Performer! Keep practising any camp to stay sharp.</div>`;
+    if (needInst) next = `<button class="btn primary big" data-go="#instrument">🎒 Start here: choose your instrument →</button>`;
     $('#view').innerHTML = `
       <div class="map-layout">
         <section class="card map-card">${mountainSVG()}</section>
@@ -512,6 +515,25 @@
     }
   }
 
+  /* ================= MY INSTRUMENT (the first piece of equipment) ================= */
+  function instrumentView() {
+    const cur = Avatar.BY[S.myInst];
+    $('#view').innerHTML = `<div class="card inst-pick"><h2>🎒 Your first piece of equipment: your instrument</h2>
+      <p>Every climber needs their instrument. Which one do you play?${cur ? ` You have the <b>${esc(cur.name)}</b> – tap another one to change it.` : ''}</p>
+      <div class="items">${Avatar.MINE.map(x => `<button class="item ${S.myInst === x.id ? 'wearing' : ''}" data-inst="${x.id}"><span class="ie">${Avatar.icon(x)}</span><b>${esc(x.name)}</b><small>${S.myInst === x.id ? 'Mine ✓' : 'Free'}</small></button>`).join('')}</div>
+      <p class="small muted">It’s free, your climber carries it up the mountain, and you can change it any time in 🧗 My climber.</p></div>`;
+    $('#view').querySelectorAll('[data-inst]').forEach(b => b.onclick = () => {
+      const x = Avatar.BY[b.dataset.inst], old = Avatar.BY[S.myInst];
+      // Fill in the passport's Instrument box, unless the pupil has typed something else there.
+      const typed = (S.passport.instrument || '').trim();
+      if (!typed || (old && typed === old.name)) S.passport.instrument = x.name;
+      S.myInst = x.id; S.avatar.hand = x.id; save();
+      Sound.unlock(); celebrate();
+      modal(`<div class="inst-pop">${Avatar.svg(S.avatar, { w: 120 })}</div><h2>${esc(x.name)} packed!</h2><p>Your climber has their ${esc(x.name.toLowerCase())}. Time to start the climb at <b>Base Camp</b>.</p>`,
+        [{ label: 'Start climbing →', primary: true, run: () => go('#map') }]);
+    });
+  }
+
   /* ================= MY CLIMBER (avatar + coin shop) ================= */
   let shopTab = 'look', tryOn = null;
   const itemLocked = x => !!x.need && !S.unlockAll && !levelPassed(x.need);
@@ -538,12 +560,14 @@
         <p class="small muted">Changing your look is always free.</p>`;
     } else {
       const slot = Avatar.SLOTS.find(x => x.id === shopTab);
-      grid = `<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
-        ${Avatar.ITEMS.filter(x => x.slot === slot.id).map(x => {
+      const list = Avatar.ITEMS.filter(x => x.slot === slot.id && (!x.mine || x.id === S.myInst) && !(x.dup && x.dup === S.myInst)).sort((a, b) => !!b.mine - !!a.mine);
+      const instNote = slot.id === 'hand' ? `<p class="small">🎒 ${Avatar.BY[S.myInst] ? `Your own instrument is free. <a href="#instrument">Change my instrument</a>` : `<a href="#instrument">Choose your own instrument</a> – it’s free!`}</p>` : '';
+      grid = `${instNote}<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
+        ${list.map(x => {
           const wearing = S.avatar[x.slot] === x.id, own = owns(x), lock = !own && itemLocked(x);
           return `<button class="item ${wearing ? 'wearing' : ''} ${own ? 'owned' : ''} ${lock ? 'locked' : ''} ${tryOn === x.id ? 'trying' : ''}" data-item="${x.id}">
-            <span class="ie">${x.sw ? `<i class="sw" style="background:${x.sw}"></i>` : x.e}</span><b>${esc(x.name)}</b>
-            <small>${wearing ? 'Wearing ✓' : own ? 'Yours – tap to wear' : lock ? `🔒 Level ${x.need}` : `🪙 ${x.price}`}</small></button>`;
+            <span class="ie">${x.sw ? `<i class="sw" style="background:${x.sw}"></i>` : x.mine ? Avatar.icon(x, 40) : x.e}</span><b>${esc(x.name)}</b>
+            <small>${x.mine && !wearing ? 'My instrument' : wearing ? 'Wearing ✓' : own ? 'Yours – tap to wear' : lock ? `🔒 Level ${x.need}` : `🪙 ${x.price}`}</small></button>`;
         }).join('')}</div>`;
     }
     $('#view').innerHTML = `<div class="shop-layout">
@@ -586,6 +610,9 @@
   /* ================= KIT BAG ================= */
   function kitView() {
     $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
+      <div class="card kit-level" style="--lc:var(--navy)"><h3>First piece of equipment</h3><div class="kit-grid">
+        ${Avatar.BY[S.myInst] ? `<a class="kit big got" href="#instrument"><span>${Avatar.icon(Avatar.BY[S.myInst], 56)}</span><b>${esc(Avatar.BY[S.myInst].name)}</b><small>My instrument · tap to change</small></a>`
+          : `<a class="kit big" href="#instrument" style="filter:none;opacity:1"><span>🎒</span><b>My instrument</b><small>Tap to choose yours</small></a>`}</div></div>
       ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
         <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>

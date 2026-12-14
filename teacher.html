@@ -295,6 +295,16 @@ body.teacher header{background:#5c2d91}
 .how ul{margin:0;padding-left:18px}
 .how li{margin:3px 0}
 
+/* ---------- my instrument ---------- */
+.inst-icon{display:block}
+.item .ie .inst-icon{height:2.4rem;width:auto}
+.inst-pick .items{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:10px 0}
+.inst-pick .item{min-height:130px}
+.inst-pick .item .ie{height:3.4rem}
+.inst-pick .item .ie .inst-icon{height:3.4rem}
+.inst-pop{display:flex;justify-content:center}
+a.kit{text-decoration:none;color:inherit}
+
 </style>
 </head>
 <body>
@@ -929,7 +939,27 @@ const Avatar = (() => {
     { id: 'bg-peak', slot: 'bg', name: 'Snowy peaks', e: '🏔️', price: 60, need: 2, draw: u => `<defs>${vgrad(u + 'b', [[0, '#74c0fc'], [1, '#e7f5ff']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><polygon points="-5,134 28,56 52,100 80,36 125,126 125,134" fill="#adb5bd"/><polygon points="28,56 36,74 28,70 22,76 19,72" fill="#fff"/><polygon points="80,36 92,60 84,56 78,62 72,54" fill="#fff"/><path d="M0 132 Q60 126 120 132 V150 H0Z" fill="#f1f3f5"/>` },
     { id: 'bg-stage', slot: 'bg', name: 'Concert stage', e: '🎭', price: 80, need: 3, draw: () => `<rect width="120" height="150" fill="#2b0a14"/><polygon points="46,0 74,0 104,136 16,136" fill="#fff3bf" opacity=".22"/><path d="M0 0 H22 Q12 70 18 150 H0Z" fill="#c92a2a"/><path d="M120 0 H98 Q108 70 102 150 H120Z" fill="#c92a2a"/><path d="M6 0 Q2 70 6 150 M114 0 Q118 70 114 150" stroke="#a51111" stroke-width="3" fill="none"/><path d="M0 0 H120 V8 Q110 14 100 8 Q90 14 80 8 Q70 14 60 8 Q50 14 40 8 Q30 14 20 8 Q10 14 0 8Z" fill="#a51111"/><rect y="134" width="120" height="16" fill="#8b5a2b"/>` }
   ];
+  /* ---------- MY instrument: the climber's very first piece of equipment ----------
+     Every pupil picks the instrument they play, free, before the climb starts.
+     It is held in the right hand (drawn before the hand, so the hand sits on top). */
+  const MINE = [
+    { id: 'my-flute', name: 'Flute', draw: () => `<g transform="rotate(-38 89 112)"><rect x="64" y="109.5" width="56" height="5" rx="2.5" fill="#dee2e6" stroke="#868e96" stroke-width="1"/><rect x="112" y="108.5" width="3" height="7" rx="1" fill="#adb5bd"/><g fill="#868e96"><circle cx="74" cy="112" r="1.3"/><circle cx="80" cy="112" r="1.3"/><circle cx="86" cy="112" r="1.3"/><circle cx="96" cy="112" r="1.3"/><circle cx="102" cy="112" r="1.3"/></g><ellipse cx="68" cy="112" rx="1.6" ry="1.1" fill="#495057"/></g>` },
+    { id: 'my-clarinet', name: 'Clarinet', draw: () => `<g transform="rotate(14 92 106)"><rect x="90.5" y="76" width="3" height="6" rx="1" fill="#495057"/><rect x="89" y="81" width="6" height="42" rx="2" fill="#212529"/><path d="M89 122 L86 132 H98 L95 122Z" fill="#212529"/><g fill="#ced4da"><rect x="88.5" y="94" width="7" height="1.6"/><rect x="88.5" y="107" width="7" height="1.6"/><circle cx="92" cy="88" r="1.1"/><circle cx="92" cy="100" r="1.1"/><circle cx="92" cy="113" r="1.1"/><circle cx="92" cy="118" r="1.1"/></g></g>` },
+    { id: 'my-sax', name: 'Saxophone', draw: () => `<path d="M90 84 L92 114 Q93 126 101 126 Q108 126 108 117 L108 110" stroke="#fab005" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="108" rx="6.5" ry="3" fill="#f08c00"/><g fill="#e67700"><circle cx="91" cy="94" r="1.4"/><circle cx="91.5" cy="101" r="1.4"/><circle cx="92" cy="108" r="1.4"/></g><path d="M89 84 L86 80" stroke="#212529" stroke-width="3" stroke-linecap="round"/>` },
+    { id: 'my-trumpet', name: 'Trumpet', draw: () => `<rect x="82" y="106" width="23" height="5" rx="2" fill="#fab005"/><g fill="#f59f00"><rect x="91" y="99" width="3" height="8"/><rect x="95" y="99" width="3" height="8"/><rect x="99" y="99" width="3" height="8"/></g><path d="M104 104 L115 98 L115 119 L104 113Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/>` },
+    { id: 'my-horn', name: 'Horn', draw: () => `<circle cx="99" cy="108" r="11" stroke="#f59f00" stroke-width="3.5" fill="none"/><circle cx="99" cy="108" r="5.5" stroke="#fab005" stroke-width="2.5" fill="none"/><path d="M106 116 L112 123 Q117 129 113 133 Q107 133 104 128 L101 120Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><ellipse cx="111" cy="130" rx="5" ry="3.5" transform="rotate(-40 111 130)" fill="#e67700"/><g fill="#adb5bd"><circle cx="93" cy="102" r="1.6"/><circle cx="96" cy="100" r="1.6"/><circle cx="99.5" cy="99.5" r="1.6"/></g>` },
+    { id: 'my-trombone', name: 'Trombone', draw: () => `<path d="M76 113 H111 Q115 113 115 116.5 Q115 120 111 120 H76" stroke="#f59f00" stroke-width="2.2" fill="none"/><path d="M82 104 H101 M82 104 Q78 104 78 108 V113" stroke="#fab005" stroke-width="2.6" fill="none"/><path d="M100 101 L113 95 L113 113 L100 107Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><rect x="90" y="111" width="2.5" height="11" fill="#e67700"/>` },
+    { id: 'my-tuba', name: 'Tuba', draw: () => `<rect x="93" y="95" width="16" height="35" rx="8" fill="#fab005" stroke="#f08c00" stroke-width="1"/><path d="M94 97 L88 83 H114 L108 97Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><ellipse cx="101" cy="83" rx="13" ry="3" fill="#e67700"/><path d="M93 116 Q86 116 86 122 Q86 128 93 128" stroke="#f59f00" stroke-width="3" fill="none"/><g fill="#adb5bd"><rect x="96" y="104" width="2.6" height="8"/><rect x="100" y="104" width="2.6" height="8"/><rect x="104" y="104" width="2.6" height="8"/></g>` },
+    { id: 'my-drumkit', name: 'Drum kit', draw: () => `<path d="M112 92 V122 M108 134 L112 122 L116 134" stroke="#868e96" stroke-width="1.5" fill="none"/><ellipse cx="112" cy="92" rx="8" ry="2" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><circle cx="101" cy="124" r="12" fill="#e03131"/><circle cx="101" cy="124" r="9" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="101" cy="124" r="3.5" fill="#e03131"/><rect x="92" y="102" width="15" height="9" rx="2" fill="#e03131"/><ellipse cx="99.5" cy="102" rx="7.5" ry="2" fill="#f8f9fa" stroke="#adb5bd"/><path d="M89 112 L104 97" stroke="#c08a3e" stroke-width="2.5" stroke-linecap="round"/>` },
+    { id: 'my-tuned', name: 'Tuned percussion', draw: () => `<path d="M84 134 L88 126 M116 134 L112 126" stroke="#495057" stroke-width="2"/><g fill="#b5651d" stroke="#7a4a24" stroke-width=".7">${[16, 14.5, 13, 11.5, 10, 8.5].map((h, i) => `<rect x="${84 + i * 5.3}" y="${126 - h}" width="4.3" height="${h}" rx="1"/>`).join('')}</g><rect x="82" y="125" width="36" height="2.5" fill="#495057"/><path d="M89 112 L104 100" stroke="#5c3a1e" stroke-width="2" stroke-linecap="round"/><circle cx="105" cy="99" r="3" fill="#e64980"/>` },
+    { id: 'my-timpani', name: 'Timpani', draw: () => `<path d="M90 132 L92 124 M114 132 L112 124" stroke="#495057" stroke-width="2"/><path d="M86 112 H118 Q117 128 102 130 Q87 128 86 112Z" fill="#c47a3a" stroke="#8b5a2b" stroke-width="1"/><path d="M92 115 Q102 124 112 115" stroke="#e8a56b" stroke-width="1.5" fill="none" opacity=".8"/><ellipse cx="102" cy="112" rx="16" ry="4" fill="#f8f9fa" stroke="#adb5bd"/><path d="M89 112 L101 97" stroke="#5c3a1e" stroke-width="2" stroke-linecap="round"/><circle cx="102" cy="96" r="3.2" fill="#f1f3f5" stroke="#adb5bd"/>` }
+  ].map(x => Object.assign(x, { slot: 'hand', price: 0, mine: true }));
+  ITEMS.push(...MINE);
+  // Shop items that are the same as a climber's own instrument are hidden for that climber.
+  { const d = { 'hand-trumpet': 'my-trumpet', 'hand-sax': 'my-sax' }; ITEMS.forEach(i => { if (d[i.id]) i.dup = d[i.id]; }); }
   ITEMS.forEach(i => { i.price = i.price || 0; i.need = i.need || 0; });
+  // A small picture of just the instrument (for buttons and the kit bag).
+  const icon = (x, w = 48) => `<svg class="inst-icon" viewBox="62 74 60 64" width="${w}" height="${Math.round(w * 64 / 60)}" aria-hidden="true">${x.draw('ic' + (++uid))}</svg>`;
   const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
   function hairFront(style, c) {
@@ -977,7 +1007,7 @@ const Avatar = (() => {
   function svg(av, o = {}) {
     return `<svg class="avatar ${o.cls || ''}" viewBox="0 0 120 150" ${o.w ? `width="${o.w}" height="${Math.round(o.w * 1.25)}"` : ''} role="img" aria-label="${o.label || 'Your climber'}">${inner(av, o)}</svg>`;
   }
-  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, DEFAULT, inner, svg };
+  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, MINE, DEFAULT, inner, svg, icon };
 })();
 
 </script>
@@ -2060,7 +2090,7 @@ const Content = (() => {
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, avatar: Avatar.DEFAULT() });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', avatar: Avatar.DEFAULT() });
   /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
   const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
@@ -2180,6 +2210,7 @@ const Content = (() => {
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
     if (view === 'climber') return climberView();
+    if (view === 'instrument') return instrumentView();
     if (view === 'code') return codeView();
     if (view === 'class' && TEACHER) return classView();
     if (view === 'stage' && byId(arg)) return stageView(byId(arg));
@@ -2279,9 +2310,11 @@ const Content = (() => {
     const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
     const total = ALL.length + LEVELS.length;
     let next = '';
+    const needInst = !TEACHER && !Avatar.BY[S.myInst];
     if (cur.kind === 'stage') { const s = byId(cur.id); next = `<button class="btn primary big" data-go="#stage/${s.id}">Continue the climb: ${esc(s.title)} →</button>`; }
     else if (cur.kind === 'check') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#check/${L.id}">🏁 Take the ${esc(L.name)} checkpoint →</button>`; }
     else next = `<div class="summit-msg">🚩 You have reached the summit – Peak Performer! Keep practising any camp to stay sharp.</div>`;
+    if (needInst) next = `<button class="btn primary big" data-go="#instrument">🎒 Start here: choose your instrument →</button>`;
     $('#view').innerHTML = `
       <div class="map-layout">
         <section class="card map-card">${mountainSVG()}</section>
@@ -2557,6 +2590,25 @@ const Content = (() => {
     }
   }
 
+  /* ================= MY INSTRUMENT (the first piece of equipment) ================= */
+  function instrumentView() {
+    const cur = Avatar.BY[S.myInst];
+    $('#view').innerHTML = `<div class="card inst-pick"><h2>🎒 Your first piece of equipment: your instrument</h2>
+      <p>Every climber needs their instrument. Which one do you play?${cur ? ` You have the <b>${esc(cur.name)}</b> – tap another one to change it.` : ''}</p>
+      <div class="items">${Avatar.MINE.map(x => `<button class="item ${S.myInst === x.id ? 'wearing' : ''}" data-inst="${x.id}"><span class="ie">${Avatar.icon(x)}</span><b>${esc(x.name)}</b><small>${S.myInst === x.id ? 'Mine ✓' : 'Free'}</small></button>`).join('')}</div>
+      <p class="small muted">It’s free, your climber carries it up the mountain, and you can change it any time in 🧗 My climber.</p></div>`;
+    $('#view').querySelectorAll('[data-inst]').forEach(b => b.onclick = () => {
+      const x = Avatar.BY[b.dataset.inst], old = Avatar.BY[S.myInst];
+      // Fill in the passport's Instrument box, unless the pupil has typed something else there.
+      const typed = (S.passport.instrument || '').trim();
+      if (!typed || (old && typed === old.name)) S.passport.instrument = x.name;
+      S.myInst = x.id; S.avatar.hand = x.id; save();
+      Sound.unlock(); celebrate();
+      modal(`<div class="inst-pop">${Avatar.svg(S.avatar, { w: 120 })}</div><h2>${esc(x.name)} packed!</h2><p>Your climber has their ${esc(x.name.toLowerCase())}. Time to start the climb at <b>Base Camp</b>.</p>`,
+        [{ label: 'Start climbing →', primary: true, run: () => go('#map') }]);
+    });
+  }
+
   /* ================= MY CLIMBER (avatar + coin shop) ================= */
   let shopTab = 'look', tryOn = null;
   const itemLocked = x => !!x.need && !S.unlockAll && !levelPassed(x.need);
@@ -2583,12 +2635,14 @@ const Content = (() => {
         <p class="small muted">Changing your look is always free.</p>`;
     } else {
       const slot = Avatar.SLOTS.find(x => x.id === shopTab);
-      grid = `<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
-        ${Avatar.ITEMS.filter(x => x.slot === slot.id).map(x => {
+      const list = Avatar.ITEMS.filter(x => x.slot === slot.id && (!x.mine || x.id === S.myInst) && !(x.dup && x.dup === S.myInst)).sort((a, b) => !!b.mine - !!a.mine);
+      const instNote = slot.id === 'hand' ? `<p class="small">🎒 ${Avatar.BY[S.myInst] ? `Your own instrument is free. <a href="#instrument">Change my instrument</a>` : `<a href="#instrument">Choose your own instrument</a> – it’s free!`}</p>` : '';
+      grid = `${instNote}<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
+        ${list.map(x => {
           const wearing = S.avatar[x.slot] === x.id, own = owns(x), lock = !own && itemLocked(x);
           return `<button class="item ${wearing ? 'wearing' : ''} ${own ? 'owned' : ''} ${lock ? 'locked' : ''} ${tryOn === x.id ? 'trying' : ''}" data-item="${x.id}">
-            <span class="ie">${x.sw ? `<i class="sw" style="background:${x.sw}"></i>` : x.e}</span><b>${esc(x.name)}</b>
-            <small>${wearing ? 'Wearing ✓' : own ? 'Yours – tap to wear' : lock ? `🔒 Level ${x.need}` : `🪙 ${x.price}`}</small></button>`;
+            <span class="ie">${x.sw ? `<i class="sw" style="background:${x.sw}"></i>` : x.mine ? Avatar.icon(x, 40) : x.e}</span><b>${esc(x.name)}</b>
+            <small>${x.mine && !wearing ? 'My instrument' : wearing ? 'Wearing ✓' : own ? 'Yours – tap to wear' : lock ? `🔒 Level ${x.need}` : `🪙 ${x.price}`}</small></button>`;
         }).join('')}</div>`;
     }
     $('#view').innerHTML = `<div class="shop-layout">
@@ -2631,6 +2685,9 @@ const Content = (() => {
   /* ================= KIT BAG ================= */
   function kitView() {
     $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
+      <div class="card kit-level" style="--lc:var(--navy)"><h3>First piece of equipment</h3><div class="kit-grid">
+        ${Avatar.BY[S.myInst] ? `<a class="kit big got" href="#instrument"><span>${Avatar.icon(Avatar.BY[S.myInst], 56)}</span><b>${esc(Avatar.BY[S.myInst].name)}</b><small>My instrument · tap to change</small></a>`
+          : `<a class="kit big" href="#instrument" style="filter:none;opacity:1"><span>🎒</span><b>My instrument</b><small>Tap to choose yours</small></a>`}</div></div>
       ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
         <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
