@@ -1037,8 +1037,8 @@ const Content = (() => {
   ];
 
   const LEVELS = [
-    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L1 },
-    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, stages: L2 },
+    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, stages: L1 },
+    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L2 },
     { n: 3, id: 'l3', name: 'Ridge Trail', when: 'Year 2', colour: '#8a6d3b', gear: { e: '🪢', n: 'Climbing rope', tag: 'Building Skill' }, badge: '🎷 Senior Band', badgeText: 'Welcome to SENIOR BAND!', stages: L3 },
     { n: 4, id: 'l4', name: 'The Summit', when: 'Year 3+ (Nat 5)', colour: '#5f6b7a', gear: { e: '🚩', n: 'Summit flag', tag: 'Peak Performer' }, badge: '🏔️ Peak Performer', badgeText: 'You have reached the SUMMIT – National 5 level!', stages: L4 }
   ];

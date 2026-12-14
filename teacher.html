@@ -622,7 +622,7 @@ const Sound = (() => {
   }
 
   /* An original Austrian-style oom-pah polka in B flat (2/4). Each level adds players:
-     Trio = tune + tuba "oom" + horn "pah"; Septet = tune in thirds, fuller chords;
+     Trio = tune + tuba "oom" + horn "pah"; Junior Band = tune in thirds, fuller chords;
      Senior Band = drums (bass drum oom, snare/cymbal pah), tune doubled lower;
      Full Wind Band = high flute + glockenspiel, timpani, cymbals, big ending.
      The climber's instrument family plays the tune (fam: flute | reed | brass | mallet | drums | timp).
@@ -1210,7 +1210,7 @@ const Avatar = (() => {
      grows level by level, up to a full wind band at the summit. 'ME' marks the climber. */
   const BANDS = {
     1: { name: 'Trio', rows: [{ w: 150, y: 300, list: ['my-flute', 'ME', 'my-trumpet'] }] },
-    2: { name: 'Septet', rows: [{ w: 100, y: 226, g: 1.24, list: ['my-trumpet', 'my-horn', 'my-trombone', 'my-tuba'] }, { w: 130, y: 322, g: 0.95, list: ['my-flute', 'ME', 'my-sax'] }] },
+    2: { name: 'Junior Band', rows: [{ w: 100, y: 226, g: 0.99, list: ['my-trumpet', 'my-horn', 'my-trombone', 'my-tuba'] }, { w: 112, y: 322, g: 0.88, list: ['my-clarinet', 'my-flute', 'ME', 'my-sax', 'my-clarinet'] }] },
     3: { name: 'Senior Band', uniform: true, rows: [{ w: 82, y: 224, list: ['my-timpani', 'my-trumpet', 'my-trombone', 'my-tuba', 'my-trumpet', 'my-drumkit'] }, { w: 98, y: 320, list: ['my-flute', 'my-clarinet', 'my-sax', 'ME', 'my-clarinet', 'my-horn', 'my-flute'] }] },
     4: { name: 'Full Wind Band', uniform: true, rows: [
       { w: 60, y: 192, list: ['my-timpani', 'my-trumpet', 'my-trumpet', 'my-trumpet', 'my-trombone', 'my-trombone', 'my-trombone', 'my-tuba', 'my-tuba', 'my-drumkit'] },
@@ -2348,8 +2348,8 @@ const Content = (() => {
   ];
 
   const LEVELS = [
-    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L1 },
-    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, stages: L2 },
+    { n: 1, id: 'l1', name: 'Base Camp', when: 'Months 1–6', colour: '#2f9e44', gear: { e: '🎒', n: 'Backpack', tag: 'Ready to Go' }, stages: L1 },
+    { n: 2, id: 'l2', name: 'Forest Path', when: 'Months 6–12', colour: '#1c7c54', gear: { e: '🧭', n: 'Compass', tag: 'Finding the Way' }, badge: '🎺 Junior Band', badgeText: 'Welcome to JUNIOR BAND!', stages: L2 },
     { n: 3, id: 'l3', name: 'Ridge Trail', when: 'Year 2', colour: '#8a6d3b', gear: { e: '🪢', n: 'Climbing rope', tag: 'Building Skill' }, badge: '🎷 Senior Band', badgeText: 'Welcome to SENIOR BAND!', stages: L3 },
     { n: 4, id: 'l4', name: 'The Summit', when: 'Year 3+ (Nat 5)', colour: '#5f6b7a', gear: { e: '🚩', n: 'Summit flag', tag: 'Peak Performer' }, badge: '🏔️ Peak Performer', badgeText: 'You have reached the SUMMIT – National 5 level!', stages: L4 }
   ];

@@ -203,7 +203,7 @@ const Avatar = (() => {
      grows level by level, up to a full wind band at the summit. 'ME' marks the climber. */
   const BANDS = {
     1: { name: 'Trio', rows: [{ w: 150, y: 300, list: ['my-flute', 'ME', 'my-trumpet'] }] },
-    2: { name: 'Septet', rows: [{ w: 100, y: 226, g: 1.24, list: ['my-trumpet', 'my-horn', 'my-trombone', 'my-tuba'] }, { w: 130, y: 322, g: 0.95, list: ['my-flute', 'ME', 'my-sax'] }] },
+    2: { name: 'Junior Band', rows: [{ w: 100, y: 226, g: 0.99, list: ['my-trumpet', 'my-horn', 'my-trombone', 'my-tuba'] }, { w: 112, y: 322, g: 0.88, list: ['my-clarinet', 'my-flute', 'ME', 'my-sax', 'my-clarinet'] }] },
     3: { name: 'Senior Band', uniform: true, rows: [{ w: 82, y: 224, list: ['my-timpani', 'my-trumpet', 'my-trombone', 'my-tuba', 'my-trumpet', 'my-drumkit'] }, { w: 98, y: 320, list: ['my-flute', 'my-clarinet', 'my-sax', 'ME', 'my-clarinet', 'my-horn', 'my-flute'] }] },
     4: { name: 'Full Wind Band', uniform: true, rows: [
       { w: 60, y: 192, list: ['my-timpani', 'my-trumpet', 'my-trumpet', 'my-trumpet', 'my-trombone', 'my-trombone', 'my-trombone', 'my-tuba', 'my-tuba', 'my-drumkit'] },

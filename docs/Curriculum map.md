@@ -4,7 +4,7 @@ Sources (in `docs/source documents/`):
 - *The Musical Mountain Climb* pupil practice & progress logbook (scan, 7 Dec 2026)
 - SQA National 5 Music course specification, version 3.2 (September 2025): music concept lists N3–N5 and music literacy N3–N5. The N5 question paper is 40 marks, 45 minutes, questions on listening excerpts (aural perception, concepts, music literacy).
 
-## Level 1 – Base Camp (Months 1–6) · gear: Backpack · milestone: Junior Band
+## Level 1 – Base Camp (Months 1–6) · gear: Backpack
 | Logbook | App camp | SQA |
 |---|---|---|
 | Identify and name semibreves, minims and crotchets | Note values | N3 literacy: crotchet, minim, dotted minim, semibreve |
@@ -13,7 +13,7 @@ Sources (in `docs/source documents/`):
 | Clap rhythm patterns of crotchets, minims, semibreves | Clap it back | N3: beat/pulse |
 | Practical skills, sing a 5-note pattern, listen to an expert, performance | Logbook checklist (ticked with the teacher) | – |
 
-## Level 2 – Forest Path (Months 6–12) · gear: Compass
+## Level 2 – Forest Path (Months 6–12) · gear: Compass · milestone: Junior Band
 | Logbook | App camp | SQA |
 |---|---|---|
 | Understand 4/4 time signatures | Beats in a bar (4/4) | N3: barlines; N4: simple time |

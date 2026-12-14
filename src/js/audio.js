@@ -211,7 +211,7 @@ const Sound = (() => {
   }
 
   /* An original Austrian-style oom-pah polka in B flat (2/4). Each level adds players:
-     Trio = tune + tuba "oom" + horn "pah"; Septet = tune in thirds, fuller chords;
+     Trio = tune + tuba "oom" + horn "pah"; Junior Band = tune in thirds, fuller chords;
      Senior Band = drums (bass drum oom, snare/cymbal pah), tune doubled lower;
      Full Wind Band = high flute + glockenspiel, timpani, cymbals, big ending.
      The climber's instrument family plays the tune (fam: flute | reed | brass | mallet | drums | timp).
