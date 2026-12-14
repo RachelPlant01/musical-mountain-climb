@@ -174,32 +174,77 @@ const Avatar = (() => {
       { w: 76, y: 330, list: ['my-flute', 'my-flute', 'my-clarinet', 'my-clarinet', 'ME', 'my-clarinet', 'my-clarinet', 'my-flute', 'my-flute'] }] }
   };
   const TOPS = ['top-red', 'top-blue', 'top-green', 'top-purple', 'top-orange', 'top-pink'];
+  /* Where on the mountain each concert happens. back = behind the band, ground = the tiers
+     the rows stand on (back to front), edge = the lip of each tier, front = scenery in front. */
+  const pine = (x, base, h, c) => { let t = `<rect x="${x - 4}" y="${base - h * 0.25}" width="8" height="${h * 0.25}" fill="#6b4226"/>`; for (let i = 0; i < 3; i++) { const y = base - h * 0.2 - i * h * 0.2, hw = h * (0.32 - i * 0.07); t += `<polygon points="${x - hw},${y} ${x},${y - h * 0.38} ${x + hw},${y}" fill="${c}"/>`; } return t; };
+  const SCENES = {
+    1: { // Base Camp: tents, campfire and the whole mountain still to climb
+      back: u => `<defs>${vgrad(u + 'w', [[0, '#4dabf7'], [1, '#d0ebff']], 0, 290)}</defs><rect width="640" height="360" fill="url(#${u}w)"/>
+        <circle cx="560" cy="58" r="22" fill="#ffd43b"/><g fill="#fff" opacity=".9"><ellipse cx="96" cy="52" rx="30" ry="10"/><ellipse cx="120" cy="45" rx="20" ry="10"/><ellipse cx="450" cy="84" rx="26" ry="8"/></g>
+        <polygon points="-20,290 110,150 250,290" fill="#adb5bd"/><polygon points="390,290 540,128 690,290" fill="#adb5bd"/>
+        <polygon points="110,290 320,40 530,290" fill="#868e96"/><polygon points="320,40 354,100 337,93 322,108 306,92 287,100" fill="#fff"/>
+        <path d="M320 40 V20" stroke="#495057" stroke-width="2"/><polygon points="320,20 337,25 320,30" fill="#e03131"/>
+        <polygon points="30,290 90,206 150,290" fill="#f76707"/><polygon points="90,206 77,290 103,290" fill="#a5440b"/>
+        <polygon points="492,290 552,210 612,290" fill="#2f9e44"/><polygon points="552,210 539,290 565,290" fill="#1b5e20"/>`,
+      ground: ['#69db7c'], edge: '#51cf66',
+      front: () => `<g transform="translate(78 336)"><rect x="-20" y="-4" width="40" height="7" rx="3" fill="#8b5a2b" transform="rotate(18)"/><rect x="-20" y="-4" width="40" height="7" rx="3" fill="#6b4226" transform="rotate(-18)"/>
+        <path d="M-12 -2 Q-14 -20 -4 -32 Q-2 -20 4 -26 Q2 -14 12 -22 Q14 -8 12 -2Z" fill="#f76707"/><path d="M-6 -2 Q-6 -14 0 -22 Q2 -12 6 -14 Q7 -6 6 -2Z" fill="#ffd43b"/></g>
+        <g stroke="#2b8a3e" stroke-width="2" fill="none"><path d="M560 352 l-4 -10 M564 352 l0 -12 M568 352 l4 -10"/><path d="M150 356 l-3 -8 M153 356 l0 -10 M156 356 l3 -8"/></g>`
+    },
+    2: { // Forest Path: a sunny clearing among the pines
+      back: u => `<defs>${vgrad(u + 'w', [[0, '#c3fae8'], [1, '#ebfbee']], 0, 220)}</defs><rect width="640" height="360" fill="url(#${u}w)"/>
+        <g opacity=".5">${Array.from({ length: 20 }, (_, i) => pine(-10 + i * 35, 214, 90 + (i * 37) % 50, '#2f9e44')).join('')}</g>
+        ${Array.from({ length: 14 }, (_, i) => pine(10 + i * 48, 216, 120 + (i * 53) % 60, '#2b8a3e')).join('')}
+        <polygon points="60,0 120,0 290,212 220,212" fill="#fff9db" opacity=".35"/><polygon points="200,0 236,0 400,212 350,212" fill="#fff9db" opacity=".3"/>`,
+      ground: ['#8ce99a', '#69db7c'], edge: '#b2f2bb',
+      front: () => `${pine(-4, 368, 300, '#1b5e20')}${pine(644, 368, 300, '#1b5e20')}
+        <g><rect x="92" y="340" width="5" height="10" fill="#f8f9fa"/><path d="M84 341 Q94 326 105 341Z" fill="#e03131"/><circle cx="91" cy="336" r="1.6" fill="#fff"/><circle cx="98" cy="338" r="1.3" fill="#fff"/></g>
+        <g fill="#fcc419"><circle cx="540" cy="344" r="3"/><circle cx="556" cy="350" r="3"/></g><g fill="#e64980"><circle cx="530" cy="352" r="3"/></g>`
+    },
+    3: { // Ridge Trail: rocky ledges at sunset
+      back: u => `<defs>${vgrad(u + 'w', [[0, '#5f3dc4'], [0.55, '#f783ac'], [1, '#ffc078']], 0, 230)}</defs><rect width="640" height="360" fill="url(#${u}w)"/>
+        <circle cx="585" cy="132" r="26" fill="#ffd43b" opacity=".95"/>
+        <polygon points="0,214 50,150 110,188 190,112 270,176 350,104 430,168 510,124 590,176 640,150 640,230 0,230" fill="#7048e8" opacity=".55"/>
+        <polygon points="0,222 80,176 160,208 250,160 330,200 420,166 520,206 600,178 640,196 640,230 0,230" fill="#5f3dc4" opacity=".75"/>`,
+      ground: ['#a8957f', '#8c7b6b'], edge: '#cbb9a3',
+      front: () => `<g fill="#6f6257"><ellipse cx="40" cy="346" rx="44" ry="22"/><ellipse cx="606" cy="344" rx="46" ry="24"/></g><g fill="#857669"><ellipse cx="80" cy="352" rx="24" ry="12"/></g>
+        <g fill="#adb5bd" stroke="#868e96"><ellipse cx="618" cy="324" rx="14" ry="6"/><ellipse cx="618" cy="314" rx="10" ry="5"/><ellipse cx="618" cy="306" rx="6" ry="4"/></g>`
+    },
+    4: { // The Summit: snow, the summit flag, and clouds below
+      back: u => `<defs>${vgrad(u + 'w', [[0, '#1864ab'], [1, '#a5d8ff']], 0, 190)}</defs><rect width="640" height="360" fill="url(#${u}w)"/>
+        <circle cx="86" cy="50" r="34" fill="#fff3bf" opacity=".35"/><circle cx="86" cy="50" r="20" fill="#fff3bf"/>
+        <polygon points="440,180 480,130 520,180" fill="#868e96"/><polygon points="480,130 490,146 480,142 471,148" fill="#fff"/><polygon points="100,182 130,146 160,182" fill="#868e96"/><polygon points="130,146 138,158 130,155 123,159" fill="#fff"/>
+        <g fill="#fff" opacity=".95">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${i * 58}" cy="${180 + (i % 3) * 3}" rx="44" ry="14"/>`).join('')}</g>
+        <path d="M610 178 V96" stroke="#495057" stroke-width="3"/><path d="M610 98 Q628 92 640 100 L640 120 Q628 112 610 118Z" fill="#e03131"/>`,
+      ground: ['#dee2e6', '#e9ecef', '#f8f9fa'], edge: '#ffffff',
+      front: () => `<g fill="#fff"><ellipse cx="30" cy="352" rx="60" ry="18"/><ellipse cx="616" cy="350" rx="60" ry="20"/></g>
+        <g fill="#fff">${[[150, 50], [250, 30], [420, 46], [540, 70]].map(([x, y]) => `<polygon points="${x},${y - 5} ${x + 1.5},${y - 1.5} ${x + 5},${y} ${x + 1.5},${y + 1.5} ${x},${y + 5} ${x - 1.5},${y + 1.5} ${x - 5},${y} ${x - 1.5},${y - 1.5}"/>`).join('')}</g>`
+    }
+  };
   function ensemble(av, n, seed = 1) {
     const B = BANDS[n], W = 640, H = 360, u = 'en' + (++uid);
     let r = ((seed | 0) * 7919 + n * 104729) >>> 0;
     const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296, pick = a => a[Math.floor(rnd() * a.length)];
-    let s = `<svg class="band" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your climber playing in the ${B.name}">
-      <defs>${vgrad(u + 'w', [[0, '#1b1f3b'], [1, '#3b2350']], 0, H)}<radialGradient id="${u}s"><stop offset="0" stop-color="#fff3bf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#${u}w)"/>
-      <g fill="#ffe066" opacity=".5">${[[120, 40], [250, 26], [390, 34], [520, 44], [180, 80], [460, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>`;
+    const SC = SCENES[n];
+    let s = `<svg class="band" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your climber playing in the ${B.name} at ${['', 'Base Camp', 'the Forest Path', 'the Ridge Trail', 'the Summit'][n]}">
+      <defs><radialGradient id="${u}s"><stop offset="0" stop-color="#fff9db" stop-opacity=".8"/><stop offset="1" stop-color="#fff9db" stop-opacity="0"/></radialGradient></defs>${SC.back(u)}`;
     let me = null, label = '';
     B.rows.forEach((row, ri) => {
       const ry = row.y - 14;
-      s += `<rect x="0" y="${ry}" width="${W}" height="${H - ry}" fill="${['#7a4a24', '#8b5a2b', '#9c6a38'][ri + 3 - B.rows.length] || '#8b5a2b'}"/><rect x="0" y="${ry}" width="${W}" height="3" fill="#c08a3e" opacity=".6"/>`;
+      s += `<rect x="0" y="${ry}" width="${W}" height="${H - ry}" fill="${SC.ground[ri] || SC.ground[SC.ground.length - 1]}"/><rect x="0" y="${ry}" width="${W}" height="3" fill="${SC.edge}" opacity=".6"/>`;
       const k = row.list.length, gap = row.w * (row.g || 0.8), x0 = W / 2 - (k - 1) * gap / 2;
       row.list.forEach((inst, i) => {
         const isMe = inst === 'ME', w = isMe ? row.w * 1.12 : row.w, h = w * 1.25;
         const cx = x0 + i * gap, dx = (cx - W / 2) / (W / 2), y = row.y + 10 * dx * dx, top = y - h * 0.913;
         const look = isMe ? Object.assign({}, av) : { skin: Math.floor(rnd() * 6), hair: pick(HAIR).id, hairCol: Math.floor(rnd() * 6), top: B.uniform ? 'top-band' : pick(TOPS), face: rnd() < 0.15 ? 'face-glasses' : null, hat: null, neck: null, back: null, hand: inst, pet: null };
         if (isMe) {
-          s += `<ellipse cx="${cx}" cy="${y}" rx="${w * 0.6}" ry="${w * 0.12}" fill="url(#${u}s)"/><polygon points="${cx - 18},0 ${cx + 18},0 ${cx + w * 0.55},${y} ${cx - w * 0.55},${y}" fill="#fff3bf" opacity=".12"/>`;
-          label = `<g><rect x="${cx - 26}" y="${top - 12}" width="52" height="18" rx="9" fill="#fcc419" stroke="#f08c00"/><text x="${cx}" y="${top + 1.5}" text-anchor="middle" font-size="12" font-weight="800" font-family="Arial, sans-serif" fill="#212529">★ You</text></g>`;
+          s += `<ellipse cx="${cx}" cy="${y}" rx="${w * 0.6}" ry="${w * 0.12}" fill="url(#${u}s)"/>`;
+          label = `<g><rect x="${cx - 26}" y="${y + 4}" width="52" height="18" rx="9" fill="#fcc419" stroke="#f08c00"/><text x="${cx}" y="${y + 17.5}" text-anchor="middle" font-size="12" font-weight="800" font-family="Arial, sans-serif" fill="#212529">★ You</text></g>`;
         }
         s += `<g class="pl${isMe ? ' me' : ''}" style="animation-delay:-${(rnd() * 0.8).toFixed(2)}s"><svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 120 150" overflow="visible">${inner(look, { bg: false, pet: false })}</svg></g>`;
       });
     });
-    s += `<path d="M0 0 H54 Q38 180 48 ${H} H0Z" fill="#a51111"/><path d="M${W} 0 H${W - 54} Q${W - 38} 180 ${W - 48} ${H} H${W}Z" fill="#a51111"/>
-      <path d="M0 0 H${W} V16 ${Array.from({ length: 16 }, (_, i) => `Q${W - i * 40 - 20} 30 ${W - i * 40 - 40} 16`).join(' ')}Z" fill="#c92a2a"/>`;
+    s += SC.front(u);
     return s + label + '</svg>';
   }
 

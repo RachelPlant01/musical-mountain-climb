@@ -210,57 +210,67 @@ const Sound = (() => {
     n.connect(hp); hp.connect(ng); n.start(t0); n.stop(t0 + spec[2] + 0.05); live.push(n);
   }
 
-  /* An original march in B flat. Each level adds players; the climber's own
-     instrument family plays the tune (fam: flute | reed | brass | mallet | drums | timp).
+  /* An original Austrian-style oom-pah polka in B flat (2/4). Each level adds players:
+     Trio = tune + tuba "oom" + horn "pah"; Septet = tune in thirds, fuller chords;
+     Senior Band = drums (bass drum oom, snare/cymbal pah), tune doubled lower;
+     Full Wind Band = high flute + glockenspiel, timpani, cymbals, big ending.
+     The climber's instrument family plays the tune (fam: flute | reed | brass | mallet | drums | timp).
      Returns the length in seconds. */
-  const MEL = [[70, 1], [74, 1], [77, 1.5], [74, .5], [75, 1], [79, 1], [77, 2], [74, 1], [70, 1], [72, 1], [74, 1], [72, 2], [69, 1], [65, 1],
-    [70, 1], [74, 1], [77, 1.5], [82, .5], [81, 1], [79, 1], [77, 1], [75, 1], [74, 1], [77, 1], [72, 1], [69, 1], [70, 4]];
-  const CH = { Bb: [46, [58, 62, 65]], Eb: [51, [58, 63, 67]], F: [41, [57, 60, 65]], F7: [41, [57, 63, 65]] };
-  const HAR = [[0, 4, 'Bb'], [4, 2, 'Eb'], [6, 2, 'Bb'], [8, 2, 'Bb'], [10, 2, 'F'], [12, 2, 'F'], [14, 2, 'F7'], [16, 4, 'Bb'], [20, 4, 'F7'], [24, 2, 'Bb'], [26, 2, 'F7'], [28, 4, 'Bb']];
+  const MEL = [
+    [77, .5], [74, .5], [77, .5], [82, .5], [81, .5], [79, .5], [77, 1], [75, .5], [72, .5], [75, .5], [79, .5], [77, .5], [75, .5], [74, 1],
+    [72, .5], [74, .5], [75, .5], [77, .5], [79, .5], [77, .5], [75, .5], [72, .5], [74, .5], [72, .5], [70, .5], [69, .5], [70, 1], [null, 1],
+    [82, .5], [81, .5], [82, .5], [77, .5], [79, .5], [81, .5], [82, 1], [81, .5], [79, .5], [81, .5], [77, .5], [75, .5], [77, .5], [79, 1],
+    [77, .5], [74, .5], [77, .5], [82, .5], [81, .5], [79, .5], [77, .5], [75, .5], [74, .5], [77, .5], [72, .5], [69, .5], [70, .5], [65, .5], [70, 1]];
+  const CH = { Bb: [46, [58, 62, 65]], Eb: [39, [58, 63, 67]], F: [41, [57, 60, 65]], F7: [41, [57, 63, 65]], Cm: [48, [55, 60, 63]] };
+  const BARS = ['Bb', 'F7', 'Eb', 'Bb', 'F7', 'F7', 'F7', 'Bb', 'Bb', 'Eb', 'F', 'Cm', 'Bb', 'F7', 'F7', 'Bb'];
+  const SCALE = []; for (let o = 3; o < 8; o++) [10, 0, 2, 3, 5, 7, 9].forEach(pc => SCALE.push(o * 12 + pc)); SCALE.sort((x, y) => x - y);
+  const third = m => { const i = SCALE.indexOf(m); return i >= 2 ? SCALE[i - 2] : m - 4; };   // a third below, in B flat major
   function band(level, fam = 'brass') {
     stop();
-    const bpm = [0, 96, 100, 108, 112][level] || 100, b = 60 / bpm;
-    const mk = ['drums', 'timp'].includes(fam) ? 'brass' : fam;
-    const pre = level >= 3 ? 4 : 0;                       // one bar of drums before the tune
-    const last = level === 4 ? 6 : 4;                     // the summit holds the last chord longer
-    const T = beats => (pre + beats) * b;
-    const vM = level === 1 ? 0.32 : 0.28;
-    // the tune (and doublings as the band grows)
+    const bpm = [0, 112, 116, 120, 126][level] || 116, b = 60 / bpm;
+    const mk = ['drums', 'timp'].includes(fam) ? 'brass' : fam, kit = fam === 'drums';
+    const pre = level >= 3 ? 2 : 0;                       // a one-bar lead-in for the big bands
+    const hold = level === 4 ? 3 : level === 3 ? 1.5 : 1;  // the final chord rings on longer as the band grows
+    const T = beats => (pre + beats) * b, END = 31;        // the last note lands on beat 31
+    // the tune, plus a second voice in thirds and doublings as the band grows
     let t = 0;
-    MEL.forEach(([m, d], i) => {
-      const len = i === MEL.length - 1 ? last : d;
-      voice(m, T(t), len * b * 0.9, mk, vM);
-      if (level >= 3) voice(m - 12, T(t), len * b * 0.9, mk === 'reed' ? 'brass' : 'reed', 0.14);
-      if (level === 4) voice(m + 12, T(t), len * b * 0.85, 'flute', 0.08);
+    MEL.forEach(([m, d]) => {
+      if (m != null) {
+        const fin = t === END, len = (fin ? d + hold : d) * b * (fin ? 0.95 : d < 1 ? 0.7 : 0.8);
+        voice(m, T(t), len, mk, level === 1 ? 0.3 : 0.26);
+        if (level >= 2) voice(third(m), T(t), len, mk === 'reed' ? 'brass' : 'reed', 0.15);
+        if (level >= 3) voice(m - 12, T(t), len, 'reed', 0.12);
+        if (level === 4) { voice(m + 12, T(t), len, 'flute', 0.08); voice(m + 12, T(t), len, 'mallet', 0.07); }
+      }
       t += d;
     });
-    // harmony and bass
-    HAR.forEach(([s, d, name], i) => {
-      const [root, tri] = CH[name], fin = i === HAR.length - 1, len = fin ? last : d;
-      voice(tri[2], T(s), len * b * 0.95, mk === 'flute' ? 'brass' : 'flute', 0.16);           // trio: a held counter-line
-      if (level >= 2) for (let k = 0; k < len; k += fin ? len : 2) tri.slice(0, 2).forEach(m => voice(m, T(s + k), (fin ? len : 2) * b * 0.9, 'reed', 0.09));
-      if (level === 1) for (let k = 0; k < len; k += fin ? len : 2) voice(root, T(s + k), (fin ? len : 2) * b * 0.85, 'lowbrass', 0.22);
-      else for (let k = 0; k < len; k++) { if (fin && k > 0) break; voice(k % 2 ? root + 7 : root, T(s + k), (fin ? len : 1) * b * (fin ? 0.95 : 0.6), 'lowbrass', 0.2); }
-      if (level >= 3) voice(root - 12, T(s), (fin ? len : 1) * b * 0.7, 'lowbrass', 0.16);
-      if (level === 4 || fam === 'timp') drum('timp', T(s), 0.45, root < 44 ? root + 12 : root);
+    // oom (bass on the beat) and pah (short chords off the beat)
+    BARS.forEach((name, bar) => {
+      const [root, tri] = CH[name], s = bar * 2, last = bar === BARS.length - 1;
+      const fifth = root - 5 >= 38 ? root - 5 : root + 7;
+      [0, 1].forEach(k => {
+        if (last && k === 1) return;
+        const oom = k === 0 ? root : fifth;
+        voice(oom, T(s + k), b * 0.4, 'lowbrass', 0.26);
+        if (level >= 3) voice(oom - 12, T(s + k), b * 0.4, 'lowbrass', 0.14);
+        if (level === 4 || fam === 'timp') { if (k === 0) drum('timp', T(s), 0.4, root < 44 ? root + 12 : root); }
+        const pah = level === 1 ? [tri[1]] : level === 2 ? tri : tri.concat(tri[0] + 12);
+        pah.forEach(m => voice(m, T(s + k + 0.5), b * 0.22, 'brass', level === 1 ? 0.16 : 0.09));
+        if (level >= 3 || kit) { drum('kick', T(s + k), 0.55); drum('snare', T(s + k + 0.5), 0.3); drum('hat', T(s + k + 0.5), 0.35); }
+      });
     });
-    // percussion
-    const total = 32;
-    const kit = fam === 'drums';
-    if (level >= 3 || kit) {
-      if (pre) for (let k = 0; k < 4; k++) { drum('snare', k * b, 0.25 + k * 0.08); if (k === 3) drum('snare', (k + 0.5) * b, 0.45); }
-      for (let k = 0; k < total; k++) {
-        if (k % 2 === 0) drum('kick', T(k), 0.6); else drum('snare', T(k), 0.45);
-        if (kit) { drum('hat', T(k), 0.35); drum('hat', T(k + 0.5), 0.22); }
-      }
-    }
+    // the ending: "pa - pa - PAM!" chord from the whole band
+    const [r0, t0] = CH.Bb, endLen = (1 + hold) * b;
+    voice(r0, T(END), endLen, 'lowbrass', 0.28); if (level >= 2) t0.forEach(m => voice(m, T(END), endLen, 'brass', 0.1));
+    if (level >= 3 || kit) { drum('kick', T(END), 0.7); drum('cymbal', T(END), 0.6); }
+    // lead-in and cymbals for the bigger bands
+    if (level === 3) { drum('snare', 0, 0.3); drum('snare', 0.5 * b, 0.35); drum('snare', 1 * b, 0.4); drum('snare', 1.5 * b, 0.5); }
     if (level === 4) {
-      for (let k = 0; k < 4 / 0.125; k++) drum('timp', k * 0.125 * b, 0.08 + k * 0.012, 46);   // timpani roll into the tune
-      drum('cymbal', T(0), 0.7); drum('cymbal', T(16), 0.5); drum('cymbal', T(28), 0.7);
-      for (let k = 0; k < last / 0.125; k++) drum('timp', T(28) + k * 0.125 * b, 0.12, 46);
+      for (let k = 0; k < 2 / 0.125; k++) drum('timp', k * 0.125 * b, 0.08 + k * 0.02, 46);   // timpani roll into the tune
+      drum('cymbal', T(0), 0.7); drum('cymbal', T(16), 0.55);
+      for (let k = 0; k < (1 + hold) / 0.125; k++) drum('timp', T(END) + k * 0.125 * b, 0.12, 46);
     }
-    if (kit) drum('cymbal', T(28), 0.6);
-    return T(total - 4 + last) + 0.6;
+    return T(END + 1 + hold) + 0.6;
   }
 
   return {
