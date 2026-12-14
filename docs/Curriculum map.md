@@ -53,3 +53,6 @@ These open with their level and never block a checkpoint.
 - Level 3: Composer’s Camp – 8-bar melody with dynamics and a repeat sign (composition) · What’s my part? (aural: identify my instrument’s role in an ensemble)
 - Level 4: Composer’s Camp – 16-bar melody with a bass line (composition) · Tuning game (aural: tune a unison note) · Tricky rhythms (aural: syncopation, triplets, 6/8)
 Performance milestones are recorded in the Logbook’s performance diary; teachers stamp “Level passed” with the teacher code.
+
+## Completing a level
+Each level is complete when the pupil has passed the app checkpoint, and the teacher has signed off the practical unit test and the performance (Logbook → Level sign-off, with the teacher code). The next level opens only then.

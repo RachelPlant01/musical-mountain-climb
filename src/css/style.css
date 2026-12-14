@@ -415,3 +415,12 @@ a.kit{text-decoration:none;color:inherit}
 .t-tips{text-align:left;display:inline-block;margin:0 auto 8px}
 .t-tool{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:#f8f9fa;border-radius:12px;padding:8px;margin:8px 0}
 .timer .pal-row{justify-content:center}
+
+/* ================= level sign-off ================= */
+.camp-row.signoff{background:#eef4ff}
+.cr-tag.practical{background:var(--practical)}
+.signoff-box{border:2px dashed #bac8ff;border-radius:12px;padding:8px 12px;margin:8px 0 14px;background:#f8faff}
+.signoff-box h4{margin:0 0 4px}
+.so-parts{display:flex;flex-direction:column;gap:2px;font-size:.9rem;font-weight:700}
+.stamps{display:flex;flex-wrap:wrap;gap:10px}
+.todo{list-style:none;padding:0}.todo li{margin:4px 0}

@@ -493,28 +493,48 @@ const Trails = (() => {
      their own logbook – it isn't a password for anything else.
      ================================================================= */
   const teacherCode = () => String((window.MMC_CONFIG && window.MMC_CONFIG.teacherCode) || 'SUMMIT').toUpperCase();
+  // The teacher signs off two things for each level: the practical unit test and the performance.
+  // With the app checkpoint, these complete the level (and open the next one).
   function stampHTML(lid) {
-    const st = A.S.stamps[lid], L = A.LEVELS.find(x => x.id === lid);
-    return st ? `<div class="tstamp"><span>LEVEL ${L.n} PASSED</span><b>${niceDate(st.date)}</b><small>Teacher: ${esc(st.by)}</small></div>`
-      : `<div class="tstamp-row"><span>LEVEL ${L.n} PASSED — Date: ___ Teacher: ___</span><button class="btn ghost small" data-stamp="${lid}">👩‍🏫 Teacher stamp</button></div>`;
+    const L = A.LEVELS.find(x => x.id === lid), so = A.signOff(L.n), cp = A.checkPassed(L.n);
+    const stamp = (title, st, extra) => st ? `<div class="tstamp"><span>${title}</span><b>${niceDate(st.date)}</b><small>Teacher: ${esc(st.by)}${extra ? ' · ' + esc(extra) : ''}</small></div>` : '';
+    const parts = `<div class="so-parts"><span>${cp ? '✅' : '⬜'} App checkpoint (theory &amp; aural)</span><span>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test – signed by teacher</span><span>${so.perf ? '✅' : '⬜'} Performance – confirmed by teacher</span></div>`;
+    return `<div class="signoff-box" id="stamp-${lid}"><h4>👩‍🏫 Level ${L.n} sign-off</h4>${parts}
+      <div class="stamps">${stamp(`PRACTICAL UNIT ${L.n} TEST PASSED`, so.practical)}${stamp('PERFORMANCE COMPLETED', so.perf, so.perf && so.perf.what)}</div>
+      ${A.levelPassed(L.n) ? `<p class="good"><b>Level ${L.n} complete!</b></p>` : so.practical && so.perf ? '' : `<button class="btn ghost small" data-stamp="${lid}">👩‍🏫 Teacher: sign off</button>`}</div>`;
   }
   function bindStamps(refresh) {
     const S = A.S;
     document.querySelectorAll('[data-stamp]').forEach(b => b.onclick = () => {
-      const lid = b.dataset.stamp, L = A.LEVELS.find(x => x.id === lid), v = { by: '', code: '' };
-      A.modal(`<h2>👩‍🏫 Level ${L.n} passed – teacher stamp</h2>
-        <p>Your <b>teacher</b> fills this in when you have passed Level ${L.n} (${esc(L.name)}).${A.levelPassed(L.n) ? '' : ' <br><small class="muted">You haven’t passed this level’s checkpoint in the app yet – that’s fine if your teacher says you’ve passed.</small>'}</p>
+      const lid = b.dataset.stamp, L = A.LEVELS.find(x => x.id === lid), so = A.signOff(L.n);
+      const v = { by: '', code: '', practical: !!so.practical, perf: !!so.perf, what: PERF[lid][0] };
+      A.modal(`<h2>👩‍🏫 Level ${L.n} sign-off</h2>
+        <p>For your <b>teacher</b> to fill in. Level ${L.n} (${esc(L.name)}) is complete when the app checkpoint, the practical test and the performance are all done.</p>
+        <label class="chk"><input type="checkbox" id="ts-prac" ${so.practical ? 'checked disabled' : ''}> Practical Unit ${L.n} test passed${so.practical ? ` <small>(signed ${niceDate(so.practical.date)})</small>` : ''}</label>
+        <label class="chk"><input type="checkbox" id="ts-perf" ${so.perf ? 'checked disabled' : ''}> Performance completed${so.perf ? ` <small>(signed ${niceDate(so.perf.date)})</small>` : ''}</label>
+        ${so.perf ? '' : `<label>Which performance? <select id="ts-what">${PERF[lid].map(t => `<option>${esc(t)}</option>`).join('')}<option>Another performance</option></select></label>`}
         <label>Teacher’s name or initials <input id="ts-by" maxlength="30" placeholder="e.g. Mr M"></label>
         ${A.TEACHER ? '' : '<label>Teacher code <input id="ts-code" maxlength="20" autocomplete="off" autocapitalize="characters"></label>'}`,
-        [{ label: '✔ Stamp it', primary: true, run: () => {
+        [{ label: '✔ Sign off', primary: true, run: () => {
+          const newPrac = v.practical && !so.practical, newPerf = v.perf && !so.perf;
+          if (!newPrac && !newPerf) { A.modal('<h2>Nothing signed</h2><p>Tick the practical test and/or the performance to sign them off.</p>', [{ label: 'OK', primary: true }]); return; }
           if (!v.by.trim() || (!A.TEACHER && v.code.trim().toUpperCase() !== teacherCode())) {
-            A.modal('<h2>Not stamped</h2><p>The teacher’s name and the right teacher code are needed. Ask your teacher to stamp it in your lesson.</p>', [{ label: 'OK', primary: true }]); return;
+            A.modal('<h2>Not signed</h2><p>The teacher’s name and the right teacher code are needed. Ask your teacher to sign it off in your lesson.</p>', [{ label: 'OK', primary: true }]); return;
           }
-          S.stamps[lid] = { date: today(), by: v.by.trim() };
-          A.earn(40); A.save(); A.celebrate(); refresh();
+          const was = A.levelPassed(L.n), st = S.stamps[lid] && ('practical' in S.stamps[lid] || 'perf' in S.stamps[lid]) ? S.stamps[lid] : {};
+          const mark = { date: today(), by: v.by.trim() };
+          if (newPrac) st.practical = mark;
+          if (newPerf) st.perf = Object.assign({ what: v.what }, mark);
+          S.stamps[lid] = st;
+          A.earn((newPrac ? 20 : 0) + (newPerf ? 20 : 0)); A.save();
+          if (!was && A.levelPassed(L.n)) A.levelComplete(L.n);
+          else { A.celebrate(); refresh(); }
         } }, { label: 'Cancel' }]);
       $('#ts-by').oninput = e => v.by = e.target.value;
       const cc = $('#ts-code'); if (cc) cc.oninput = e => v.code = e.target.value;
+      const pr = $('#ts-prac'); if (!so.practical) pr.onchange = () => v.practical = pr.checked;
+      const pf = $('#ts-perf'); if (!so.perf) pf.onchange = () => v.perf = pf.checked;
+      const wh = $('#ts-what'); if (wh) wh.onchange = () => v.what = wh.value;
       $('#ts-by').focus();
     });
   }
@@ -607,13 +627,14 @@ const Trails = (() => {
         const perfs = PERF[L.id].map((t, i) => { const es = S.perf.filter(p => p.lid === L.id && p.i === i); return `<div class="tick">${tick(es.length)} ${esc(t)}${es.map(p => ` – ${niceDate(p.date)}: ${esc(p.what)}`).join('')}</div>`; }).join('');
         const cp = S.checkpoints[L.id];
         const c = S.comps[L.id];
-        const st = S.stamps[L.id];
         return `<div class="sec" style="--c:${L.colour}"><h2>Level ${L.n}: ${L.name} <small>(${L.when}) · Gear: ${L.gear.n}</small></h2>
           <div class="grid"><div><h3>On my instrument</h3>${prac}</div><div><h3>Theory &amp; aural camps</h3>${camps}</div>
           <div><h3>Side trails</h3>${side}</div><div><h3>Performance</h3>${perfs}</div></div>
           <p class="tick">${tick(cp && cp.passed)} <b>Unit ${L.n} test</b>${cp ? ` – best ${cp.best}/10` : ''}${L.badge ? ` &nbsp; ${tick(cp && cp.passed)} <b>${esc(L.badgeText)}</b>` : ''}</p>
           ${c && c.notes && c.notes.length ? `<h3>My composition: ${esc(c.title || 'Untitled')}</h3>${scoreSVG(L.id, { print: true })}` : ''}
-          <p>${st ? `<span class="stamp">LEVEL ${L.n} PASSED – ${niceDate(st.date)} – Teacher: ${esc(st.by)}</span>` : `LEVEL ${L.n} PASSED — Date: ____/____/______ &nbsp; Teacher: ______________________`}</p></div>`;
+          <p>${(() => { const so = A.signOff(L.n); return (so.practical ? `<span class="stamp">PRACTICAL UNIT ${L.n} TEST PASSED – ${niceDate(so.practical.date)} – Teacher: ${esc(so.practical.by)}</span>` : `PRACTICAL UNIT ${L.n} TEST PASSED — Date: ____/____/______ &nbsp; Teacher: ________________`) + '<br><br>' +
+            (so.perf ? `<span class="stamp">PERFORMANCE COMPLETED – ${niceDate(so.perf.date)} – Teacher: ${esc(so.perf.by)}</span>` : `PERFORMANCE COMPLETED — Date: ____/____/______ &nbsp; Teacher: ________________`); })()}</p>
+          <p class="tick">${tick(A.levelPassed(L.n))} <b>LEVEL ${L.n} COMPLETE</b> (checkpoint + practical test + performance)</p></div>`;
       }).join('')}
       <div class="sec"><h2>Weekly practice tracker &amp; teacher notes</h2>${weeks.length ? `<table><tr><th>Week of</th><th>Days (Mon–Sun)</th><th>Focus piece / skill</th><th>Teacher’s top tip</th><th>Initials</th></tr>${weeks.map(k => { const w = S.practice[k]; return `<tr><td>${niceDate(k)}</td><td>${(w.days || []).map(d => d ? '✔' : '·').join(' ')}</td><td>${esc(w.focus || '')}</td><td>${esc(w.tip || '')}</td><td>${esc(w.tipBy || '')}</td></tr>`; }).join('')}</table>` : '<p>No weeks ticked yet.</p>'}</div>
       ${S.perf.filter(p => p.i === -1).length ? `<div class="sec"><h2>Other performances</h2>${S.perf.filter(p => p.i === -1).map(p => `<div class="tick">🎟️ ${niceDate(p.date)} – ${esc(p.what)} ${p.feel || ''}</div>`).join('')}</div>` : ''}

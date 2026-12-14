@@ -47,7 +47,17 @@
 
   const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
   const mastered = id => !!(S.stages[id] && S.stages[id].mastered);
-  const levelPassed = n => !!(S.checkpoints['l' + n] && S.checkpoints['l' + n].passed);
+  /* A level is complete when all three are done: the app checkpoint, the practical unit test signed off by the
+     teacher, and the performance (also confirmed by the teacher). Only then does the next level open. */
+  const checkPassed = n => !!(S.checkpoints['l' + n] && S.checkpoints['l' + n].passed);
+  const signOff = (prog, n) => {            // { practical, perf } – each { date, by } or null
+    const st = (prog.stamps || {})['l' + n];
+    if (!st) return { practical: null, perf: null };
+    if (st.date && !('practical' in st) && !('perf' in st)) return { practical: st, perf: st };   // an earlier "level passed" stamp counts for both
+    return { practical: st.practical || null, perf: st.perf || null };
+  };
+  const levelDone = (prog, n) => { const cp = (prog.checkpoints || {})['l' + n], so = signOff(prog, n); return !!(cp && cp.passed && so.practical && so.perf); };
+  const levelPassed = n => levelDone(S, n);
   const levelOpen = n => S.unlockAll || n === 1 || levelPassed(n - 1);
   const stageOpen = s => S.unlockAll || (s.extra ? levelOpen(s.level) : levelOpen(s.level) && (s.index === 0 || mastered(levelOf(s.level).stages[s.index - 1].id)));
   const checkOpen = L => S.unlockAll || (levelOpen(L.n) && L.stages.every(s => mastered(s.id)));
@@ -71,7 +81,8 @@
   function currentCamp() {
     for (const L of LEVELS) {
       for (const s of L.stages) if (!mastered(s.id)) return { kind: 'stage', id: s.id, level: L.n };
-      if (!levelPassed(L.n)) return { kind: 'check', id: 'cp-' + L.id, level: L.n };
+      if (!checkPassed(L.n)) return { kind: 'check', id: 'cp-' + L.id, level: L.n };
+      if (!levelPassed(L.n)) return { kind: 'signoff', id: 'cp-' + L.id, level: L.n };
     }
     return { kind: 'top' };
   }
@@ -246,6 +257,7 @@
     const needInst = !TEACHER && !Avatar.BY[S.myInst];
     if (cur.kind === 'stage') { const s = byId(cur.id); next = `<button class="btn primary big" data-go="#stage/${s.id}">Continue the climb: ${esc(s.title)} →</button>`; }
     else if (cur.kind === 'check') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#check/${L.id}">🏁 Take the ${esc(L.name)} checkpoint →</button>`; }
+    else if (cur.kind === 'signoff') { const L = levelOf(cur.level); next = `<button class="btn primary big" data-go="#log">👩‍🏫 Finish ${esc(L.name)}: practical test &amp; performance with your teacher →</button>`; }
     else next = `<div class="summit-msg">🚩 You have reached the summit – Peak Performer! Keep practising any camp to stay sharp.</div>`;
     if (needInst) next = `<button class="btn primary big" data-go="#instrument">🎒 Start here: choose your instrument →</button>`;
     $('#view').innerHTML = `
@@ -274,11 +286,15 @@
                     <span class="cr-tag ${s.kind}">${s.kind === 'aural' ? 'Listening' : s.kind === 'mixed' ? 'Mixed' : 'Theory'}</span>
                   </button>`;
                 }).join('')}
-                <button class="camp-row check ${levelPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
-                  <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : checkOpen(L) ? '🏁' : '🔒'}</span>
-                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help. 8 or more to earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                <button class="camp-row check ${checkPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
+                  <span class="cr-icon">${checkPassed(L.n) ? '✅' : checkOpen(L) ? '🏁' : '🔒'}</span>
+                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
                   <span class="cr-tag test">Test</span>
                 </button>
+                ${(() => { const so = signOff(S, L.n); return `<button class="camp-row signoff ${so.practical && so.perf ? 'done' : ''}" data-go="#log">
+                  <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫'}</span>
+                  <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
+                  <span class="cr-tag practical">Practical</span></button>`; })()}
                 <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small></div>
                 ${Trails.list(L.n).map(t => `<button class="camp-row side ${t.done ? 'done' : ''}" ${levelOpen(L.n) ? `data-go="${t.href}"` : 'disabled'}>
                     <span class="cr-icon">${t.done ? t.gear.e : levelOpen(L.n) ? KIND_ICON[t.kind] : '🔒'}</span>
@@ -519,17 +535,30 @@
     if (cpCoins) earn(cpCoins); else save();
     if (passed) {
       celebrate();
-      const nextL = levelOf(L.n + 1);
-      modal(`<h2>${score}/10 – Checkpoint passed!</h2>${bandHTML(L.n)}<div class="gear-pop small-pop">${L.gear.e}</div><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p><p class="coin-win">+${cpCoins} 🪙 coins</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
-        [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
-      bindBand($('#modal'));
-      setTimeout(() => { const f = $('#modal .band-pic'); if (f) playBand(f); }, 2000);
+      if (levelPassed(L.n)) levelComplete(L.n, `<h2>${score}/10 – Checkpoint passed!</h2>`, cpCoins);
+      else {
+        const so = signOff(S, L.n);
+        modal(`<div class="gear-pop">🏁</div><h2>${score}/10 – Checkpoint passed!</h2>${cpCoins ? `<p class="coin-win">+${cpCoins} 🪙 coins</p>` : ''}
+          <p>To finish <b>${esc(L.name)}</b> you also need your teacher to sign off:</p>
+          <ul class="todo"><li>${so.practical ? '✅' : '⬜'} Your <b>practical Unit ${L.n} test</b></li><li>${so.perf ? '✅' : '⬜'} Your <b>performance</b></li></ul>
+          <p>Then you’ll earn the <b>${esc(L.gear.n)}</b>, your concert picture${L.badge ? ', ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and the trail to <b>' + esc(levelOf(L.n + 1).name) + '</b>' : ''}.</p>`,
+          [{ label: '📓 Go to my logbook', primary: true, run: () => go('#log') }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      }
     } else {
       const weak = [...new Set(CP.wrong)].map(id => byId(id));
       modal(`<div class="gear-pop">⛺</div><h2>${score}/10 – rest at camp</h2><p>You need 8 to pass. Every climber has to rest sometimes!</p>${weak.length ? `<p>Have another practice at:</p><ul class="weak">${weak.map(s => `<li><a href="#stage/${s.id}">${s.kind === 'aural' ? '👂' : '♪'} ${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`,
         [{ label: 'Try the checkpoint again', primary: true, run: () => go('#check/' + L.id) }, { label: 'Back to the mountain', run: () => go('#map') }]);
       document.querySelectorAll('.weak a').forEach(a => a.addEventListener('click', closeModal));
     }
+  }
+
+  function levelComplete(n, head = '', coins = 0) {
+    const L = levelOf(n), nextL = levelOf(n + 1);
+    celebrate();
+    modal(`${head || `<h2>🎉 Level ${n} complete!</h2>`}${bandHTML(n)}<div class="gear-pop small-pop">${L.gear.e}</div><p>You have completed <b>${esc(L.name)}</b> and earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p>${coins ? `<p class="coin-win">+${coins} 🪙 coins</p>` : ''}${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}`,
+      [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
+    bindBand($('#modal'));
+    setTimeout(() => { const f = $('#modal .band-pic'); if (f) playBand(f); }, 2000);
   }
 
   /* ================= CONCERT PICTURE + MUSIC (end of each level) ================= */
@@ -675,7 +704,7 @@
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
         <div class="kit-grid side-kit">${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}"><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
-        ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Pass the checkpoint to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
+        ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
     bindBand($('#view'));
   }
 
@@ -838,11 +867,12 @@
   function summary(p) {
     const st = p.stages || {}, cp = p.checkpoints || {};
     const m = ALL.filter(s => st[s.id] && st[s.id].mastered).length;
-    const passed = LEVELS.filter(L => cp[L.id] && cp[L.id].passed).map(L => L.n);
+    const passed = LEVELS.filter(L => levelDone(p, L.n)).map(L => L.n);
     let where = '🚩 Summit reached';
     outer: for (const L of LEVELS) {
       for (const s of L.stages) if (!(st[s.id] && st[s.id].mastered)) { where = `L${L.n} · ${s.title}`; break outer; }
       if (!(cp[L.id] && cp[L.id].passed)) { where = `L${L.n} · 🏁 Checkpoint`; break; }
+      if (!levelDone(p, L.n)) { where = `L${L.n} · 👩‍🏫 Teacher sign-off`; break; }
     }
     const answered = Object.values(st).reduce((a, r) => a + (r.attempts || 0), 0);
     const correct = Object.values(st).reduce((a, r) => a + (r.correct || 0), 0);
@@ -927,7 +957,9 @@
     modal(`<h2>${esc(p.code)}</h2><p class="small muted">Last active ${when(p.updated_at)} · steps needed per camp: ${tgt}</p>
       <div class="det">${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${esc(L.name)}</h3><table class="class-table"><tr><th>Camp</th><th>Steps</th><th>Right / tried</th><th></th></tr>
         ${L.stages.map(s => { const r = st[s.id] || {}; return `<tr><td>${esc(s.title)}</td><td>${r.pts != null ? (Math.round(r.pts * 2) / 2) : 0}</td><td>${r.correct || 0} / ${r.attempts || 0}</td><td>${r.mastered ? s.gear.e + ' ' + (r.date || '') : ''}</td></tr>`; }).join('')}
-        <tr><td>🏁 Checkpoint</td><td colspan="2">${cp[L.id] ? 'best ' + cp[L.id].best + '/10' : '–'}</td><td>${cp[L.id] && cp[L.id].passed ? L.gear.e + ' ' + (cp[L.id].date || '') : ''}</td></tr></table>`).join('')}</div>`, [{ label: 'Close', primary: true }]);
+        <tr><td>🏁 Checkpoint</td><td colspan="2">${cp[L.id] ? 'best ' + cp[L.id].best + '/10' : '–'}</td><td>${cp[L.id] && cp[L.id].passed ? '✅ ' + (cp[L.id].date || '') : ''}</td></tr>
+        <tr><td>👩‍🏫 Practical test</td><td colspan="2">${(() => { const so = signOff(p.progress || {}, L.n); return so.practical ? '✅ ' + esc(so.practical.date) + ' · ' + esc(so.practical.by) : '–'; })()}</td><td></td></tr>
+        <tr><td>🎤 Performance</td><td colspan="2">${(() => { const so = signOff(p.progress || {}, L.n); return so.perf ? '✅ ' + esc(so.perf.date) + ' · ' + esc(so.perf.by) + (so.perf.what ? ' – ' + esc(so.perf.what) : '') : '–'; })()}</td><td>${levelDone(p.progress || {}, L.n) ? L.gear.e + ' Level complete' : ''}</td></tr></table>`).join('')}</div>`, [{ label: 'Close', primary: true }]);
   }
   function printSlips(list) {
     const w = window.open('', '_blank');
@@ -937,7 +969,7 @@
     w.document.close();
   }
 
-  Trails.init({ get S() { return S; }, save, earn, modal, go, celebrate, bindGo, LEVELS, TEACHER, levelOpen, levelPassed, mastered, weekKey });
+  Trails.init({ get S() { return S; }, save, earn, modal, go, celebrate, bindGo, LEVELS, TEACHER, levelOpen, levelPassed, checkPassed, signOff: n => signOff(S, n), levelComplete, mastered, weekKey });
   render();
   pullOnStart();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
