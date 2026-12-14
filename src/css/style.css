@@ -319,3 +319,10 @@ a.kit{text-decoration:none;color:inherit}
 @keyframes hit-l{0%,100%{transform:rotate(0)}35%{transform:rotate(-16deg)}}
 @keyframes hit-r{0%,100%{transform:rotate(0)}35%{transform:rotate(16deg)}}
 @media (prefers-reduced-motion:reduce){.band-pic.playing .band .puff,.band-pic.playing .band .hit{animation:none}}
+/* the plane and its "well done" banner fly across the sky while the music plays */
+.band .prop{transform-box:fill-box;transform-origin:center}
+.band-pic.playing .band .fly{animation:fly 9s linear infinite}
+.band-pic.playing .band .prop{animation:prop .12s linear infinite}
+@keyframes fly{0%{transform:translate(520px,4px)}25%{transform:translate(260px,-4px)}50%{transform:translate(0,4px)}75%{transform:translate(-260px,-4px)}100%{transform:translate(-500px,4px)}}
+@keyframes prop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}
+@media (prefers-reduced-motion:reduce){.band-pic.playing .band .fly,.band-pic.playing .band .prop{animation:none}}
