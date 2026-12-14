@@ -15,7 +15,7 @@
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', avatar: Avatar.DEFAULT() });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', bandSeed: Math.floor(Math.random() * 1e6), avatar: Avatar.DEFAULT() });
   /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
   const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
@@ -505,14 +505,53 @@
     if (passed) {
       celebrate();
       const nextL = levelOf(L.n + 1);
-      modal(`<div class="gear-pop">${L.gear.e}</div><h2>${score}/10 – Checkpoint passed!</h2><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p><p class="coin-win">+${cpCoins} 🪙 coins</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
+      modal(`<h2>${score}/10 – Checkpoint passed!</h2>${bandHTML(L.n)}<div class="gear-pop small-pop">${L.gear.e}</div><p>You have earned the <b>${esc(L.gear.n)}</b> (${esc(L.gear.tag)}).</p><p class="coin-win">+${cpCoins} 🪙 coins</p>${L.badge ? `<div class="milestone">★ BAND MILESTONE UNLOCKED ★<br>${esc(L.badgeText)}</div>` : ''}${nextL ? `<p>The trail to <b>${esc(nextL.name)}</b> is now open.</p>` : '<p>You have climbed the whole mountain. 🏔️</p>'}${firstPass ? '<p class="small muted">Ask your teacher to sign off this level in your logbook.</p>' : ''}`,
         [{ label: nextL ? `On to ${nextL.name} →` : 'See my kit bag', primary: true, run: () => go(nextL ? '#stage/' + nextL.stages[0].id : '#kit') }, { label: 'Back to the mountain', run: () => go('#map') }]);
+      bindBand($('#modal'));
+      setTimeout(() => { const f = $('#modal .band-pic'); if (f) playBand(f); }, 2000);
     } else {
       const weak = [...new Set(CP.wrong)].map(id => byId(id));
       modal(`<div class="gear-pop">⛺</div><h2>${score}/10 – rest at camp</h2><p>You need 8 to pass. Every climber has to rest sometimes!</p>${weak.length ? `<p>Have another practice at:</p><ul class="weak">${weak.map(s => `<li><a href="#stage/${s.id}">${s.kind === 'aural' ? '👂' : '♪'} ${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`,
         [{ label: 'Try the checkpoint again', primary: true, run: () => go('#check/' + L.id) }, { label: 'Back to the mountain', run: () => go('#map') }]);
       document.querySelectorAll('.weak a').forEach(a => a.addEventListener('click', closeModal));
     }
+  }
+
+  /* ================= CONCERT PICTURE + MUSIC (end of each level) ================= */
+  const FAM = { 'my-flute': 'flute', 'my-clarinet': 'reed', 'my-sax': 'reed', 'my-trumpet': 'brass', 'my-horn': 'brass', 'my-trombone': 'brass', 'my-tuba': 'brass', 'my-drumkit': 'drums', 'my-tuned': 'mallet', 'my-timpani': 'timp' };
+  const bandInst = () => Avatar.BY[S.myInst] ? S.myInst : 'my-trumpet';
+  function bandHTML(n) {
+    const B = Avatar.BANDS[n];
+    return `<figure class="band-pic" data-band="${n}"><div class="band-svg">${Avatar.ensemble(Object.assign({}, S.avatar, { hand: bandInst() }), n, S.bandSeed)}</div>
+      <figcaption><b>🎶 Your ${esc(B.name)}</b> · Level ${n}: ${esc(levelOf(n).name)}</figcaption>
+      <div class="band-btns"><button class="btn small" data-band-play>▶ Play our music</button><button class="btn small ghost" data-band-save>💾 Save picture</button></div></figure>`;
+  }
+  let bandTimer = null;
+  function playBand(fig) {
+    document.querySelectorAll('.band-pic.playing').forEach(f => { f.classList.remove('playing'); f.querySelector('[data-band-play]').textContent = '▶ Play our music'; });
+    clearTimeout(bandTimer);
+    Sound.unlock();
+    const secs = Sound.band(+fig.dataset.band, FAM[bandInst()]);
+    if (!Sound.enabled) return;
+    fig.classList.add('playing'); fig.querySelector('[data-band-play]').textContent = '■ Stop';
+    bandTimer = setTimeout(() => { fig.classList.remove('playing'); fig.querySelector('[data-band-play]').textContent = '▶ Play our music'; }, secs * 1000);
+  }
+  function savePicture(fig) {
+    const el = fig.querySelector('svg.band').cloneNode(true);
+    el.setAttribute('width', 1280); el.setAttribute('height', 720); el.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+      c.getContext('2d').drawImage(img, 0, 0, 1280, 720);
+      c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `Musical Mountain Climb - ${Avatar.BANDS[fig.dataset.band].name}.png`; document.body.appendChild(a); a.click(); a.remove(); });
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(el));
+  }
+  function bindBand(root) {
+    root.querySelectorAll('.band-pic').forEach(fig => {
+      fig.querySelector('[data-band-play]').onclick = () => { if (fig.classList.contains('playing')) { Sound.stop(); clearTimeout(bandTimer); fig.classList.remove('playing'); fig.querySelector('[data-band-play]').textContent = '▶ Play our music'; } else playBand(fig); };
+      fig.querySelector('[data-band-save]').onclick = () => savePicture(fig);
+    });
   }
 
   /* ================= MY INSTRUMENT (the first piece of equipment) ================= */
@@ -617,7 +656,9 @@
         <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
-        </div></div>`).join('')}`;
+        </div>
+        ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Pass the checkpoint to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
+    bindBand($('#view'));
   }
 
   /* ================= LOGBOOK ================= */

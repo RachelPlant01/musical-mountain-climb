@@ -286,3 +286,18 @@ body.teacher header{background:#5c2d91}
 .inst-pick .item .ie .inst-icon{height:3.4rem}
 .inst-pop{display:flex;justify-content:center}
 a.kit{text-decoration:none;color:inherit}
+
+/* ---------- concert picture ---------- */
+.band-pic{margin:12px 0 0;text-align:center}
+.band-svg svg{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.band-pic figcaption{margin-top:6px}
+.band-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.band .pl{transform-box:fill-box;transform-origin:50% 100%}
+.band-pic.playing .band .pl{animation:sway .55s ease-in-out infinite alternate}
+.band-pic.playing .band .pl.me{animation-duration:.5s}
+@keyframes sway{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.band-pic.playing .band .pl{animation:none}}
+.modal-card:has(.band-pic){max-width:640px}
+.gear-pop.small-pop{font-size:2.2rem;margin-top:6px}
+.kit-level .band-pic{max-width:640px;margin:14px auto 0}
+.band-locked{margin:10px 0 0}

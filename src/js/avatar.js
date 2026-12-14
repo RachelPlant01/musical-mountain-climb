@@ -161,5 +161,47 @@ const Avatar = (() => {
   function svg(av, o = {}) {
     return `<svg class="avatar ${o.cls || ''}" viewBox="0 0 120 150" ${o.w ? `width="${o.w}" height="${Math.round(o.w * 1.25)}"` : ''} role="img" aria-label="${o.label || 'Your climber'}">${inner(av, o)}</svg>`;
   }
-  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, MINE, DEFAULT, inner, svg, icon };
+  /* ---------- The concert picture at the end of each level ----------
+     The climber (with their own look and instrument) plays in an ensemble that
+     grows level by level, up to a full wind band at the summit. 'ME' marks the climber. */
+  const BANDS = {
+    1: { name: 'Trio', rows: [{ w: 150, y: 300, list: ['my-flute', 'ME', 'my-trumpet'] }] },
+    2: { name: 'Septet', rows: [{ w: 100, y: 226, g: 1.24, list: ['my-trumpet', 'my-horn', 'my-trombone', 'my-tuba'] }, { w: 130, y: 322, g: 0.95, list: ['my-flute', 'ME', 'my-sax'] }] },
+    3: { name: 'Senior Band', uniform: true, rows: [{ w: 82, y: 224, list: ['my-timpani', 'my-trumpet', 'my-trombone', 'my-tuba', 'my-trumpet', 'my-drumkit'] }, { w: 98, y: 320, list: ['my-flute', 'my-clarinet', 'my-sax', 'ME', 'my-clarinet', 'my-horn', 'my-flute'] }] },
+    4: { name: 'Full Wind Band', uniform: true, rows: [
+      { w: 60, y: 192, list: ['my-timpani', 'my-trumpet', 'my-trumpet', 'my-trumpet', 'my-trombone', 'my-trombone', 'my-trombone', 'my-tuba', 'my-tuba', 'my-drumkit'] },
+      { w: 70, y: 254, list: ['my-tuned', 'my-sax', 'my-sax', 'my-sax', 'my-horn', 'my-horn', 'my-horn', 'my-horn', 'my-clarinet', 'my-tuned'] },
+      { w: 76, y: 330, list: ['my-flute', 'my-flute', 'my-clarinet', 'my-clarinet', 'ME', 'my-clarinet', 'my-clarinet', 'my-flute', 'my-flute'] }] }
+  };
+  const TOPS = ['top-red', 'top-blue', 'top-green', 'top-purple', 'top-orange', 'top-pink'];
+  function ensemble(av, n, seed = 1) {
+    const B = BANDS[n], W = 640, H = 360, u = 'en' + (++uid);
+    let r = ((seed | 0) * 7919 + n * 104729) >>> 0;
+    const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296, pick = a => a[Math.floor(rnd() * a.length)];
+    let s = `<svg class="band" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your climber playing in the ${B.name}">
+      <defs>${vgrad(u + 'w', [[0, '#1b1f3b'], [1, '#3b2350']], 0, H)}<radialGradient id="${u}s"><stop offset="0" stop-color="#fff3bf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#${u}w)"/>
+      <g fill="#ffe066" opacity=".5">${[[120, 40], [250, 26], [390, 34], [520, 44], [180, 80], [460, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>`;
+    let me = null, label = '';
+    B.rows.forEach((row, ri) => {
+      const ry = row.y - 14;
+      s += `<rect x="0" y="${ry}" width="${W}" height="${H - ry}" fill="${['#7a4a24', '#8b5a2b', '#9c6a38'][ri + 3 - B.rows.length] || '#8b5a2b'}"/><rect x="0" y="${ry}" width="${W}" height="3" fill="#c08a3e" opacity=".6"/>`;
+      const k = row.list.length, gap = row.w * (row.g || 0.8), x0 = W / 2 - (k - 1) * gap / 2;
+      row.list.forEach((inst, i) => {
+        const isMe = inst === 'ME', w = isMe ? row.w * 1.12 : row.w, h = w * 1.25;
+        const cx = x0 + i * gap, dx = (cx - W / 2) / (W / 2), y = row.y + 10 * dx * dx, top = y - h * 0.913;
+        const look = isMe ? Object.assign({}, av) : { skin: Math.floor(rnd() * 6), hair: pick(HAIR).id, hairCol: Math.floor(rnd() * 6), top: B.uniform ? 'top-band' : pick(TOPS), face: rnd() < 0.15 ? 'face-glasses' : null, hat: null, neck: null, back: null, hand: inst, pet: null };
+        if (isMe) {
+          s += `<ellipse cx="${cx}" cy="${y}" rx="${w * 0.6}" ry="${w * 0.12}" fill="url(#${u}s)"/><polygon points="${cx - 18},0 ${cx + 18},0 ${cx + w * 0.55},${y} ${cx - w * 0.55},${y}" fill="#fff3bf" opacity=".12"/>`;
+          label = `<g><rect x="${cx - 26}" y="${top - 12}" width="52" height="18" rx="9" fill="#fcc419" stroke="#f08c00"/><text x="${cx}" y="${top + 1.5}" text-anchor="middle" font-size="12" font-weight="800" font-family="Arial, sans-serif" fill="#212529">★ You</text></g>`;
+        }
+        s += `<g class="pl${isMe ? ' me' : ''}" style="animation-delay:-${(rnd() * 0.8).toFixed(2)}s"><svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 120 150" overflow="visible">${inner(look, { bg: false, pet: false })}</svg></g>`;
+      });
+    });
+    s += `<path d="M0 0 H54 Q38 180 48 ${H} H0Z" fill="#a51111"/><path d="M${W} 0 H${W - 54} Q${W - 38} 180 ${W - 48} ${H} H${W}Z" fill="#a51111"/>
+      <path d="M0 0 H${W} V16 ${Array.from({ length: 16 }, (_, i) => `Q${W - i * 40 - 20} 30 ${W - i * 40 - 40} 16`).join(' ')}Z" fill="#c92a2a"/>`;
+    return s + label + '</svg>';
+  }
+
+  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, MINE, BANDS, DEFAULT, inner, svg, icon, ensemble };
 })();
