@@ -301,3 +301,21 @@ a.kit{text-decoration:none;color:inherit}
 .gear-pop.small-pop{font-size:2.2rem;margin-top:6px}
 .kit-level .band-pic{max-width:640px;margin:14px auto 0}
 .band-locked{margin:10px 0 0}
+/* the climber conducts while the band plays: both arms swing from the shoulders, one down-up per beat */
+.band .arm{transform-box:view-box}
+.band .arm-l{transform-origin:35px 80px}
+.band .arm-r{transform-origin:85px 80px}
+.band-pic.playing .band .me .arm-l{animation:conduct-l var(--beat,.5s) ease-in-out infinite}
+.band-pic.playing .band .me .arm-r{animation:conduct-r var(--beat,.5s) ease-in-out infinite}
+@keyframes conduct-l{0%,100%{transform:rotate(20deg)}50%{transform:rotate(135deg)}}
+@keyframes conduct-r{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-135deg)}}
+@media (prefers-reduced-motion:reduce){.band-pic.playing .band .arm{animation:none}}
+/* the other players: cheeks puff (wind and brass) and sticks hit (percussion) in time */
+.band .puff{transform-box:fill-box;transform-origin:center}
+.band-pic.playing .band .puff{animation:puff var(--beat,.5s) ease-in-out infinite}
+.band-pic.playing .band .hit.arm-l{animation:hit-l var(--beat,.5s) ease-in-out infinite}
+.band-pic.playing .band .hit.arm-r{animation:hit-r var(--beat,.5s) ease-in-out infinite;animation-delay:calc(var(--beat,.5s) / -2)}
+@keyframes puff{0%,100%{transform:scale(.75)}50%{transform:scale(1.2)}}
+@keyframes hit-l{0%,100%{transform:rotate(0)}35%{transform:rotate(-16deg)}}
+@keyframes hit-r{0%,100%{transform:rotate(0)}35%{transform:rotate(16deg)}}
+@media (prefers-reduced-motion:reduce){.band-pic.playing .band .puff,.band-pic.playing .band .hit{animation:none}}

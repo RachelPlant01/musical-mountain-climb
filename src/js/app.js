@@ -533,6 +533,7 @@
     Sound.unlock();
     const secs = Sound.band(+fig.dataset.band, FAM[bandInst()]);
     if (!Sound.enabled) return;
+    fig.style.setProperty('--beat', (60 / Sound.bandBpm(+fig.dataset.band)).toFixed(3) + 's');
     fig.classList.add('playing'); fig.querySelector('[data-band-play]').textContent = '■ Stop';
     bandTimer = setTimeout(() => { fig.classList.remove('playing'); fig.querySelector('[data-band-play]').textContent = '▶ Play our music'; }, secs * 1000);
   }

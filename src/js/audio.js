@@ -225,9 +225,10 @@ const Sound = (() => {
   const BARS = ['Bb', 'F7', 'Eb', 'Bb', 'F7', 'F7', 'F7', 'Bb', 'Bb', 'Eb', 'F', 'Cm', 'Bb', 'F7', 'F7', 'Bb'];
   const SCALE = []; for (let o = 3; o < 8; o++) [10, 0, 2, 3, 5, 7, 9].forEach(pc => SCALE.push(o * 12 + pc)); SCALE.sort((x, y) => x - y);
   const third = m => { const i = SCALE.indexOf(m); return i >= 2 ? SCALE[i - 2] : m - 4; };   // a third below, in B flat major
+  const bandBpm = level => [0, 112, 116, 120, 126][level] || 116;
   function band(level, fam = 'brass') {
     stop();
-    const bpm = [0, 112, 116, 120, 126][level] || 116, b = 60 / bpm;
+    const bpm = bandBpm(level), b = 60 / bpm;
     const mk = ['drums', 'timp'].includes(fam) ? 'brass' : fam, kit = fam === 'drums';
     const pre = level >= 3 ? 2 : 0;                       // a one-bar lead-in for the big bands
     const hold = level === 4 ? 3 : level === 3 ? 1.5 : 1;  // the final chord rings on longer as the band grows
@@ -274,7 +275,7 @@ const Sound = (() => {
   }
 
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }

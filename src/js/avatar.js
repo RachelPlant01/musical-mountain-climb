@@ -107,7 +107,7 @@ const Avatar = (() => {
     { id: 'my-drumkit', name: 'Drum kit', draw: () => `<path d="M112 92 V122 M108 134 L112 122 L116 134" stroke="#868e96" stroke-width="1.5" fill="none"/><ellipse cx="112" cy="92" rx="8" ry="2" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><circle cx="101" cy="124" r="12" fill="#e03131"/><circle cx="101" cy="124" r="9" fill="#f8f9fa" stroke="#adb5bd"/><circle cx="101" cy="124" r="3.5" fill="#e03131"/><rect x="92" y="102" width="15" height="9" rx="2" fill="#e03131"/><ellipse cx="99.5" cy="102" rx="7.5" ry="2" fill="#f8f9fa" stroke="#adb5bd"/><path d="M89 112 L104 97" stroke="#c08a3e" stroke-width="2.5" stroke-linecap="round"/>` },
     { id: 'my-tuned', name: 'Tuned percussion', draw: () => `<path d="M84 134 L88 126 M116 134 L112 126" stroke="#495057" stroke-width="2"/><g fill="#b5651d" stroke="#7a4a24" stroke-width=".7">${[16, 14.5, 13, 11.5, 10, 8.5].map((h, i) => `<rect x="${84 + i * 5.3}" y="${126 - h}" width="4.3" height="${h}" rx="1"/>`).join('')}</g><rect x="82" y="125" width="36" height="2.5" fill="#495057"/><path d="M89 112 L104 100" stroke="#5c3a1e" stroke-width="2" stroke-linecap="round"/><circle cx="105" cy="99" r="3" fill="#e64980"/>` },
     { id: 'my-timpani', name: 'Timpani', draw: () => `<path d="M90 132 L92 124 M114 132 L112 124" stroke="#495057" stroke-width="2"/><path d="M86 112 H118 Q117 128 102 130 Q87 128 86 112Z" fill="#c47a3a" stroke="#8b5a2b" stroke-width="1"/><path d="M92 115 Q102 124 112 115" stroke="#e8a56b" stroke-width="1.5" fill="none" opacity=".8"/><ellipse cx="102" cy="112" rx="16" ry="4" fill="#f8f9fa" stroke="#adb5bd"/><path d="M89 112 L101 97" stroke="#5c3a1e" stroke-width="2" stroke-linecap="round"/><circle cx="102" cy="96" r="3.2" fill="#f1f3f5" stroke="#adb5bd"/>` }
-  ].map(x => Object.assign(x, { slot: 'hand', price: 0, mine: true }));
+  ].map(x => Object.assign(x, { slot: 'hand', price: 0, mine: true, floor: ['my-drumkit', 'my-tuned', 'my-timpani'].includes(x.id) }));
   ITEMS.push(...MINE);
   // Shop items that are the same as a climber's own instrument are hidden for that climber.
   { const d = { 'hand-trumpet': 'my-trumpet', 'hand-sax': 'my-sax' }; ITEMS.forEach(i => { if (d[i.id]) i.dup = d[i.id]; }); }
@@ -125,6 +125,28 @@ const Avatar = (() => {
     return cap; // short and long
   }
 
+  /* ---------- Playing poses for the band picture ----------
+     L and R are where the left and right hands go; the arms are drawn from the shoulders to them.
+     wind = puffed cheeks; sticks = [x1,y1,x2,y2] for each hand (percussion), which hit in time. */
+  const stick = (x1, y1, x2, y2, head) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5c3a1e" stroke-width="2.2" stroke-linecap="round"/>${head ? `<circle cx="${x2}" cy="${y2}" r="${head[0]}" fill="${head[1]}" stroke="#868e96" stroke-width=".8"/>` : ''}`;
+  const PLAY = {
+    'my-flute': { wind: 1, L: [72, 63], R: [100, 59], draw: () => `<g transform="rotate(-6 56 63)"><rect x="46" y="60.5" width="68" height="5" rx="2.5" fill="#dee2e6" stroke="#868e96" stroke-width="1"/><ellipse cx="58" cy="61" rx="3" ry="1.6" fill="#adb5bd"/><g fill="#868e96"><circle cx="76" cy="63" r="1.3"/><circle cx="82" cy="63" r="1.3"/><circle cx="88" cy="63" r="1.3"/><circle cx="98" cy="63" r="1.3"/><circle cx="104" cy="63" r="1.3"/></g></g>` },
+    'my-clarinet': { wind: 1, L: [63, 81], R: [66, 100], draw: () => `<g transform="rotate(-8 60 61)"><rect x="58" y="58" width="4" height="6" rx="1" fill="#495057"/><rect x="57" y="63" width="6" height="48" rx="2" fill="#212529"/><path d="M57 110 L54 122 H66 L63 110Z" fill="#212529"/><g fill="#ced4da"><rect x="56.5" y="76" width="7" height="1.6"/><rect x="56.5" y="92" width="7" height="1.6"/><circle cx="60" cy="84" r="1.1"/><circle cx="60" cy="100" r="1.1"/></g></g>` },
+    'my-sax': { wind: 1, L: [70, 80], R: [73, 100], draw: () => `<path d="M60 62 L65 66 L68 70" stroke="#e67700" stroke-width="2.5" fill="none"/><path d="M68 70 L72 104 Q74 122 86 120 Q94 118 94 108 L94 100" stroke="#fab005" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="94" cy="98" rx="7" ry="3.2" fill="#f08c00"/><g fill="#e67700"><circle cx="70" cy="84" r="1.4"/><circle cx="71" cy="91" r="1.4"/><circle cx="72" cy="98" r="1.4"/></g><path d="M58.5 60.5 L61 63" stroke="#212529" stroke-width="3" stroke-linecap="round"/>` },
+    'my-trumpet': { wind: 1, L: [72, 65], R: [80, 54], draw: () => `<rect x="60" y="59" width="34" height="5" rx="2" fill="#fab005"/><g fill="#f59f00"><rect x="74" y="51" width="3" height="9"/><rect x="78" y="51" width="3" height="9"/><rect x="82" y="51" width="3" height="9"/></g><path d="M93 56 L108 49 L108 74 L93 67Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/>` },
+    'my-horn': { wind: 1, L: [77, 70], R: [95, 99], draw: () => `<path d="M61 62 Q70 64 74 70" stroke="#f59f00" stroke-width="2.5" fill="none"/><circle cx="82" cy="78" r="11" stroke="#f59f00" stroke-width="3.5" fill="none"/><circle cx="82" cy="78" r="5.5" stroke="#fab005" stroke-width="2.5" fill="none"/><path d="M88 86 L96 94 Q101 100 97 104 Q91 104 88 99 L85 91Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><g fill="#adb5bd"><circle cx="76" cy="72" r="1.6"/><circle cx="79" cy="70" r="1.6"/></g>` },
+    'my-trombone': { wind: 1, L: [72, 60], R: [108, 69], draw: () => `<path d="M62 64 H112 Q116 64 116 67.5 Q116 71 112 71 H70" stroke="#f59f00" stroke-width="2.2" fill="none"/><path d="M74 64 Q70 56 76 54 H90" stroke="#fab005" stroke-width="2.6" fill="none"/><path d="M89 51 L104 44 L104 64 L89 57Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/>` },
+    'my-tuba': { wind: 1, L: [66, 100], R: [76, 86], draw: () => `<path d="M62 62 Q70 64 72 74" stroke="#f59f00" stroke-width="3" fill="none"/><rect x="88" y="54" width="12" height="26" fill="#fab005"/><path d="M86 56 L82 38 H110 L104 56Z" fill="#fcc419" stroke="#f08c00" stroke-width="1"/><ellipse cx="96" cy="38" rx="14" ry="3" fill="#e67700"/><rect x="64" y="74" width="30" height="44" rx="13" fill="#fab005" stroke="#f08c00" stroke-width="1"/><g fill="#adb5bd"><rect x="70" y="84" width="2.6" height="9"/><rect x="74" y="84" width="2.6" height="9"/><rect x="78" y="84" width="2.6" height="9"/></g>` },
+    'my-drumkit': { L: [48, 94], R: [74, 94], sticks: [[42, 87, 58, 104], [80, 87, 62, 104]], draw: () => `<path d="M98 84 V134" stroke="#868e96" stroke-width="1.5"/><ellipse cx="98" cy="84" rx="11" ry="2.5" fill="#fcc419" stroke="#f08c00"/><path d="M50 118 L46 134 M70 118 L74 134 M60 118 V134" stroke="#868e96" stroke-width="1.5"/><rect x="44" y="104" width="32" height="12" fill="#e03131"/><path d="M44 107 L50 114 L56 107 L62 114 L68 107 L76 114" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="60" cy="116" rx="16" ry="3.5" fill="#c92a2a"/><ellipse cx="60" cy="104" rx="16" ry="3.5" fill="#f8f9fa" stroke="#adb5bd"/>` },
+    'my-tuned': { L: [46, 96], R: [74, 96], sticks: [[40, 89, 53, 106, [3, '#e64980']], [80, 89, 67, 106, [3, '#e64980']]], draw: () => `<path d="M36 113 L32 134 M84 113 L88 134" stroke="#495057" stroke-width="2"/><g fill="#b5651d" stroke="#7a4a24" stroke-width=".6">${[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5].map((h, i) => `<rect x="${32 + i * 7}" y="${110 - h}" width="6" height="${h}" rx="1"/>`).join('')}</g><rect x="30" y="110" width="60" height="3" fill="#495057"/>` },
+    'my-timpani': { L: [46, 94], R: [74, 94], sticks: [[40, 87, 52, 104, [3.4, '#ffe8cc']], [80, 87, 68, 104, [3.4, '#ffe8cc']]], draw: () => `<path d="M46 126 L43 136 M74 126 L77 136" stroke="#495057" stroke-width="2"/><path d="M40 108 H80 Q79 126 60 128 Q41 126 40 108Z" fill="#c47a3a" stroke="#8b5a2b" stroke-width="1"/><ellipse cx="60" cy="108" rx="20" ry="4.5" fill="#f8f9fa" stroke="#adb5bd"/>` }
+  };
+  // An arm from a shoulder to a hand point (with anything the hand holds), as a group that can move from the shoulder.
+  function armTo(sx, sy, [hx, hy], fill, skin, cls, holds = '') {
+    const dx = hx - sx, dy = hy - sy, len = Math.max(8, Math.hypot(dx, dy)), ang = Math.atan2(-dx, dy) * 180 / Math.PI;
+    return `<g class="arm ${cls}"><rect x="${sx - 6}" y="${sy}" width="12" height="${len.toFixed(1)}" rx="6" fill="${fill}" transform="rotate(${ang.toFixed(1)} ${sx} ${sy})"/>${holds}<circle cx="${hx}" cy="${hy}" r="5" fill="${skin}"/></g>`;
+  }
+
   // The SVG contents (no outer <svg>), so it can be placed inside another SVG such as the mountain map.
   function inner(av, o = {}) {
     av = Object.assign(DEFAULT(), av || {});
@@ -134,6 +156,7 @@ const Avatar = (() => {
     const top = part('top') || BY['top-red'];
     const back = part('back'), hat = part('hat'), face = part('face'), neck = part('neck'), hand = part('hand');
     const pet = o.pet === false ? null : part('pet');
+    const P = o.play && hand && PLAY[hand.id];   // drawn playing their instrument (band picture)
     const fill = top.grad ? `url(#${u}t)` : top.col;
     let s = top.grad ? `<defs>${top.grad(u + 't')}</defs>` : '';
     if (o.bg !== false) s += `<defs><clipPath id="${u}c"><rect width="120" height="150" rx="14"/></clipPath></defs><g clip-path="url(#${u}c)">${(part('bg') || BY['bg-sky']).draw(u)}</g>`;
@@ -141,20 +164,34 @@ const Avatar = (() => {
     if (av.hair === 'long') s += `<path d="M37 48 Q35 25 60 25 Q85 25 83 48 L87 90 Q60 97 33 90Z" fill="${hc}"/>`;
     s += `<rect x="47" y="106" width="11" height="26" rx="4" fill="#34405e"/><rect x="62" y="106" width="11" height="26" rx="4" fill="#34405e"/>
       <rect x="43" y="128" width="16" height="9" rx="4" fill="#7a4a24"/><rect x="61" y="128" width="16" height="9" rx="4" fill="#7a4a24"/>
-      <rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>
+      ${o.conduct || P ? '' : `<rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>`}
       <rect x="55" y="66" width="10" height="14" rx="3" fill="${skin}"/><rect x="39" y="76" width="42" height="38" rx="12" fill="${fill}"/>
       <line x1="60" y1="80" x2="60" y2="112" stroke="${top.dark || 'rgba(0,0,0,.25)'}" stroke-width="2"/>`;
     if (top.extra) s += top.extra(u);
     if (back && back.front) s += back.front(u);
     if (neck) s += neck.draw(u);
-    if (hand) s += hand.draw(u);
-    s += `<circle cx="31" cy="112" r="5" fill="${skin}"/><circle cx="89" cy="112" r="5" fill="${skin}"/>
+    if (P) {
+      // arms and instrument are drawn last, in front of the face
+    } else if (o.conduct) {
+      if (hand && hand.floor) s += hand.draw(u);
+      s += `<g class="arm arm-l"><rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><circle cx="31" cy="112" r="5" fill="${skin}"/></g><g class="arm arm-r"><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>${hand && !hand.floor ? hand.draw(u) : ''}<circle cx="89" cy="112" r="5" fill="${skin}"/></g>`;
+    } else {
+      if (hand) s += hand.draw(u);
+      s += `<circle cx="31" cy="112" r="5" fill="${skin}"/><circle cx="89" cy="112" r="5" fill="${skin}"/>`;
+    }
+    s += `
       <circle cx="39.5" cy="52" r="4.5" fill="${skin}"/><circle cx="80.5" cy="52" r="4.5" fill="${skin}"/><circle cx="60" cy="50" r="21" fill="${skin}"/>
       <circle cx="52" cy="52" r="2.7" fill="#212529"/><circle cx="68" cy="52" r="2.7" fill="#212529"/><circle cx="53" cy="51" r=".9" fill="#fff"/><circle cx="69" cy="51" r=".9" fill="#fff"/>
       <path d="M53 60 Q60 66 67 60" stroke="#212529" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     s += hairFront(av.hair, hc);
     if (face) s += face.draw(u);
     if (hat) s += hat.draw(u);
+    if (P) {
+      if (P.wind) s += `<g class="puff"><circle cx="47.5" cy="61" r="5.5" fill="${skin}" stroke="rgba(0,0,0,.15)"/><circle cx="72.5" cy="61" r="5.5" fill="${skin}" stroke="rgba(0,0,0,.15)"/></g>`;
+      s += P.draw(u);
+      const st = P.sticks || [];
+      s += armTo(35, 80, P.L, fill, skin, P.sticks ? 'arm-l hit' : 'arm-l', st[0] ? stick(...st[0]) : '') + armTo(85, 80, P.R, fill, skin, P.sticks ? 'arm-r hit' : 'arm-r', st[1] ? stick(...st[1]) : '');
+    }
     if (pet) s += `<g transform="translate(17 127)">${pet.draw(u)}</g>`;
     return s;
   }
@@ -241,7 +278,7 @@ const Avatar = (() => {
           s += `<ellipse cx="${cx}" cy="${y}" rx="${w * 0.6}" ry="${w * 0.12}" fill="url(#${u}s)"/>`;
           label = `<g><rect x="${cx - 26}" y="${y + 4}" width="52" height="18" rx="9" fill="#fcc419" stroke="#f08c00"/><text x="${cx}" y="${y + 17.5}" text-anchor="middle" font-size="12" font-weight="800" font-family="Arial, sans-serif" fill="#212529">★ You</text></g>`;
         }
-        s += `<g class="pl${isMe ? ' me' : ''}" style="animation-delay:-${(rnd() * 0.8).toFixed(2)}s"><svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 120 150" overflow="visible">${inner(look, { bg: false, pet: false })}</svg></g>`;
+        s += `<g class="pl${isMe ? ' me' : ''}" style="animation-delay:-${(rnd() * 0.8).toFixed(2)}s"><svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 120 150" overflow="visible">${inner(look, { bg: false, pet: false, conduct: isMe, play: !isMe })}</svg></g>`;
       });
     });
     s += SC.front(u);
