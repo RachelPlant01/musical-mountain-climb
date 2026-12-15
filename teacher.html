@@ -4182,8 +4182,13 @@ const Trails = (() => {
     modal(`${preview}${head}<p>You have <b>${S.coins}</b> coins. After buying you’ll have <b>${S.coins - x.price}</b>.</p>`,
       [{ label: `Buy for 🪙 ${x.price}`, primary: true, run: () => {
         if (owns(x) || itemLocked(x) || S.coins < x.price) return;
+        const before = S.avatar[x.slot];
         S.coins -= x.price; S.owned[x.id] = true; S.avatar[x.slot] = x.id; tryOn = null;
         save(); showCoins(true); climberView(); celebrate();
+        // show the climber wearing it, and let the pupil choose to wear it now or later
+        modal(`<div class="buy-preview">${Avatar.svg(S.avatar, { w: 190 })}</div><h2>🎉 It’s yours!</h2><p>Here’s your climber wearing the <b>${esc(x.name)}</b>. You have <b>${S.coins}</b> coin${S.coins === 1 ? '' : 's'} left.</p>`,
+          [{ label: 'Wear it', primary: true, run: () => climberView() },
+           { label: 'Not now – keep it in my wardrobe', run: () => { S.avatar[x.slot] = before === x.id ? null : before; save(); climberView(); } }]);
       } }, { label: 'No thanks' }]);
   }
   function climberView() {
