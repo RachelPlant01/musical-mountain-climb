@@ -334,17 +334,19 @@ const Trails = (() => {
      ================================================================= */
   // Each pupil gets the notes their instrument learns first (any octave counts when they answer):
   //   B♭ instruments (trumpet, clarinet) and horn: written C D E | F G | A | B C   (trumpet/clarinet concert B♭ C D …; horn concert F G A …)
-  //   C instruments (flute, trombone, tuba, tuned percussion, timpani) and saxophone: G A B | C D | E | F♯ G
+  //   trombone and tuba (concert pitch): B♭ C D | E♭ F | G | A B♭
+  //   other C instruments (flute, tuned percussion, timpani) and saxophone: G A B | C D | E | F♯ G
   //     (alto sax sounds concert D C B♭ …, tenor sax concert A G F …)
   // Level 1 = first 3 notes, Level 2 = 5, Level 3 = 6, Level 4 = the octave (8).
   // T = how many semitones the written note is above the sounding note.
   const CC_COUNT = { 1: 3, 2: 5, 3: 6, 4: 8 };
   function ccSet(level) {
     const i = A.S.myInst, n = CC_COUNT[level || 1];
-    const fromC = [60, 62, 64, 65, 67, 69, 71, 72], fromG = [67, 69, 71, 72, 74, 76, 78, 79];   // written
+    const fromC = [60, 62, 64, 65, 67, 69, 71, 72], fromG = [67, 69, 71, 72, 74, 76, 78, 79], fromBb = [58, 60, 62, 63, 65, 67, 69, 70];   // written
     let T = 0, written = fromG, who = Avatar.BY[i] ? Avatar.BY[i].name.toLowerCase() : '';
     if (i === 'my-trumpet' || i === 'my-clarinet') { T = 2; written = fromC; }
     else if (i === 'my-horn') { T = 7; written = fromC; }
+    else if (i === 'my-trombone' || i === 'my-tuba') { T = 0; written = fromBb; }
     else if (i === 'my-sax') { T = A.S.saxType === 'tenor' ? 14 : 9; who = (A.S.saxType === 'tenor' ? 'tenor' : 'alto') + ' sax'; }
     else if (!Avatar.BY[i]) { T = 2; written = fromC; }
     // sounding pitches, moved into a comfortable middle octave to play the call
