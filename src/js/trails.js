@@ -23,6 +23,10 @@ const Trails = (() => {
   /* ---------------- the side trails ---------------- */
   const TRAILS = [
     { id: 'l1-clef', level: 1, title: 'Draw a clef', kind: 'theory', gear: { e: '✏️', n: 'Pencil case' }, desc: 'Trace, then draw a treble or bass clef on your own.', book: 'Theory: I can draw a treble or bass clef', href: '#trail/l1-clef' },
+    { id: 'l1-call', level: 1, title: 'Call and response: 3 notes', kind: 'aural', gear: { e: '🐚', n: 'Echo shell' }, desc: 'Hear a call on your first three notes – then play it back. The app listens and checks your notes!', book: 'Aural: I can sing (or play) back a short pattern', href: '#trail/l1-call' },
+    { id: 'l2-call', level: 2, title: 'Call and response: 5 notes', kind: 'aural', gear: { e: '🦜', n: 'Parrot pal' }, desc: 'Longer calls on your first five notes – play them back by ear.', book: 'Aural: play back a short pattern by ear', href: '#trail/l2-call' },
+    { id: 'l3-call', level: 3, title: 'Call and response: 6 notes', kind: 'aural', gear: { e: '📯', n: 'Alpine horn' }, desc: 'Calls on six notes – listen, then play them straight back.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l3-call' },
+    { id: 'l4-call', level: 4, title: 'Call and response: the octave', kind: 'aural', gear: { e: '🔔', n: 'Summit bell' }, desc: 'Calls using the whole octave of your first scale – the ultimate echo challenge.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l4-call' },
     { id: 'l1-listen', level: 1, title: 'Listening corner', kind: 'aural', gear: { e: '🎧', n: 'Headphones' }, desc: 'Listen to an expert on your instrument and write what you noticed.', book: 'Aural: I have listened to a short piece played by an expert on my instrument', href: '#trail/l1-listen' },
     { id: 'l1-compose', level: 1, title: 'Composer’s Camp: rhythm riff', kind: 'compose', gear: { e: '📒', n: 'Composer’s notebook' }, desc: 'Compose a 2-bar rhythm riff with semibreves, minims and crotchets.', book: 'Composition: I can compose a short rhythm riff using three notes', href: '#compose/l1' },
     { id: 'l2-compose', level: 2, title: 'Composer’s Camp: five-note tune', kind: 'compose', gear: { e: '📜', n: 'Song scroll' }, desc: 'Compose a 4-bar tune using your first five notes.', book: 'Composition: I can compose a short piece using five notes', href: '#compose/l2' },
@@ -318,6 +322,246 @@ const Trails = (() => {
         setTimeout(() => clefView(), 1200);
       } else fb.innerHTML = `<p class="bad">${cover < need[0] ? 'Nearly – try to go over <b>more of the clef shape</b>.' : 'Nearly – try to keep your line <b>closer to the clef shape</b>.'} Rub out and have another go!</p>`;
     };
+  }
+
+
+  /* =================================================================
+     CALL AND RESPONSE (Level 1 aural)
+     The app plays a call on concert B♭, C and D; the pupil plays it back and the
+     app listens through the microphone. Any octave counts, so every instrument can
+     answer. Drum kit and timpani (or anyone) can do the rhythm version instead.
+     Nothing is recorded or sent anywhere: the sound is only analysed on the device.
+     ================================================================= */
+  // Each pupil gets the notes their instrument learns first (any octave counts when they answer):
+  //   B♭ instruments (trumpet, clarinet) and horn: written C D E | F G | A | B C   (trumpet/clarinet concert B♭ C D …; horn concert F G A …)
+  //   C instruments (flute, trombone, tuba, tuned percussion, timpani) and saxophone: G A B | C D | E | F♯ G
+  //     (alto sax sounds concert D C B♭ …, tenor sax concert A G F …)
+  // Level 1 = first 3 notes, Level 2 = 5, Level 3 = 6, Level 4 = the octave (8).
+  // T = how many semitones the written note is above the sounding note.
+  const CC_COUNT = { 1: 3, 2: 5, 3: 6, 4: 8 };
+  function ccSet(level) {
+    const i = A.S.myInst, n = CC_COUNT[level || 1];
+    const fromC = [60, 62, 64, 65, 67, 69, 71, 72], fromG = [67, 69, 71, 72, 74, 76, 78, 79];   // written
+    let T = 0, written = fromG, who = Avatar.BY[i] ? Avatar.BY[i].name.toLowerCase() : '';
+    if (i === 'my-trumpet' || i === 'my-clarinet') { T = 2; written = fromC; }
+    else if (i === 'my-horn') { T = 7; written = fromC; }
+    else if (i === 'my-sax') { T = A.S.saxType === 'tenor' ? 14 : 9; who = (A.S.saxType === 'tenor' ? 'tenor' : 'alto') + ' sax'; }
+    else if (!Avatar.BY[i]) { T = 2; written = fromC; }
+    // sounding pitches, moved into a comfortable middle octave to play the call
+    const base = written[0] - T, shift = 12 * Math.round((62 - base) / 12);
+    return { notes: written.slice(0, n).map(w => w - T + shift), T: T % 12, who };
+  }
+  const wName = pc => PC_NAME[(pc + ccSet(cc.level).T + 12) % 12];   // the pupil's written name for a sounding note
+  const CC_WIN = 6;                     // correct responses to earn the gear
+  const PC_NAME = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  // written pitch for transposing instruments (semitones above concert)
+  const TRANS = { 'my-trumpet': [2, 'trumpet'], 'my-clarinet': [2, 'clarinet'], 'my-horn': [7, 'horn'] };
+  const cc = {
+    stream: null, ctx: null, an: null, mode: null, call: null, phase: 'idle', heard: [], live: '', result: null, streak: 0,
+    // tests can replace this to feed in sound without a microphone
+    getStream: () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+  };
+  const ccId = () => 'l' + (cc.level || 1) + '-call';
+  const wins = () => (A.S.trails[ccId()] && A.S.trails[ccId()].wins) || 0;
+  function newCall() {
+    const w = wins(), lv = cc.level || 1, step = w < 2 ? 0 : w < 4 ? 1 : 2;
+    const len = cc.mode === 'rhythm' ? 0 : ({ 1: 3, 2: 4, 3: 5, 4: 6 })[lv] + step;
+    if (cc.mode === 'rhythm') {
+      const lv = cc.level || 1, U = lv === 1 ? [[1], [1], [0.5, 0.5], [2]] : lv === 2 ? [[1], [0.5, 0.5], [2], [1.5, 0.5]] : [[1], [0.5, 0.5], [1.5, 0.5], [0.5, 1, 0.5], [0.25, 0.25, 0.5]];
+      const beats = lv >= 3 ? 8 : 4;
+      let r = []; for (let b = 0; b < beats;) { const u = U[Math.floor(Math.random() * U.length)]; const sz = u.reduce((a, x) => a + x, 0); if (b + sz > beats) continue; r = r.concat(u); b += sz; }
+      if (r.length < 3) return newCall();
+      cc.call = { rhythm: r };
+    } else {
+      const set = ccSet(cc.level).notes, n = []; for (let i = 0; i < len; i++) { let m; do { m = set[Math.floor(Math.random() * set.length)]; } while (i && m % 12 === n[i - 1] % 12); n.push(m); }
+      if (len === 3 && set.length === 3 && new Set(n).size < 3) return newCall();   // the first calls use all three notes
+      cc.call = { notes: n };
+    }
+    cc.heard = []; cc.result = null; cc.phase = 'ready';
+  }
+  // pitch of one frame by autocorrelation; returns Hz or -1
+  function pitchOf(buf, sr) {
+    const n = buf.length; let rms = 0;
+    for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n); if (rms < 0.012) return -1;
+    const minLag = Math.floor(sr / 1400), maxLag = Math.min(Math.floor(sr / 50), n >> 1);
+    let best = -1, bestV = 0;
+    const r = new Float32Array(maxLag + 2);
+    for (let lag = minLag; lag <= maxLag + 1; lag++) { let v = 0; for (let i = 0; i < n - lag; i++) v += buf[i] * buf[i + lag]; r[lag] = v / (n - lag); }
+    let r0 = 0; for (let i = 0; i < n; i++) r0 += buf[i] * buf[i]; r0 /= n;
+    // first strong peak (avoids picking an octave too low)
+    let maxV = 0; for (let lag = minLag + 1; lag <= maxLag; lag++) if (r[lag] > maxV) maxV = r[lag];
+    for (let lag = minLag + 1; lag <= maxLag; lag++) if (r[lag] > r[lag - 1] && r[lag] >= r[lag + 1] && r[lag] > 0.88 * maxV) { best = lag; bestV = r[lag]; break; }
+    if (best < 0 || bestV < 0.3 * r0) return -1;
+    const a = r[best - 1], b = r[best], c = r[best + 1], d = (a - c) / (2 * (a - 2 * b + c) || 1);
+    return sr / (best + (isFinite(d) ? d : 0));
+  }
+  async function ccMic() {
+    if (cc.an) return true;
+    try {
+      cc.stream = await cc.getStream();
+      cc.ctx = cc.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (cc.ctx.state === 'suspended') await cc.ctx.resume();
+      const src = cc.ctx.createMediaStreamSource(cc.stream);
+      cc.an = cc.ctx.createAnalyser(); cc.an.fftSize = 2048; src.connect(cc.an);
+      return true;
+    } catch (e) {
+      cc.err = e && e.name === 'NotAllowedError' ? 'The microphone was blocked. Allow it in your browser’s settings for this site, then try again.' : 'No microphone could be found on this device.';
+      return false;
+    }
+  }
+  function ccStop() {
+    if (cc.iv) clearInterval(cc.iv); cc.iv = null;
+    if (cc.stream) cc.stream.getTracks().forEach(t => t.stop && t.stop());
+    cc.stream = null; cc.an = null; if (cc.ctx) { try { cc.ctx.close(); } catch (e) {} } cc.ctx = null;
+    if (cc.phase === 'listening' || cc.phase === 'playing') cc.phase = 'ready';
+  }
+  function playCall() {
+    Sound.unlock();
+    const c = cc.call; let secs;
+    if (c.rhythm) secs = Sound.rhythm(c.rhythm, 80, { beats: 4 });
+    else {   // the starting note on its own, a short gap, then the call
+      Sound.stop();
+      Sound.tone(c.notes[0], 0, 0.9, { vol: 0.5 });
+      cc.wait2 = setTimeout(() => Sound.seq(c.notes.map(m => ({ m, d: 1 })), 76), 1500);
+      secs = 1.5 + c.notes.length * 60 / 76 + 0.3;
+    }
+    return secs;
+  }
+  // listen to the response
+  function listen() {
+    const an = cc.an, sr = cc.ctx.sampleRate, buf = new Float32Array(an.fftSize);
+    const frames = [], t0 = performance.now(), call = cc.call, rhythm = !!call.rhythm;
+    const need = rhythm ? call.rhythm.length : call.notes.length;
+    let lastSound = 0, noise = 0.004, prevE = 0, onsets = [], quietFrames = 0;
+    cc.phase = 'listening'; cc.live = ''; cc.forceStop = false; draw();
+    const meter = () => document.getElementById('cc-meter');
+    cc.iv = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const t = (performance.now() - t0) / 1000;
+      let e = 0; for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i]; e = Math.sqrt(e / buf.length);
+      const m = meter(); if (m) m.style.width = Math.min(100, e * 600) + '%';
+      if (rhythm) {
+        if (t < 0.25) { noise = Math.max(noise, e); prevE = e; return; }
+        const th = Math.max(0.03, noise * 4);
+        if (e > th && prevE <= th * 0.7 && (!onsets.length || t - onsets[onsets.length - 1] > 0.09)) { onsets.push(t); lastSound = t; cc.live = '🥁'.repeat(onsets.length); const L = document.getElementById('cc-live'); if (L) L.textContent = cc.live; }
+        if (e > th) lastSound = t;
+        prevE = e;
+      } else {
+        const f = pitchOf(buf, sr);
+        if (f > 0) {
+          const midi = 69 + 12 * Math.log2(f / 440); frames.push({ t, pc: ((Math.round(midi) % 12) + 12) % 12 }); lastSound = t;
+          const L = document.getElementById('cc-live'); if (L) L.textContent = wName(frames[frames.length - 1].pc);
+        } else frames.push({ t, pc: -1 });
+      }
+      const got = rhythm ? onsets.length : notesFrom(frames).length;
+      const done = cc.forceStop || (got >= need && lastSound && t - lastSound > (rhythm ? 1.2 : 0.7)) || t > (rhythm ? 9 : need * 1.6 + 5) || (lastSound && t - lastSound > 3);
+      if (done) { clearInterval(cc.iv); cc.iv = null; judge(rhythm ? onsets : notesFrom(frames)); }
+    }, rhythm ? 12 : 30);
+  }
+  // turn pitch frames into notes: runs of the same note at least 0.12 s long
+  function notesFrom(frames) {
+    const sm = frames.map((f, i) => {   // smooth out single-frame blips
+      const a = frames[i - 1], b = frames[i + 1];
+      return a && b && a.pc === b.pc && f.pc !== a.pc ? a.pc : f.pc;
+    });
+    const runs = [];
+    sm.forEach((pc, i) => {
+      const t = frames[i].t, last = runs[runs.length - 1];
+      if (pc < 0) { if (last) last.gap = (last.gap || 0) + 1; return; }
+      if (last && last.pc === pc && (last.gap || 0) <= 2) { last.end = t; last.gap = 0; }
+      else runs.push({ pc, start: t, end: t, gap: 0 });
+    });
+    return runs.filter(r => r.end - r.start >= 0.11).map(r => r.pc)
+      .filter((pc, i, a) => i === 0 || pc !== a[i - 1]);
+  }
+  function judge(heard) {
+    const call = cc.call; let ok, detail;
+    if (call.rhythm) {
+      const exp = []; let t = 0; call.rhythm.forEach(d => { exp.push(t); t += d; });
+      const E = exp.slice(1).map((x, i) => x - exp[i]), D = heard.slice(1).map((x, i) => x - heard[i]);
+      ok = heard.length === exp.length;
+      if (ok) { const k = D.reduce((a, x) => a + x, 0) / E.reduce((a, x) => a + x, 0); ok = D.every((d, i) => Math.abs(d / k - E[i]) <= 0.28); }
+      detail = { count: heard.length, need: exp.length };
+    } else {
+      const want = call.notes.map(m => m % 12);
+      ok = heard.length === want.length && heard.every((pc, i) => pc === want[i]);
+      detail = { heard, want };
+    }
+    cc.result = { ok, detail };
+    cc.phase = 'done';
+    const S = A.S, rec = S.trails[ccId()] || (S.trails[ccId()] = { wins: 0 });
+    if (ok) {
+      rec.wins = (rec.wins || 0) + 1; cc.streak++; rec.best = Math.max(rec.best || 0, cc.streak);
+      A.earn(3);
+      if (rec.wins >= CC_WIN && !rec.done) { A.save(); draw(); setTimeout(() => complete(ccId(), 25, `<p>${CC_WIN} perfect responses – you have great ears!</p>`), 900); return; }
+      A.celebrate();
+    } else cc.streak = 0;
+    A.save(); draw();
+  }
+  function callView(level) {
+    if (!A.TEACHER && !A.levelOpen(level)) return A.go('#map');
+    if (cc.level !== level) { cc.level = level; cc.call = null; cc.streak = 0; }
+    if (!cc.mode) cc.mode = ['my-drumkit', 'my-timpani'].includes(A.S.myInst) ? 'rhythm' : 'notes';
+    const key = A.S.myInst + '|' + (A.S.saxType || '') + '|' + level;
+    if (!cc.call || cc.key !== key) { cc.key = key; newCall(); }
+    draw();
+  }
+  function draw() {
+    const v = document.getElementById('view'); if (!v) return;
+    const t = TRAILS.find(x => x.id === ccId()), L = A.LEVELS[(cc.level || 1) - 1], call = cc.call, r = cc.result;
+    const set = ccSet(cc.level), names = call.notes ? call.notes.map(m => wName(m % 12)) : [];
+    const setNames = set.notes.map(m => wName(m % 12)).join(' '), concert = set.notes.map(m => PC_NAME[m % 12]).join(' ');
+    const needSax = A.S.myInst === 'my-sax' && !A.S.saxType;
+    const res = !r ? '' : call.rhythm
+      ? `<div class="cc-res ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? '✅ Perfect echo!' : '❌ Not quite'}</b> – the call had <b>${r.detail.need}</b> notes${r.ok ? '' : `, I heard <b>${r.detail.count}</b>${r.detail.count === r.detail.need ? ' but the rhythm was different' : ''}`}.
+         <div class="cc-stave">${N.staff({ clef: 'perc', time: [4, 4], notes: call.rhythm.map(d => ({ d })).concat([{ fin: 1 }]), scale: 0.8 })}</div></div>`
+      : `<div class="cc-res ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? '✅ Perfect echo!' : '❌ Not quite – listen again and have another go'}</b>
+         <div class="cc-row"><span class="cc-lbl">Call</span>${names.map(n => `<span class="note-chip">${n}</span>`).join('')}</div>
+         <div class="cc-row"><span class="cc-lbl">You played</span>${r.detail.heard.length ? r.detail.heard.map((pc, i) => `<span class="note-chip ${pc === r.detail.want[i] ? 'ok' : 'no'}">${wName(pc)}</span>`).join('') : '<small class="muted">I didn’t hear any notes – play a bit louder, closer to the device</small>'}</div></div>`;
+    const busy = cc.phase === 'playing' || cc.phase === 'listening';
+    v.innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${esc(L.name)} · Side trail</div></div>
+      <div class="stage-head card"><div><h2>${t.gear.e} ${esc(t.title)} <span class="cr-tag aural">Listening</span></h2><p class="muted">${esc(t.desc)}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : `${Math.min(wins(), CC_WIN)}/${CC_WIN} perfect echoes to earn the`}</small><b>${esc(t.gear.n)}</b></div></div>
+      ${needSax ? `<div class="card"><h3>🎷 Which saxophone do you play?</h3><p>So the calls sound right for your first three notes (written B, A, G).</p><div class="pal-row"><button class="btn primary" data-sax="alto">Alto sax</button><button class="btn primary" data-sax="tenor">Tenor sax</button></div></div>` : ''}
+      <div class="card cc" ${needSax ? 'hidden' : ''}>
+        <div class="pal-row"><button class="chip ${cc.mode === 'notes' ? 'on' : ''}" data-ccmode="notes" ${busy ? 'disabled' : ''}>🎵 Notes: ${setNames}</button><button class="chip ${cc.mode === 'rhythm' ? 'on' : ''}" data-ccmode="rhythm" ${busy ? 'disabled' : ''}>🥁 Rhythm</button>
+          <span class="small muted">${cc.mode === 'notes' ? `Call ${call.notes.length} notes long` : `Play or clap it back${call.rhythm && call.rhythm.reduce((a, x) => a + x, 0) > 4 ? ' – 2 bars' : ''}`} · streak ${cc.streak} 🔥</span></div>
+        <ol class="cc-steps"><li class="${cc.phase === 'ready' || cc.phase === 'playing' ? 'now' : ''}"><b>Listen</b> to the call</li><li class="${cc.phase === 'listening' ? 'now' : ''}"><b>Play it back</b> on your instrument${cc.mode === 'rhythm' ? ' (or clap)' : ''}</li><li class="${cc.phase === 'done' ? 'now' : ''}"><b>See</b> how you did</li></ol>
+        ${call.notes ? `<div class="cc-start">Starting note: <span class="note-chip ok">${names[0]}</span> <button class="btn ghost small" data-hear="${call.notes[0]}">▶ Hear it</button></div>` : ''}
+        <div class="cc-stage">
+          ${cc.phase === 'listening' ? `<div class="cc-listen"><div class="cc-mic">🎤</div><b>Your turn – play it back now!</b><div class="cc-live" id="cc-live">${cc.live || '…'}</div><div class="cc-meterbox"><div id="cc-meter"></div></div><button class="btn ghost small" id="cc-done">I’ve finished</button></div>`
+            : cc.phase === 'playing' ? `<div class="cc-listen"><div class="cc-mic">👂</div><b>${call.notes ? `Your starting note is <span class="big-note">${names[0]}</span> … now listen to the call` : 'Listen to the call…'}</b></div>`
+            : `<button class="btn primary big" id="cc-go">${cc.phase === 'done' ? (r && r.ok ? '▶ Next call' : '🔁 Try the same call again') : '▶ Hear the call'}</button>${cc.phase === 'done' ? `<button class="btn ghost" id="cc-new">${r && r.ok ? '↻ Hear this call again' : '⏭ A new call'}</button>` : ''}`}
+        </div>
+        ${res}
+        ${cc.err ? `<p class="bad">${esc(cc.err)}</p>` : ''}
+        <details class="small"><summary>💡 Help</summary>
+          ${cc.mode === 'notes' ? `<p>Each call starts with its <b>starting note</b> on its own – find it on your instrument, then listen to the call.</p><p>The calls use the first ${({ 1: 'three', 2: 'five', 3: 'six', 4: 'eight' })[cc.level || 1]} notes${(cc.level || 1) === 4 ? ' (the octave)' : ''} you learned${set.who ? ` on the <b>${esc(set.who)}</b>` : ''}: <b>${setNames}</b>${set.T ? ` (concert ${concert})` : ''}. Play them in any octave.</p>
+            ${A.S.myInst === 'my-sax' ? `<p>Your saxophone: <button class="chip ${A.S.saxType !== 'tenor' ? 'on' : ''}" data-sax="alto">Alto</button> <button class="chip ${A.S.saxType === 'tenor' ? 'on' : ''}" data-sax="tenor">Tenor</button></p>` : ''}
+            ${Avatar.BY[A.S.myInst] ? '' : '<p><a href="#instrument">Choose your instrument</a> so the calls use your first three notes.</p>'}
+            <div class="pal-row">${set.notes.map(m => `<button class="btn ghost small" data-hear="${m}">▶ ${wName(m % 12)}</button>`).join('')}</div>
+            <p>Play each note clearly with a little gap (tongue each note). Hold each note for about a beat.</p>` : '<p>Listen to the rhythm, then play or clap it back at the same speed. Make each note short and clear.</p>'}
+          <p>🔒 The app listens through the microphone only while it says “Your turn”. Nothing is recorded or sent anywhere.</p></details>
+      </div>`;
+    A.bindGo();
+    const go = $('#cc-go'); if (go) go.onclick = async () => {
+      cc.err = '';
+      if (cc.phase === 'done' && cc.result && cc.result.ok) newCall();
+      if (!(await ccMic())) { draw(); return; }
+      cc.phase = 'playing'; cc.result = null; draw();
+      const secs = playCall();
+      cc.wait = setTimeout(() => listen(), (secs + 0.25) * 1000);
+    };
+    const nw = $('#cc-new'); if (nw) nw.onclick = async () => {
+      if (cc.result && cc.result.ok) { cc.phase = 'ready'; cc.result = null; } else newCall();
+      draw();
+    };
+    const dn = $('#cc-done'); if (dn) dn.onclick = () => { cc.forceStop = true; };
+    document.querySelectorAll('[data-ccmode]').forEach(b => b.onclick = () => { cc.mode = b.dataset.ccmode; newCall(); draw(); });
+    document.querySelectorAll('[data-sax]').forEach(b => b.onclick = () => { A.S.saxType = b.dataset.sax; A.save(); newCall(); draw(); });
+    document.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => { Sound.unlock(); Sound.tone(+b.dataset.hear, 0, 0.9, { vol: 0.5 }); });
   }
 
   /* =================================================================
@@ -650,11 +894,13 @@ const Trails = (() => {
     if (name === 'trail') {
       if (arg === 'l1-clef') { clefView(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
+      const m = /^l([1-4])-call$/.exec(arg || '');
+      if (m) { callView(+m[1]); cleanup.push(() => { clearTimeout(cc.wait); clearTimeout(cc.wait2); ccStop(); }); return true; }
       if (arg === 'pack') { packView(); return true; }
     }
     return false;
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
 })();

@@ -428,3 +428,25 @@ a.kit{text-decoration:none;color:inherit}
 /* buying in the shop */
 .buy-preview{display:flex;justify-content:center;margin-bottom:4px}
 .price.big{font-size:1.3rem;font-weight:900;margin:2px 0 8px}
+
+/* ================= Call and response ================= */
+.cc-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0;counter-reset:cc}
+.cc-steps li{counter-increment:cc;background:#f1f3f5;border-radius:999px;padding:4px 12px;font-size:.9rem}
+.cc-steps li::before{content:counter(cc) '. '}
+.cc-steps li.now{background:var(--navy);color:#fff}
+.cc-stage{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:150px;margin:8px 0}
+.cc-listen{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.cc-mic{font-size:3rem;animation:ccpulse 1s ease-in-out infinite}
+@keyframes ccpulse{50%{transform:scale(1.15)}}
+.cc-live{font-size:2.4rem;font-weight:900;color:var(--navy);min-height:1.2em}
+.cc-meterbox{width:220px;height:10px;border-radius:6px;background:#e9ecef;overflow:hidden}
+#cc-meter{height:100%;width:0;background:linear-gradient(90deg,#51cf66,#fcc419,#ff6b6b);transition:width .05s}
+.cc-res{border-radius:12px;padding:10px;margin:6px 0}
+.cc-res.good{background:#ebfbee}.cc-res.bad{background:#fff5f5}
+.cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.cc-lbl{min-width:90px;font-weight:800;font-size:.85rem}
+.note-chip{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:50%;background:#e7f5ff;border:2px solid #74c0fc;font-weight:900;font-size:1.1rem}
+.note-chip.ok{background:#d3f9d8;border-color:#51cf66}.note-chip.no{background:#ffe3e3;border-color:#ff8787}
+.cc-stave svg{max-width:100%;height:auto}
+.cc-start{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:1.1rem;margin:6px 0}
+.big-note{display:inline-block;font-size:1.6rem;color:var(--good);margin:0 4px}

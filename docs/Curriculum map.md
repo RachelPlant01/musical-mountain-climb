@@ -56,3 +56,5 @@ Performance milestones are recorded in the Logbook’s performance diary; teache
 
 ## Completing a level
 Each level is complete when the pupil has passed the app checkpoint, and the teacher has signed off the practical unit test and the performance (Logbook → Level sign-off, with the teacher code). The next level opens only then.
+
+Call and response (aural side trail on every level): play back calls by ear – L1 first 3 notes, L2 5 notes, L3 6 notes, L4 the octave (B♭ instruments & horn written C D E…, C instruments & saxophones G A B…), or the rhythm version.
