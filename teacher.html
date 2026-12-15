@@ -3899,7 +3899,7 @@ const Trails = (() => {
     if (it) {
       const short = it.price - S.coins;
       box = `<div class="buybox"><div><b>${esc(it.name)}</b> <span class="price">🪙 ${it.price}</span></div>
-        ${itemLocked(it) ? `<p class="small">🔒 Pass the <b>Level ${it.need}: ${esc(levelOf(it.need).name)}</b> checkpoint to unlock this.</p>`
+        ${itemLocked(it) ? `<p class="small">🔒 Complete <b>Level ${it.need}: ${esc(levelOf(it.need).name)}</b> (the checkpoint and your teacher’s sign-off of your practical test and performance) to unlock this.</p>`
         : short > 0 ? `<p class="small">You need <b>${short}</b> more coin${short === 1 ? '' : 's'}. Keep climbing!</p>`
         : `<p class="small">You’ll have ${S.coins - it.price} coin${S.coins - it.price === 1 ? '' : 's'} left.</p><button class="btn primary" id="buy">Buy and wear it</button>`}
         <button class="btn ghost small" id="untry">Take it off</button></div>`;
