@@ -443,6 +443,10 @@ a.kit{text-decoration:none;color:inherit}
 .stamps{display:flex;flex-wrap:wrap;gap:10px}
 .todo{list-style:none;padding:0}.todo li{margin:4px 0}
 
+/* buying in the shop */
+.buy-preview{display:flex;justify-content:center;margin-bottom:4px}
+.price.big{font-size:1.3rem;font-weight:900;margin:2px 0 8px}
+
 </style>
 </head>
 <body>
@@ -3311,7 +3315,8 @@ const Trails = (() => {
   const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const save = () => { saveLocal(); queueSync(); };
   const applySettings = () => { Content.cfg.clef = S.settings.clef; Sound.setEnabled(S.settings.sound); };
-  if (TEACHER) { S.unlockAll = true; S.coins = Math.max(S.coins, 5000); document.body.classList.add('teacher'); }
+  // Teacher view: everything open, and 5,000 coins given once to try the shop (spending then works like a pupil's).
+  if (TEACHER) { S.unlockAll = true; if (!S.teacherCoins) { S.coins += 5000; S.coinsTotal += 5000; S.teacherCoins = 1; saveLocal(); } document.body.classList.add('teacher'); }
   applySettings();
 
   const rec = id => S.stages[id] || (S.stages[id] = { pts: 0, correct: 0, attempts: 0, mastered: false });
@@ -3891,11 +3896,31 @@ const Trails = (() => {
   let shopTab = 'look', tryOn = null;
   const itemLocked = x => !!x.need && !S.unlockAll && !levelPassed(x.need);
   const owns = x => !x.price || !!S.owned[x.id];
+  // Tapping something you don't own asks to buy it: the coins come off as soon as you press Buy.
+  function buyItem(x) {
+    const preview = `<div class="buy-preview">${Avatar.svg(Object.assign({}, S.avatar, { [x.slot]: x.id }), { w: 150 })}</div>`;
+    const head = `<h2>${x.sw ? '' : x.mine ? '' : esc(x.e || '')} ${esc(x.name)}</h2><p class="price big">🪙 ${x.price} coins</p>`;
+    if (itemLocked(x)) {
+      modal(`${preview}${head}<p>🔒 Complete <b>Level ${x.need}: ${esc(levelOf(x.need).name)}</b> (the checkpoint and your teacher’s sign-off of your practical test and performance) to unlock this.</p>`, [{ label: 'OK', primary: true }]);
+      return;
+    }
+    if (S.coins < x.price) {
+      const short = x.price - S.coins;
+      modal(`${preview}${head}<p>You have <b>${S.coins}</b> coin${S.coins === 1 ? '' : 's'} – you need <b>${short}</b> more. Keep climbing to earn them!</p>`, [{ label: 'OK', primary: true }]);
+      return;
+    }
+    modal(`${preview}${head}<p>You have <b>${S.coins}</b> coins. After buying you’ll have <b>${S.coins - x.price}</b>.</p>`,
+      [{ label: `Buy for 🪙 ${x.price}`, primary: true, run: () => {
+        if (owns(x) || itemLocked(x) || S.coins < x.price) return;
+        S.coins -= x.price; S.owned[x.id] = true; S.avatar[x.slot] = x.id; tryOn = null;
+        save(); showCoins(true); climberView(); celebrate();
+      } }, { label: 'No thanks' }]);
+  }
   function climberView() {
     const it = tryOn && Avatar.BY[tryOn];
     const shown = it ? Object.assign({}, S.avatar, { [it.slot]: it.id }) : S.avatar;
     const tabs = [{ id: 'look', n: 'My look', e: '🙂' }].concat(Avatar.SLOTS);
-    let box = '<p class="small muted">Tap anything in the shop to try it on.</p>';
+    let box = '<p class="small muted">Tap anything in the shop to see it on your climber and buy it with your coins. Tap things you own to wear them or take them off.</p>';
     if (it) {
       const short = it.price - S.coins;
       box = `<div class="buybox"><div><b>${esc(it.name)}</b> <span class="price">🪙 ${it.price}</span></div>
@@ -3948,8 +3973,8 @@ const Trails = (() => {
         const slot = Avatar.SLOTS.find(t => t.id === x.slot);
         S.avatar[x.slot] = S.avatar[x.slot] === x.id && slot.opt ? null : x.id;
         tryOn = null; save();
-      } else tryOn = tryOn === x.id ? null : x.id;
-      climberView();
+        climberView();
+      } else buyItem(x);
     });
     const buy = $('#buy'); if (buy) buy.onclick = () => {
       const x = Avatar.BY[tryOn];
@@ -4065,7 +4090,7 @@ const Trails = (() => {
       } catch (e) { modal('<h2>That code didn’t work</h2><p>Check you copied the whole code.</p>', [{ label: 'OK', primary: true }]); }
     };
     $('#unlock').onchange = e => { S.unlockAll = TEACHER || e.target.checked; save(); };
-    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints, coins, your climber’s outfit and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) { S.unlockAll = true; S.coins = 5000; } save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
+    $('#reset').onclick = () => modal('<h2>Reset all progress?</h2><p>All gear, camps, checkpoints, coins, your climber’s outfit and logbook ticks on this device will be cleared. This cannot be undone.</p>', [{ label: 'Yes, reset everything', primary: true, run: () => { S = DEFAULT(); if (TEACHER) { S.unlockAll = true; S.coins = 5000; S.teacherCoins = 1; } save(); applySettings(); go('#map'); } }, { label: 'Cancel' }]);
   }
 
   /* ================= SIGN IN WITH A CLIMBER CODE ================= */

@@ -424,3 +424,7 @@ a.kit{text-decoration:none;color:inherit}
 .so-parts{display:flex;flex-direction:column;gap:2px;font-size:.9rem;font-weight:700}
 .stamps{display:flex;flex-wrap:wrap;gap:10px}
 .todo{list-style:none;padding:0}.todo li{margin:4px 0}
+
+/* buying in the shop */
+.buy-preview{display:flex;justify-content:center;margin-bottom:4px}
+.price.big{font-size:1.3rem;font-weight:900;margin:2px 0 8px}
