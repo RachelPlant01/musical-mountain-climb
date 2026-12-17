@@ -16,9 +16,13 @@
   // Teacher view: teacher.html sets window.MMC_TEACHER = true before this script runs.
   const TEACHER = window.MMC_TEACHER === true;
   const KEY = TEACHER ? 'musical-mountain-climb-teacher-v1' : 'musical-mountain-climb-v1';
-  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', trails: {}, comps: {}, perf: [], stamps: {}, care: {}, sessions: 0, bandSeed: Math.floor(Math.random() * 1e6), avatar: Avatar.DEFAULT() });
+  const DEFAULT = () => ({ passport: { name: '', instrument: '', school: '' }, settings: { clef: 'treble', target: 10, sound: true }, stages: {}, checkpoints: {}, unlockAll: false, practice: {}, checklist: {}, coins: 0, coinsTotal: 0, coinsV: 1, owned: {}, myInst: '', trails: {}, comps: {}, perf: [], stamps: {}, care: {}, bonus: {}, sessions: 0, bandSeed: Math.floor(Math.random() * 1e6), avatar: Avatar.DEFAULT() });
   /* Coins: earned for correct answers and milestones, spent in the climber shop (#climber). */
-  const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5 };
+  const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5,
+    trailX: 2,        // side-trail camps pay double for each right answer
+    trailCamp: 50,    // mastering a side-trail camp
+    trailblazer: 150  // doing everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail
+  };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
   function hydrate(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
@@ -27,7 +31,7 @@
     s.avatar = Object.assign(Avatar.DEFAULT(), raw.avatar);
     s.owned = Object.assign({}, raw.owned);
     if (!Array.isArray(s.perf)) s.perf = [];
-    ['trails', 'comps', 'stamps', 'care'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    ['trails', 'comps', 'stamps', 'care', 'bonus'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     s.coins = Math.max(0, +s.coins || 0); s.coinsTotal = Math.max(s.coins, +s.coinsTotal || 0);
     if (raw.coinsV == null) {
       // Progress from before coins existed: pay back coins for what has already been climbed.
@@ -140,6 +144,7 @@
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
   function render() {
+    clearTimeout(render.tb); render.tb = setTimeout(checkTrailblazer, 900);
     Trails.leave();
     Sound.stop();
     Content.cfg.myInst = S.myInst;
@@ -296,7 +301,8 @@
                   <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫'}</span>
                   <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
                   <span class="cr-tag practical">Practical</span></button>`; })()}
-                <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small></div>
+                <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small>
+                  <div class="st-bonus">🪙 <b>Double coins</b> on side trails · ${Trails.list(L.n).filter(t => t.done).length}/${Trails.list(L.n).length} done · ${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</div></div>
                 ${Trails.list(L.n).map(t => `<button class="camp-row side ${t.done ? 'done' : ''}" ${levelOpen(L.n) ? `data-go="${t.href}"` : 'disabled'}>
                     <span class="cr-icon">${t.done ? t.gear.e : levelOpen(L.n) ? KIND_ICON[t.kind] : '🔒'}</span>
                     <span class="cr-main"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></span>
@@ -440,7 +446,7 @@
       let earned = 1, coins = 0;
       if (Q.mode === 'practice') {
         earned = (Q.helpUsed || Q.tries > 0) ? 0.5 : 1;
-        coins = mastered(Q.stage.id) ? COINS.mastered : earned === 1 ? COINS.own : COINS.help;
+        coins = (mastered(Q.stage.id) ? COINS.mastered : earned === 1 ? COINS.own : COINS.help) * (Q.stage.extra ? COINS.trailX : 1);
         award(Q.stage, earned, true);
         earn(coins);
       } else Q.cpScore++;
@@ -481,13 +487,13 @@
   function checkMastery(stage) {
     const r = rec(stage.id);
     if (!r.mastered && r.pts >= target()) {
-      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); earn(COINS.camp);
+      r.mastered = true; r.date = new Date().toISOString().slice(0, 10); earn(stage.extra ? COINS.trailCamp : COINS.camp);
       drawRope(stage);
       const L = levelOf(stage.level);
       const nextS = stage.extra ? null : L.stages[stage.index + 1];
       setTimeout(() => {
         celebrate();
-        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p><p class="coin-win">+${COINS.camp} 🪙 bonus coins</p>${stage.extra ? '<p>Side trail complete – tick it off in your paper logbook too!</p>' : nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
+        modal(`<div class="gear-pop">${stage.gear.e}</div><h2>Camp mastered!</h2><p>You have earned the <b>${esc(stage.gear.n)}</b> for <i>${esc(stage.title)}</i>.</p><p class="coin-win">+${stage.extra ? COINS.trailCamp : COINS.camp} 🪙 bonus coins</p>${stage.extra ? '<p>Side trail complete – tick it off in your paper logbook too!</p>' : nextS ? `<p>Next camp: <b>${esc(nextS.title)}</b></p>` : `<p>All the camps on ${esc(L.name)} are done – the <b>checkpoint</b> is open!</p>`}`,
           [{ label: stage.extra ? 'Back to the mountain' : nextS ? 'Next camp →' : '🏁 Go to the checkpoint', primary: true, run: () => go(stage.extra ? '#map' : nextS ? '#stage/' + nextS.id : '#check/' + L.id) }, { label: 'Keep practising here' }, { label: 'Back to the mountain', run: () => go('#map') }]);
       }, 700);
     }
@@ -553,6 +559,16 @@
     }
   }
 
+  // Everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail.
+  const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).every(t => t.done); };
+  function checkTrailblazer() {
+    if (document.querySelector('#modal .modal-card')) return;          // wait until any other message is closed
+    const L = LEVELS.find(L => !S.bonus[L.id] && everything(L.n));
+    if (!L) return;
+    S.bonus[L.id] = new Date().toISOString().slice(0, 10); earn(COINS.trailblazer); save(); celebrate();
+    modal(`<div class="gear-pop">🏅</div><h2>Level ${L.n} Trailblazer!</h2><p>You’ve done <b>everything</b> on ${esc(L.name)} – every camp, the checkpoint, your practical test and performance, and every side trail.</p><p class="coin-win">+${COINS.trailblazer} 🪙 bonus coins</p>`,
+      [{ label: 'Brilliant!', primary: true, run: () => render() }]);
+  }
   function levelComplete(n, head = '', coins = 0) {
     const L = levelOf(n), nextL = levelOf(n + 1);
     celebrate();
@@ -693,6 +709,8 @@
           <li>Right answer on your own: <b>${COINS.own}</b> · with help or on a second try: <b>${COINS.help}</b></li>
           <li>Extra practice at a camp you’ve already mastered: <b>${COINS.mastered}</b> for each right answer</li>
           <li>Master a camp: <b>${COINS.camp}</b> bonus · Pass a checkpoint: <b>${COINS.check}</b> (<b>${COINS.recheck}</b> for passing it again)</li>
+          <li>🌲 Side trails: <b>double coins</b> for right answers, <b>${COINS.trailCamp}</b> for mastering a side-trail camp, <b>50</b> for Draw a clef, Listening corner or Call and response, <b>75</b> for a Composer’s Camp piece</li>
+          <li>🏅 Do <b>everything</b> on a level (every camp, checkpoint, teacher sign-off and every side trail): <b>${COINS.trailblazer}</b> Trailblazer bonus</li>
           <li>🔒 Some items unlock when you reach a new level of the mountain.</li></ul></div>
       </section></div>`;
     const v = $('#view');
@@ -729,7 +747,7 @@
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
-        <div class="kit-grid side-kit">${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}"><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
+        <div class="kit-grid side-kit"><div class="kit ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? '🏅' : '❔'}</span><b>${S.bonus[L.id] ? 'Trailblazer' : '???'}</b><small>Everything on this level${S.bonus[L.id] ? ' · ' + S.bonus[L.id] : ''}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}"><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
         ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
     bindBand($('#view'));
   }

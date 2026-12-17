@@ -211,7 +211,7 @@ const Trails = (() => {
     $('#c-print').onclick = () => printComp(lid);
     $('#c-finish').onclick = () => {
       c.saved = today(); A.save();
-      complete(t.id, 40, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p><p class="small">Print it to stick or copy into the manuscript pages of your paper logbook – and play it to your teacher!</p>`);
+      complete(t.id, 75, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p><p class="small">Print it to stick or copy into the manuscript pages of your paper logbook – and play it to your teacher!</p>`);
     };
   }
   function playComp(lid) {
@@ -317,7 +317,7 @@ const Trails = (() => {
       const cover = gHit / gCount, tidy = iNear / iCount, need = clefRound === 2 ? [0.4, 0.5] : [0.55, 0.6];
       if (cover >= need[0] && tidy >= need[1]) {
         clefRound++;
-        if (clefRound >= 3) { clefRound = 0; complete('l1-clef', 25, `<p>You can draw a <b>${clefKind} clef</b>! Tick it off in your paper logbook too.</p>`); return; }
+        if (clefRound >= 3) { clefRound = 0; complete('l1-clef', 50, `<p>You can draw a <b>${clefKind} clef</b>! Tick it off in your paper logbook too.</p>`); return; }
         A.celebrate(); fb.innerHTML = `<p class="good">Lovely ${clefKind} clef! ${clefRound === 1 ? 'Now trace the faint one.' : 'Now try it on your own – no outline this time!'}</p>`;
         setTimeout(() => clefView(), 1200);
       } else fb.innerHTML = `<p class="bad">${cover < need[0] ? 'Nearly – try to go over <b>more of the clef shape</b>.' : 'Nearly – try to keep your line <b>closer to the clef shape</b>.'} Rub out and have another go!</p>`;
@@ -514,8 +514,8 @@ const Trails = (() => {
     const S = A.S, rec = S.trails[ccId()] || (S.trails[ccId()] = { wins: 0 });
     if (ok) {
       rec.wins = (rec.wins || 0) + 1; cc.streak++; rec.best = Math.max(rec.best || 0, cc.streak);
-      A.earn(3);
-      if (rec.wins >= CC_WIN && !rec.done) { A.save(); draw(); setTimeout(() => complete(ccId(), 25, `<p>${CC_WIN} perfect responses – you have great ears!</p>`), 900); return; }
+      A.earn(6);
+      if (rec.wins >= CC_WIN && !rec.done) { A.save(); draw(); setTimeout(() => complete(ccId(), 50, `<p>${CC_WIN} perfect responses – you have great ears!</p>`), 900); return; }
       A.celebrate();
     } else cc.streak = 0;
     A.save(); draw();
@@ -641,7 +641,7 @@ const Trails = (() => {
       if (!what || note.length < 8) { $('#ls-fb').innerHTML = '<p class="bad">Write who you listened to and at least one thing you noticed.</p>'; return; }
       S.trails['l1-listen'] = Object.assign(S.trails['l1-listen'] || {}, { what, note, feel });
       if (trailDone('l1-listen')) { A.save(); $('#ls-fb').innerHTML = '<p class="good">Saved!</p>'; return; }
-      complete('l1-listen', 25, '<p>Great listening! Tell your teacher what you noticed.</p>');
+      complete('l1-listen', 50, '<p>Great listening! Tell your teacher what you noticed.</p>');
     };
   }
 
