@@ -799,6 +799,9 @@
       </div>
       <div class="card teacher"><h2>👩‍🏫 For teachers</h2>
         <label class="chk" ${TEACHER ? 'hidden' : ''}><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
+        <label>Call and response: tuning leeway
+          <select id="ccleeway">${Object.entries(Trails.LEEWAY).map(([k, v]) => `<option value="${k}">${v.name} – ${v.pct} (${v.c} cents)${k === 'gentle' ? ' – beginners and singing' : k === 'standard' ? ' – Levels 3–4' : ' – tuning practice'}</option>`).join('')}</select></label>
+        ${TEACHER ? '' : '<p class="small muted">Changing this needs the teacher code.</p>'}
         <button class="btn danger" id="reset">Reset all progress on this device</button>
         <h3>How the levels match SQA</h3>
         <ul class="small">
@@ -811,6 +814,16 @@
     $('#target').value = String(S.settings.target);
     $('#clef').onchange = e => { S.settings.clef = e.target.value; applySettings(); save(); };
     $('#target').onchange = e => { S.settings.target = +e.target.value; save(); };
+    const ccl = $('#ccleeway'), curL = () => S.settings.ccLeeway || (window.MMC_CONFIG && window.MMC_CONFIG.ccLeeway) || 'gentle';
+    ccl.value = curL();
+    ccl.onchange = () => {
+      const want = ccl.value;
+      if (TEACHER) { S.settings.ccLeeway = want; save(); return; }
+      let code = '';
+      modal(`<h2>👩‍🏫 Teacher code</h2><p>Changing the tuning leeway needs the teacher code.</p><label>Teacher code <input id="lw-code" autocomplete="off" autocapitalize="characters"></label>`,
+        [{ label: 'Change it', primary: true, run: () => { if (code.trim().toUpperCase() === Trails.teacherCode()) { S.settings.ccLeeway = want; save(); } settingsView(); } }, { label: 'Cancel', run: () => settingsView() }]);
+      $('#lw-code').oninput = e => code = e.target.value; $('#lw-code').focus();
+    };
     $('#sound').onchange = e => { S.settings.sound = e.target.checked; applySettings(); save(); };
     $('#test').onclick = () => { Sound.unlock(); Sound.seq([60, 64, 67, 72].map(m => ({ m, d: 0.5 })), 120); };
     $('#copy').onclick = () => { const t = $('#code'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } $('#copy').textContent = 'Copied ✓'; };

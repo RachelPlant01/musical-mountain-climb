@@ -340,6 +340,18 @@ const Trails = (() => {
   // Level 1 = first 3 notes, Level 2 = 5, Level 3 = 6, Level 4 = the octave (8).
   // T = how many semitones the written note is above the sounding note.
   const CC_COUNT = { 1: 3, 2: 5, 3: 6, 4: 8 };
+  // How far out of tune a note can be and still count (in cents: 100 cents = 1 semitone ≈ 6% in pitch).
+  // The heard note is matched to the nearest of the pupil's notes for the level, so wobbly tuning is forgiven
+  // but a wrong note is still wrong. Default: 'gentle'. Teachers change it in Settings (or ccLeeway in config.js).
+  const LEEWAY = { gentle: { c: 75, name: 'Gentle', pct: '±4.5%' }, standard: { c: 50, name: 'Standard', pct: '±3%' }, strict: { c: 30, name: 'Strict', pct: '±1.75%' } };
+  const leeway = () => LEEWAY[A.S.settings.ccLeeway] || LEEWAY[(window.MMC_CONFIG && window.MMC_CONFIG.ccLeeway) || 'gentle'] || LEEWAY.gentle;
+  // which note did they play? { pc, off } – off = not close enough to any of their notes
+  function snapPc(midi, setNotes, cents) {
+    let best = null, bestD = 99;
+    setNotes.forEach(n => { const d = Math.abs((((midi - n) % 12) + 18) % 12 - 6); if (d < bestD) { bestD = d; best = n; } });
+    if (best != null && bestD * 100 <= cents) return { pc: best % 12, off: false };
+    return { pc: ((Math.round(midi) % 12) + 12) % 12, off: true };
+  }
   function ccSet(level) {
     const i = A.S.myInst, n = CC_COUNT[level || 1];
     const fromC = [60, 62, 64, 65, 67, 69, 71, 72], fromG = [67, 69, 71, 72, 74, 76, 78, 79], fromBb = [58, 60, 62, 63, 65, 67, 69, 70];   // written
@@ -382,10 +394,10 @@ const Trails = (() => {
     cc.heard = []; cc.result = null; cc.phase = 'ready';
   }
   // pitch of one frame by autocorrelation; returns Hz or -1
-  function pitchOf(buf, sr) {
+  function pitchOf(buf, sr, minRms = 0.006) {
     const n = buf.length; let rms = 0;
     for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
-    rms = Math.sqrt(rms / n); if (rms < 0.012) return -1;
+    rms = Math.sqrt(rms / n); if (rms < minRms) return -1;
     const minLag = Math.floor(sr / 1400), maxLag = Math.min(Math.floor(sr / 50), n >> 1);
     let best = -1, bestV = 0;
     const r = new Float32Array(maxLag + 2);
@@ -422,11 +434,15 @@ const Trails = (() => {
     Sound.unlock();
     const c = cc.call; let secs;
     if (c.rhythm) secs = Sound.rhythm(c.rhythm, 80, { beats: 4 });
-    else {   // the starting note on its own, a short gap, then the call
+    else {   // the starting note as a soft bell (just listen), a gap, then the call
       Sound.stop();
-      Sound.tone(c.notes[0], 0, 0.9, { vol: 0.5 });
-      cc.wait2 = setTimeout(() => Sound.seq(c.notes.map(m => ({ m, d: 1 })), 76), 1500);
-      secs = 1.5 + c.notes.length * 60 / 76 + 0.3;
+      Sound.tone(c.notes[0], 0, 1.4, { vol: 0.4, wave: 'sine', sustain: 0.3 });
+      Sound.tone(c.notes[0] + 12, 0, 1.0, { vol: 0.12, wave: 'sine', sustain: 0.2 });
+      const beat = 60 / 76, startAt = 2.0;
+      cc.timers = [setTimeout(() => { cc.sub = 'call'; drawPlaying(); Sound.seq(c.notes.map(m => ({ m, d: 1 })), 76); }, startAt * 1000)]
+        .concat(c.notes.map((_, i) => setTimeout(() => { cc.lit = i + 1; drawPlaying(); }, (startAt + 0.05 + i * beat) * 1000)));
+      cc.sub = 'start'; cc.lit = 0;
+      secs = startAt + c.notes.length * beat + 0.3;
     }
     return secs;
   }
@@ -435,8 +451,9 @@ const Trails = (() => {
     const an = cc.an, sr = cc.ctx.sampleRate, buf = new Float32Array(an.fftSize);
     const frames = [], t0 = performance.now(), call = cc.call, rhythm = !!call.rhythm;
     const need = rhythm ? call.rhythm.length : call.notes.length;
-    let lastSound = 0, noise = 0.004, prevE = 0, onsets = [], quietFrames = 0;
-    cc.phase = 'listening'; cc.live = ''; cc.forceStop = false; draw();
+    let lastSound = 0, noise = 0.004, prevE = 0, onsets = [], ambient = 0;
+    const setNotes = rhythm ? [] : ccSet(cc.level).notes, tol = leeway().c;
+    cc.phase = 'listening'; cc.live = ''; cc.forceStop = false; cc.got = 0; draw();
     const meter = () => document.getElementById('cc-meter');
     cc.iv = setInterval(() => {
       an.getFloatTimeDomainData(buf);
@@ -450,13 +467,15 @@ const Trails = (() => {
         if (e > th) lastSound = t;
         prevE = e;
       } else {
-        const f = pitchOf(buf, sr);
+        if (t < 0.2) { ambient = Math.max(ambient, e); frames.push({ t, pc: -1 }); return; }   // listen to the room first
+        const f = pitchOf(buf, sr, Math.max(0.005, ambient * 2.5));
         if (f > 0) {
-          const midi = 69 + 12 * Math.log2(f / 440); frames.push({ t, pc: ((Math.round(midi) % 12) + 12) % 12 }); lastSound = t;
+          const midi = 69 + 12 * Math.log2(f / 440), sn = snapPc(midi, setNotes, tol); frames.push({ t, pc: sn.pc, off: sn.off }); lastSound = t;
           const L = document.getElementById('cc-live'); if (L) L.textContent = wName(frames[frames.length - 1].pc);
         } else frames.push({ t, pc: -1 });
       }
       const got = rhythm ? onsets.length : notesFrom(frames).length;
+      if (got !== cc.got) { cc.got = got; const D = document.getElementById('cc-count'); if (D) D.innerHTML = dots(need, got, 'heard'); }
       const done = cc.forceStop || (got >= need && lastSound && t - lastSound > (rhythm ? 1.2 : 0.7)) || t > (rhythm ? 9 : need * 1.6 + 5) || (lastSound && t - lastSound > 3);
       if (done) { clearInterval(cc.iv); cc.iv = null; judge(rhythm ? onsets : notesFrom(frames)); }
     }, rhythm ? 12 : 30);
@@ -474,7 +493,7 @@ const Trails = (() => {
       if (last && last.pc === pc && (last.gap || 0) <= 2) { last.end = t; last.gap = 0; }
       else runs.push({ pc, start: t, end: t, gap: 0 });
     });
-    return runs.filter(r => r.end - r.start >= 0.11).map(r => r.pc)
+    return runs.filter(r => r.end - r.start >= 0.14).map(r => r.pc)
       .filter((pc, i, a) => i === 0 || pc !== a[i - 1]);
   }
   function judge(heard) {
@@ -500,6 +519,14 @@ const Trails = (() => {
       A.celebrate();
     } else cc.streak = 0;
     A.save(); draw();
+  }
+  const dots = (n, lit, cls) => `<div class="cc-dots">${Array.from({ length: n }, (_, i) => `<span class="${i < lit ? cls : ''}"></span>`).join('')}</div>`;
+  function drawPlaying() {
+    const el = document.getElementById('cc-playing'); if (!el || !cc.call || !cc.call.notes) return;
+    const first = wName(cc.call.notes[0] % 12), n = cc.call.notes.length;
+    el.innerHTML = cc.sub === 'start'
+      ? `<div class="cc-mic">🔔</div><b>Starting note: <span class="big-note">${first}</span></b><small>Just listen – don’t play yet</small>`
+      : `<div class="cc-mic">📣</div><b>Listen to the call: ${n} notes</b>${dots(n, cc.lit, 'on')}<small>Don’t play yet – your turn is next</small>`;
   }
   function callView(level) {
     if (!A.TEACHER && !A.levelOpen(level)) return A.go('#map');
@@ -530,21 +557,22 @@ const Trails = (() => {
       <div class="card cc" ${needSax ? 'hidden' : ''}>
         <div class="pal-row"><button class="chip ${cc.mode === 'notes' ? 'on' : ''}" data-ccmode="notes" ${busy ? 'disabled' : ''}>🎵 Notes: ${setNames}</button><button class="chip ${cc.mode === 'rhythm' ? 'on' : ''}" data-ccmode="rhythm" ${busy ? 'disabled' : ''}>🥁 Rhythm</button>
           <span class="small muted">${cc.mode === 'notes' ? `Call ${call.notes.length} notes long` : `Play or clap it back${call.rhythm && call.rhythm.reduce((a, x) => a + x, 0) > 4 ? ' – 2 bars' : ''}`} · streak ${cc.streak} 🔥</span></div>
-        <ol class="cc-steps"><li class="${cc.phase === 'ready' || cc.phase === 'playing' ? 'now' : ''}"><b>Listen</b> to the call</li><li class="${cc.phase === 'listening' ? 'now' : ''}"><b>Play it back</b> on your instrument${cc.mode === 'rhythm' ? ' (or clap)' : ''}</li><li class="${cc.phase === 'done' ? 'now' : ''}"><b>See</b> how you did</li></ol>
+        <ol class="cc-steps">${cc.mode === 'notes' ? `<li class="${cc.phase === 'playing' && cc.sub === 'start' ? 'now' : ''}">🔔 <b>Starting note</b> – just listen</li>` : ''}<li class="${cc.phase === 'ready' || (cc.phase === 'playing' && cc.sub !== 'start') ? 'now' : ''}">📣 <b>Listen</b> to the call</li><li class="${cc.phase === 'listening' ? 'now' : ''}">🎤 <b>Play the whole call back</b>${cc.mode === 'rhythm' ? ' (or clap)' : ''}</li><li class="${cc.phase === 'done' ? 'now' : ''}"><b>See</b> how you did</li></ol>
         ${call.notes ? `<div class="cc-start">Starting note: <span class="note-chip ok">${names[0]}</span> <button class="btn ghost small" data-hear="${call.notes[0]}">▶ Hear it</button></div>` : ''}
         <div class="cc-stage">
-          ${cc.phase === 'listening' ? `<div class="cc-listen"><div class="cc-mic">🎤</div><b>Your turn – play it back now!</b><div class="cc-live" id="cc-live">${cc.live || '…'}</div><div class="cc-meterbox"><div id="cc-meter"></div></div><button class="btn ghost small" id="cc-done">I’ve finished</button></div>`
-            : cc.phase === 'playing' ? `<div class="cc-listen"><div class="cc-mic">👂</div><b>${call.notes ? `Your starting note is <span class="big-note">${names[0]}</span> … now listen to the call` : 'Listen to the call…'}</b></div>`
+          ${cc.phase === 'listening' ? `<div class="cc-listen"><div class="cc-mic">🎤</div><b>Your turn! ${call.notes ? `Play all <span class="big-note">${call.notes.length}</span> notes, starting on <span class="big-note">${names[0]}</span>` : `Play the rhythm back – ${call.rhythm.length} notes`}</b><div id="cc-count">${dots(call.notes ? call.notes.length : call.rhythm.length, 0, 'heard')}</div><div class="cc-live" id="cc-live">${cc.live || '…'}</div><div class="cc-meterbox"><div id="cc-meter"></div></div><button class="btn ghost small" id="cc-done">I’ve finished</button></div>`
+            : cc.phase === 'playing' ? (call.notes ? '<div class="cc-listen" id="cc-playing"></div>' : '<div class="cc-listen"><div class="cc-mic">👂</div><b>Listen to the rhythm…</b><small>Don’t play yet – your turn is next</small></div>')
             : `<button class="btn primary big" id="cc-go">${cc.phase === 'done' ? (r && r.ok ? '▶ Next call' : '🔁 Try the same call again') : '▶ Hear the call'}</button>${cc.phase === 'done' ? `<button class="btn ghost" id="cc-new">${r && r.ok ? '↻ Hear this call again' : '⏭ A new call'}</button>` : ''}`}
         </div>
         ${res}
         ${cc.err ? `<p class="bad">${esc(cc.err)}</p>` : ''}
         <details class="small"><summary>💡 Help</summary>
-          ${cc.mode === 'notes' ? `<p>Each call starts with its <b>starting note</b> on its own – find it on your instrument, then listen to the call.</p><p>The calls use the first ${({ 1: 'three', 2: 'five', 3: 'six', 4: 'eight' })[cc.level || 1]} notes${(cc.level || 1) === 4 ? ' (the octave)' : ''} you learned${set.who ? ` on the <b>${esc(set.who)}</b>` : ''}: <b>${setNames}</b>${set.T ? ` (concert ${concert})` : ''}. Play them in any octave.</p>
+          ${cc.mode === 'notes' ? `<p>First you hear the <b>starting note</b> on its own (a soft bell) – find it on your instrument, but <b>don’t play yet</b>. Then the call plays. When it says <b>“Your turn”</b>, play the <b>whole call</b> back, beginning on that starting note. You don’t need to play the starting note separately (if you do, that’s fine).</p><p>The calls use the first ${({ 1: 'three', 2: 'five', 3: 'six', 4: 'eight' })[cc.level || 1]} notes${(cc.level || 1) === 4 ? ' (the octave)' : ''} you learned${set.who ? ` on the <b>${esc(set.who)}</b>` : ''}: <b>${setNames}</b>${set.T ? ` (concert ${concert})` : ''}. Play them in any octave.</p>
             ${A.S.myInst === 'my-sax' ? `<p>Your saxophone: <button class="chip ${A.S.saxType !== 'tenor' ? 'on' : ''}" data-sax="alto">Alto</button> <button class="chip ${A.S.saxType === 'tenor' ? 'on' : ''}" data-sax="tenor">Tenor</button></p>` : ''}
             ${Avatar.BY[A.S.myInst] ? '' : '<p><a href="#instrument">Choose your instrument</a> so the calls use your first three notes.</p>'}
             <div class="pal-row">${set.notes.map(m => `<button class="btn ghost small" data-hear="${m}">▶ ${wName(m % 12)}</button>`).join('')}</div>
-            <p>Play each note clearly with a little gap (tongue each note). Hold each note for about a beat.</p>` : '<p>Listen to the rhythm, then play or clap it back at the same speed. Make each note short and clear.</p>'}
+            <p>Play each note clearly with a little gap (tongue each note). Hold each note for about a beat.</p>
+            <p>Tuning leeway: <b>${leeway().name}</b> (${leeway().pct}) – a note counts if it’s close to the right one. Your teacher can change this in ⚙️ Settings.</p>` : '<p>Listen to the rhythm, then play or clap it back at the same speed. Make each note short and clear.</p>'}
           <p>🔒 The app listens through the microphone only while it says “Your turn”. Nothing is recorded or sent anywhere.</p></details>
       </div>`;
     A.bindGo();
@@ -552,8 +580,8 @@ const Trails = (() => {
       cc.err = '';
       if (cc.phase === 'done' && cc.result && cc.result.ok) newCall();
       if (!(await ccMic())) { draw(); return; }
-      cc.phase = 'playing'; cc.result = null; draw();
-      const secs = playCall();
+      cc.phase = 'playing'; cc.result = null; cc.sub = 'start'; cc.lit = 0; draw();
+      const secs = playCall(); drawPlaying();
       cc.wait = setTimeout(() => listen(), (secs + 0.25) * 1000);
     };
     const nw = $('#cc-new'); if (nw) nw.onclick = async () => {
@@ -897,12 +925,12 @@ const Trails = (() => {
       if (arg === 'l1-clef') { clefView(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
       const m = /^l([1-4])-call$/.exec(arg || '');
-      if (m) { callView(+m[1]); cleanup.push(() => { clearTimeout(cc.wait); clearTimeout(cc.wait2); ccStop(); }); return true; }
+      if (m) { callView(+m[1]); cleanup.push(() => { clearTimeout(cc.wait); (cc.timers || []).forEach(clearTimeout); cc.timers = []; ccStop(); }); return true; }
       if (arg === 'pack') { packView(); return true; }
     }
     return false;
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
 })();

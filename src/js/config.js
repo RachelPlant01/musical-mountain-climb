@@ -12,5 +12,8 @@ window.MMC_CONFIG = {
   supabaseKey: '',
   // Code a teacher types to stamp "Level passed" in a pupil's logbook. Change it to anything you like.
   // (It only stops pupils stamping their own logbook – it is visible to anyone who reads this file.)
-  teacherCode: 'SUMMIT'
+  teacherCode: 'SUMMIT',
+  // Call and response tuning leeway for every device: 'gentle' (±4.5%), 'standard' (±3%) or 'strict' (±1.75%).
+  // A teacher can still change it on one device in Settings.
+  ccLeeway: 'gentle'
 };
