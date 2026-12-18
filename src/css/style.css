@@ -464,3 +464,9 @@ svg.stave{max-width:100%;height:auto}
 .stave-stack svg.stave{display:block}
 /* on phones, answers that show music get the full width so note heads stay clear */
 @media(max-width:620px){.opts:has(svg.stave){grid-template-columns:1fr}}
+
+/* Composer's Camp: "use words" hint */
+.word-hint{background:#fff9db;border:2px dashed #fcc419}
+.wh-ex{background:#fff;border-radius:12px;padding:6px 10px;margin:8px 0}
+.wh-say{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.word-hint .lbl{font-style:normal;font-weight:800;font-size:13px;fill:#1d2a4d}

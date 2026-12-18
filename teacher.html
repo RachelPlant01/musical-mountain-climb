@@ -483,6 +483,12 @@ svg.stave{max-width:100%;height:auto}
 /* on phones, answers that show music get the full width so note heads stay clear */
 @media(max-width:620px){.opts:has(svg.stave){grid-template-columns:1fr}}
 
+/* Composer's Camp: "use words" hint */
+.word-hint{background:#fff9db;border:2px dashed #fcc419}
+.wh-ex{background:#fff;border-radius:12px;padding:6px 10px;margin:8px 0}
+.wh-say{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.word-hint .lbl{font-style:normal;font-weight:800;font-size:13px;fill:#1d2a4d}
+
 </style>
 </head>
 <body>
@@ -2730,11 +2736,28 @@ const Trails = (() => {
      COMPOSER'S CAMP
      ================================================================= */
   const CSPEC = {
-    l1: { n: 1, bars: 2, perLine: 2, rhythm: true, times: [[4, 4]], durs: [4, 2, 1], rests: [1], intro: 'Compose a <b>rhythm riff</b>: 2 bars of 4/4 using <b>semibreves, minims and crotchets</b>. Clap it, then play it on one note of your instrument!' },
-    l2: { n: 2, bars: 4, perLine: 4, pitches: 5, times: [[4, 4]], durs: [4, 2, 1, 1.5, 0.5], rests: [2, 1], intro: 'Compose a <b>4-bar tune</b> in 4/4 using your <b>first five notes</b>. Try to finish on the home note so it sounds finished.' },
-    l3: { n: 3, bars: 8, perLine: 4, pitches: 6, times: [[4, 4], [3, 4]], durs: [3, 2, 1, 1.5, 0.5], rests: [2, 1], dyn: true, repeat: true, intro: 'Compose an <b>8-bar melody</b> using <b>6 notes</b> in <b>3/4 or 4/4</b>. Add dynamics (<i>p</i> and <i>f</i>) and finish with a <b>repeat sign</b>.' },
+    l1: { n: 1, bars: 4, perLine: 4, pitches: 3, inst: true, times: [[4, 4]], durs: [4, 2, 1], rests: [2, 1], intro: 'Compose a <b>4-bar riff</b> in 4/4 using <b>your first three notes</b> and semibreves, minims and crotchets. Try to finish on your first note so it sounds finished!' },
+    l2: { n: 2, bars: 4, perLine: 4, pitches: 5, inst: true, times: [[4, 4]], durs: [4, 2, 1, 1.5, 0.5], rests: [2, 1], intro: 'Compose a <b>4-bar tune</b> in 4/4 using your <b>first five notes</b>. Try to finish on your first note (the home note) so it sounds finished.' },
+    l3: { n: 3, bars: 8, perLine: 4, pitches: 6, inst: true, times: [[4, 4], [3, 4]], durs: [3, 2, 1, 1.5, 0.5], rests: [2, 1], dyn: true, repeat: true, intro: 'Compose an <b>8-bar melody</b> using <b>your first 6 notes</b> in <b>3/4 or 4/4</b>. Add dynamics (<i>p</i> and <i>f</i>) and finish with a <b>repeat sign</b>.' },
     l4: { n: 4, bars: 16, perLine: 4, pitches: 8, times: [[4, 4], [3, 4]], durs: [4, 3, 2, 1, 1.5, 0.5], rests: [2, 1], dyn: true, modes: true, bass: true, intro: 'Compose a <b>16-bar melody</b> in a <b>major or minor</b> key using the whole octave, with expressive dynamics – then add a <b>bass line</b> for a partner to play with you.' }
   };
+  // The pupil's first notes, as written for their instrument (the same notes as Call and response).
+  // T = semitones the written note is above the sounding note, so playback sounds like their instrument.
+  function instNotes() {
+    const i = A.S.myInst;
+    const C = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], G = ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F#5', 'G5'], Bb = ['Bb2', 'C3', 'D3', 'Eb3', 'F3', 'G3', 'A3', 'Bb3'];
+    if (i === 'my-trumpet' || i === 'my-clarinet') return { notes: C, clef: 'treble', T: 2 };
+    if (i === 'my-horn') return { notes: C, clef: 'treble', T: 7 };
+    if (i === 'my-trombone' || i === 'my-tuba') return { notes: Bb, clef: 'bass', T: 0 };
+    if (i === 'my-sax') return { notes: G, clef: 'treble', T: A.S.saxType === 'tenor' ? 14 : 9 };
+    if (Avatar.BY[i]) return { notes: G, clef: 'treble', T: 0 };
+    return clefNow() === 'bass' ? { notes: Bb, clef: 'bass', T: 0 } : { notes: C, clef: 'treble', T: 0 };
+  }
+  const instT = () => instNotes().T;
+  const clefFor = sp => sp.inst ? instNotes().clef : clefNow();
+  const pitchesFor = (sp, c) => sp.inst ? instNotes().notes.slice(0, sp.pitches) : scaleOf(c.mode).slice(0, sp.pitches);
+  const nameOf = p => p.replace(/\d+$/, '').replace('b', '♭').replace('#', '♯');   // 'Bb3' → 'B♭'
+  const accOf = p => (/^[A-G](#|b)/.exec(p) || [])[1] || '';
   const DNAME = { 4: 'semibreve', 3: 'dotted minim', 2: 'minim', 1.5: 'dotted crotchet', 1: 'crotchet', 0.5: 'quaver' };
   const clefNow = () => (A.S.settings.clef === 'bass' ? 'bass' : 'treble');
   function scaleOf(mode) {
@@ -2770,17 +2793,18 @@ const Trails = (() => {
     const sounding = c.notes.filter(n => !n.rest);
     const pitches = new Set(sounding.map(n => n.p));
     const last = [...c.notes].reverse().find(n => !n.rest);
-    const home = (c.mode === 'minor' ? 'A' : 'C');
+    const home = sp.inst ? nameOf(pitchesFor(sp, c)[0]) : (c.mode === 'minor' ? 'A' : 'C');
     const dyn = new Set(c.notes.filter(n => n.dyn).map(n => n.dyn));
     const vals = new Set(sounding.map(n => n.d));
     const items = [];
-    if (!sp.rhythm) items.push({ ok: true, t: `Clef at the start (${clefNow()} clef)` });
+    if (!sp.rhythm) items.push({ ok: true, t: `Clef at the start (${clefFor(sp)} clef)` });
     items.push({ ok: true, t: `Time signature (${c.time[0]}/${c.time[1]})` });
     items.push({ ok: done, t: `${sp.bars} full bars – every bar has ${bl} beats (${Math.min(full, sp.bars)}/${sp.bars} so far)` });
     if (sp.rhythm) items.push({ ok: [4, 2, 1].every(v => vals.has(v)), t: 'Use a semibreve, a minim and a crotchet' });
+    if (lid === 'l1') { items.push({ ok: pitchesFor(sp, c).every(p => pitches.has(p)), t: `Use all three of your notes (${pitchesFor(sp, c).map(nameOf).join(', ')})` }); items.push({ ok: vals.size >= 2, t: 'Use at least two different note lengths' }); }
     if (lid === 'l2') items.push({ ok: pitches.size >= 3, t: 'Use at least 3 different notes' });
     if (lid === 'l4') items.push({ ok: pitches.size >= 6, t: `Use at least 6 different notes of the scale (${pitches.size} so far)` });
-    if (!sp.rhythm) items.push({ ok: !!last && last.p[0] === home, t: `Finish on the home note, ${home}` });
+    if (!sp.rhythm) items.push({ ok: !!last && nameOf(last.p) === home, t: `Finish on the home note, ${home}` });
     if (sp.dyn) items.push({ ok: [...dyn].some(d => d.startsWith('p') || d === 'mp') && [...dyn].some(d => d.startsWith('f') || d === 'mf'), t: 'Mark dynamics: at least one quiet (p) and one loud (f)' });
     if (sp.repeat) items.push({ ok: !!c.rep, t: 'Add a repeat sign at the end' });
     if (sp.bass) items.push({ ok: c.bass.filter(Boolean).length >= sp.bars, t: `Bass line: choose a bass note for every bar (${c.bass.filter(Boolean).length}/${sp.bars})` });
@@ -2790,7 +2814,7 @@ const Trails = (() => {
   }
   // stave(s) for the score
   function scoreSVG(lid, o = {}) {
-    const c = comp(lid), sp = CSPEC[lid], { bars, bl } = stats(lid), clef = sp.rhythm ? 'perc' : clefNow();
+    const c = comp(lid), sp = CSPEC[lid], { bars, bl } = stats(lid), clef = sp.rhythm ? 'perc' : clefFor(sp);
     const lines = [], per = !o.print && window.innerWidth < 640 ? Math.min(2, sp.perLine) : sp.perLine;   // 2 bars a line on phones
     for (let i = 0; i < Math.max(sp.bars, bars.length); i += per) lines.push([i, Math.min(i + per, sp.bars)]);
     return lines.map(([a, b], li) => {
@@ -2798,7 +2822,7 @@ const Trails = (() => {
       for (let k = a; k < b; k++) {
         const bar = bars[k] || { notes: [], beats: 0 };
         const w = d => Math.max(22, (BAR_W - 14) * d / bl);
-        bar.notes.forEach(n => items.push(n.rest ? { d: n.d, rest: true, p: 'B4', label: n.dyn, w: w(n.d) } : { p: sp.rhythm ? 'B4' : n.p, d: n.d, label: n.dyn, w: w(n.d) }));
+        bar.notes.forEach(n => items.push(n.rest ? { d: n.d, rest: true, p: 'B4', label: n.dyn, w: w(n.d) } : { p: sp.rhythm ? 'B4' : n.p, acc: sp.rhythm ? '' : accOf(n.p), d: n.d, label: n.dyn, w: w(n.d) }));
         if (bar.beats < bl - 1e-6) items.push({ gap: (BAR_W - 14) * (bl - bar.beats) / bl });
         const lastBar = k === sp.bars - 1;
         if (lastBar) items.push(c.rep && sp.repeat ? { repEnd: 1 } : { fin: 1 });
@@ -2820,7 +2844,7 @@ const Trails = (() => {
     const c = comp(lid), st = stats(lid), t = TRAILS.find(x => x.id === lid + '-compose');
     if (!sp.durs.includes(picked.d)) picked.d = sp.durs.includes(1) ? 1 : sp.durs[0];
     const cur = st.bars[st.bars.length - 1], left = st.done ? 0 : (cur.beats >= st.bl - 1e-6 ? st.bl : st.bl - cur.beats);
-    const pitches = sp.rhythm ? [] : scaleOf(c.mode).slice(0, sp.pitches);
+    const pitches = sp.rhythm ? [] : pitchesFor(sp, c);
     const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 40, scale: 0.5 });
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name} · Side trail</div></div>
@@ -2840,7 +2864,7 @@ const Trails = (() => {
           ${sp.dyn ? `<div class="pal-row"><span class="pal-lbl">Dynamic for the next note</span>${['', 'p', 'mp', 'mf', 'f'].map(x => `<button class="chip dyn ${picked.dyn === x ? 'on' : ''}" data-dyn="${x}">${x ? `<i>${x}</i>` : 'none'}</button>`).join('')}</div>` : ''}
           <div class="pal-row"><span class="pal-lbl">2. ${sp.rhythm ? 'Add it' : 'Tap a note to add it'}</span>
             ${sp.rhythm ? `<button class="btn primary" data-add="B4" ${picked.d > left + 1e-6 || st.done ? 'disabled' : ''}>＋ Add ${DNAME[picked.d]}</button>`
-              : pitches.map((p, i) => `<button class="pkey" style="--h:${i * 40}" data-add="${p}" ${picked.d > left + 1e-6 || st.done ? 'disabled' : ''}>${p[0]}<small>${p.slice(1)}</small></button>`).join('')}
+              : pitches.map((p, i) => `<button class="pkey" style="--h:${i * 40}" data-add="${p}" ${picked.d > left + 1e-6 || st.done ? 'disabled' : ''}>${nameOf(p)}</button>`).join('')}
             ${sp.rests.map(r => `<button class="btn ghost" data-rest="${r}" ${r > left + 1e-6 || st.done ? 'disabled' : ''}>＋ ${DNAME[r]} rest</button>`).join('')}
           </div>
           <div class="pal-row">
@@ -2853,6 +2877,7 @@ const Trails = (() => {
         ${sp.bass ? `<div class="bass-pick"><h3>Bass line for a partner</h3><p class="small muted">Choose a chord for each bar – your partner plays its bass note (one long note per bar). Chords I, IV and V work almost everywhere; finish on the home chord.</p>
           <div class="bass-grid">${Array.from({ length: sp.bars }, (_, k) => `<label>Bar ${k + 1}<select data-bass="${k}"><option value="">–</option>${CHORDS[c.mode].map(([lab, r]) => `<option value="${r}" ${c.bass[k] === r ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`).join('')}</div></div>` : ''}
       </div>
+      ${wordHint(sp)}
       <div class="card"><h3>✅ Composition checklist (from your logbook)</h3><ul class="clist">${st.items.map(i => `<li class="${i.ok ? 'ok' : ''}">${i.ok ? '✅' : '⬜'} ${i.t}</li>`).join('')}</ul>
         <p class="small muted">Logbook hint: draw your clef at the start of each line, add your key &amp; time signatures, mark dynamics (p, f), and finish with a double bar line!</p>
         <div class="pal-row"><button class="btn primary" id="c-finish" ${st.all ? '' : 'disabled'}>🎉 ${trailDone(t.id) ? 'Save my finished piece' : 'Finish & earn the ' + esc(t.gear.n)}</button><button class="btn ghost" id="c-print" ${c.notes.length ? '' : 'disabled'}>🖨️ Print / copy into my logbook</button></div></div>`;
@@ -2865,7 +2890,7 @@ const Trails = (() => {
     document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
       const n = { p: b.dataset.add, d: picked.d }; if (picked.dyn) { n.dyn = picked.dyn; picked.dyn = ''; }
       c.notes.push(n);
-      if (!sp.rhythm) { try { Sound.tone(N.midi(n.p), 0, 0.35, { vol: 0.45 }); } catch (e) {} }
+      if (!sp.rhythm) { try { Sound.tone(N.midi(n.p) - (sp.inst ? instT() : 0), 0, 0.35, { vol: 0.45 }); } catch (e) {} }
       const nl = stats(lid), cb = nl.bars[nl.bars.length - 1];
       const room = nl.done ? 0 : (cb.beats >= nl.bl - 1e-6 ? nl.bl : nl.bl - cb.beats);
       if (picked.d > room) picked.d = [...sp.durs].filter(d => d <= room).sort((x, y) => y - x)[0] || picked.d;
@@ -2879,11 +2904,35 @@ const Trails = (() => {
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (c.mode === b.dataset.mode) return; c.mode = b.dataset.mode; c.notes = []; c.bass = []; rerender(); });
     document.querySelectorAll('[data-bass]').forEach(s => s.onchange = () => { c.bass[+s.dataset.bass] = s.value; rerender(); });
     $('#c-play').onclick = () => { Sound.unlock(); playComp(lid); };
+    bindWordHint(sp);
     $('#c-print').onclick = () => printComp(lid);
     $('#c-finish').onclick = () => {
       c.saved = today(); A.save();
       complete(t.id, 75, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p><p class="small">Print it to stick or copy into the manuscript pages of your paper logbook – and play it to your teacher!</p>`);
     };
+  }
+  // "Use words!" – say a phrase, clap the syllables: that's a rhythm
+  const WORDS = [
+    { say: 'Climb the moun-tain, reach the top!', d: [1, 1, 1, 1, 1, 1, 2], w: ['Climb', 'the', 'moun-', 'tain,', 'reach', 'the', 'top!'] },
+    { say: 'Pep-per-o-ni piz-za, fish and chips!', d: [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2], w: ['Pep-', 'per-', 'o-', 'ni', 'piz-', 'za,', 'fish', 'and', 'chips!'], quavers: true }
+  ];
+  function wordStave(ex) {
+    const W = { 0.5: 40, 1: 52, 2: 70 }, notes = [];
+    let b = 0;
+    ex.d.forEach((d, i) => { if (b > 0 && Math.abs(b % 4) < 1e-6) notes.push({ bar: 1 }); notes.push({ d, label: ex.w[i], w: W[d] || 52 }); b += d; });
+    notes.push({ fin: 1 });
+    return N.staff({ clef: 'perc', time: [4, 4], notes, scale: 0.9, aria: 'rhythm for the words ' + ex.say });
+  }
+  function wordHint(sp) {
+    const exs = WORDS.filter(e => !e.quavers || sp.durs.includes(0.5));
+    return `<div class="card word-hint"><h3>💡 Stuck for a rhythm? Use words!</h3>
+      <p>Say a word or phrase out loud and <b>clap once for each syllable</b> – the claps are your rhythm. Short, quick syllables are short notes; long, stretched sounds are long notes.</p>
+      ${exs.map((e, i) => `<div class="wh-ex"><div class="wh-say"><b>“${esc(e.say)}”</b> <button class="btn ghost small" data-wh="${i}">▶ Hear it</button></div>${wordStave(e)}</div>`).join('')}
+      <p class="small muted">Now try your own: your name, your favourite food, your pet, your town…</p></div>`;
+  }
+  function bindWordHint(sp) {
+    const exs = WORDS.filter(e => !e.quavers || sp.durs.includes(0.5));
+    document.querySelectorAll('[data-wh]').forEach(b => b.onclick = () => { Sound.unlock(); Sound.rhythm(exs[+b.dataset.wh].d, 88, { beats: 4 }); });
   }
   function playComp(lid) {
     const c = comp(lid), sp = CSPEC[lid], bl = barLen(c);
@@ -2891,7 +2940,7 @@ const Trails = (() => {
     if (sp.rhythm) { let d = []; for (let i = 0; i < times; i++) d = d.concat(c.notes.map(n => n.rest ? { d: n.d, rest: true } : n.d)); return Sound.rhythm(d, 92, { beats: c.time[0] }); }
     const VOL = { p: 0.2, mp: 0.32, mf: 0.45, f: 0.6 };
     let vol = 0.42, mel = [];
-    for (let i = 0; i < times; i++) c.notes.forEach(n => { if (n.dyn) vol = VOL[n.dyn]; mel.push({ m: n.rest ? null : N.midi(n.p), d: n.d, vol }); });
+    for (let i = 0; i < times; i++) c.notes.forEach(n => { if (n.dyn) vol = VOL[n.dyn]; mel.push({ m: n.rest ? null : N.midi(n.p) - (sp.inst ? instT() : 0), d: n.d, vol }); });
     const lines = [mel];
     if (sp.bass) { const b = []; for (let i = 0; i < times; i++) for (let k = 0; k < sp.bars; k++) b.push({ m: c.bass[k] ? N.midi(bassNote(c.bass[k])) : null, d: bl, vol: 0.32 }); lines.push(b); }
     return Sound.parts(lines, c.time[0] === 3 ? 100 : 96);
