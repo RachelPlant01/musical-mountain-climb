@@ -908,11 +908,16 @@ const Notation = (() => {
   // Note heads. Hollow heads (minims, semibreves) have a thin outline and a big white hole,
   // so they still look hollow when the music is drawn small on a phone. Sizes are in HEADS.
   const HEADS = { minim: { rx: 7.2, ry: 5.4, hx: 6.0, hy: 4.2, tilt: -15, hole: -15 }, semibreve: { rx: 8.6, ry: 5.8, hx: 6.0, hy: 4.1, hole: 25 } };
+  // an ellipse as a list of points (rotated), for drawing a head with a see-through hole
+  const ring = (x, y, rx, ry, deg) => {
+    const r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), pts = [];
+    for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI, ex = rx * Math.cos(a), ey = ry * Math.sin(a); pts.push((x + ex * c - ey * sn).toFixed(2) + ' ' + (y + ex * sn + ey * c).toFixed(2)); }
+    return 'M' + pts.join(' L') + 'Z';
+  };
   function head(x, y, d, col) {
-    const paper = 'var(--paper,#fff)';
-    if (d >= 2) {
-      const H = d >= 4 ? HEADS.semibreve : HEADS.minim, t = H.tilt ? ` transform="rotate(${H.tilt} ${x} ${y})"` : '';
-      return `<ellipse cx="${x}" cy="${y}" rx="${H.rx}" ry="${H.ry}"${t} fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="${H.hx}" ry="${H.hy}" transform="rotate(${H.hole} ${x} ${y})" fill="${paper}"/>`;
+    if (d >= 2) {   // the hole is cut out (not painted white), so stave lines run through it
+      const H = d >= 4 ? HEADS.semibreve : HEADS.minim;
+      return `<path d="${ring(x, y, H.rx, H.ry, H.tilt || 0)} ${ring(x, y, H.hx, H.hy, H.hole)}" fill="${col}" fill-rule="evenodd"/>`;
     }
     return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${col}" stroke="${col}" stroke-width="1"/>`;
   }
