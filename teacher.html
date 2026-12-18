@@ -478,6 +478,10 @@ a.kit{text-decoration:none;color:inherit}
 /* staves always fit the screen (they shrink on phones) */
 svg.stave{max-width:100%;height:auto}
 @media (max-width:640px){.stage-top{flex-wrap:wrap}.tnav{margin-left:0;width:100%}.tnav select{flex:1 1 140px;max-width:100%;min-width:0}}
+.stave-stack{display:flex;flex-direction:column;align-items:center;gap:0}
+.stave-stack svg.stave{display:block}
+/* on phones, answers that show music get the full width so note heads stay clear */
+@media(max-width:620px){.opts:has(svg.stave){grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -902,12 +906,16 @@ const Notation = (() => {
   function yOf(idx, clef) { return 80 - (idx - BOTTOM[clef]) * 5; }
 
   /* ---------- small glyph helpers ---------- */
+  // Note heads. Hollow heads (minims, semibreves) have a thin outline and a big white hole,
+  // so they still look hollow when the music is drawn small on a phone. Sizes are in HEADS.
+  const HEADS = { minim: { rx: 7.2, ry: 5.4, hx: 6.0, hy: 4.2, tilt: -15, hole: -15 }, semibreve: { rx: 8.6, ry: 5.8, hx: 6.0, hy: 4.1, hole: 25 } };
   function head(x, y, d, col) {
-    const open = d >= 2;
-    if (d >= 4) {
-      return `<ellipse cx="${x}" cy="${y}" rx="7.4" ry="4.7" fill="none" stroke="${col}" stroke-width="2.6" transform="rotate(-12 ${x} ${y})"/>`;
+    const paper = 'var(--paper,#fff)';
+    if (d >= 2) {
+      const H = d >= 4 ? HEADS.semibreve : HEADS.minim, t = H.tilt ? ` transform="rotate(${H.tilt} ${x} ${y})"` : '';
+      return `<ellipse cx="${x}" cy="${y}" rx="${H.rx}" ry="${H.ry}"${t} fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="${H.hx}" ry="${H.hy}" transform="rotate(${H.hole} ${x} ${y})" fill="${paper}"/>`;
     }
-    return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${open ? 'var(--paper,#fff)' : col}" stroke="${col}" stroke-width="${open ? 2 : 1}"/>`;
+    return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${col}" stroke="${col}" stroke-width="1"/>`;
   }
   function flag(sx, sy, up, n, col) {
     let s = '';
@@ -1182,7 +1190,7 @@ const Notation = (() => {
     return `<svg class="keys" viewBox="0 0 ${wx + 2} ${H + 3}" width="${(wx + 2) * (o.scale || 1)}" height="${(H + 3) * (o.scale || 1)}">${s}</svg>`;
   }
 
-  return { staff, symbol, keyboard, parse, diat, midi, fromDiat, letter, BOTTOM, LETTERS };
+  return { staff, symbol, keyboard, parse, diat, midi, fromDiat, letter, BOTTOM, LETTERS, HEADS };
 })();
 
 </script>
@@ -1556,7 +1564,19 @@ const Content = (() => {
     if (o.end) out.push({ fin: 1 });
     return out;
   }
-  const rStaff = (bar, o = {}) => N.staff(Object.assign({ clef: 'perc', time: o.time, notes: rNotes(bar, o), scale: o.scale || 0.9 }));
+  // A rhythm on a stave. On a phone, rhythms longer than one bar put each bar on its own line,
+  // so the notes stay big enough to tell minims from crotchets.
+  const rStaff = (bar, o = {}) => {
+    const per = o.barEvery || (o.time ? o.time[0] * 4 / o.time[1] : 0), total = bar.reduce((a, x) => a + (x.d || x), 0);
+    if (typeof window !== 'undefined' && window.innerWidth < 600 && per && total > per + 1e-6) {
+      const groups = []; let s = 0, cur = [];
+      bar.forEach(x => { cur.push(x); s += x.d || x; if (Math.abs(s / per - Math.round(s / per)) < 1e-6) { groups.push(cur); cur = []; } });
+      if (cur.length) groups.push(cur);
+      return `<div class="stave-stack">${groups.map((g, i) => N.staff({ clef: 'perc', time: i === 0 ? o.time : null, scale: o.scale || 0.9,
+        notes: rNotes(g, Object.assign({}, o, { barEvery: 0, end: i === groups.length - 1 ? o.end : false })).concat(i < groups.length - 1 ? [{ bar: 1 }] : []) })).join('')}</div>`;
+    }
+    return N.staff(Object.assign({ clef: 'perc', time: o.time, notes: rNotes(bar, o), scale: o.scale || 0.9 }));
+  };
 
   function randBar(total = 4, vals = [1, 1, 1, 2, 2, 3, 4]) {
     let left = total; const out = [];

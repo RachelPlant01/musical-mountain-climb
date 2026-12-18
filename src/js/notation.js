@@ -26,12 +26,16 @@ const Notation = (() => {
   function yOf(idx, clef) { return 80 - (idx - BOTTOM[clef]) * 5; }
 
   /* ---------- small glyph helpers ---------- */
+  // Note heads. Hollow heads (minims, semibreves) have a thin outline and a big white hole,
+  // so they still look hollow when the music is drawn small on a phone. Sizes are in HEADS.
+  const HEADS = { minim: { rx: 7.2, ry: 5.4, hx: 6.0, hy: 4.2, tilt: -15, hole: -15 }, semibreve: { rx: 8.6, ry: 5.8, hx: 6.0, hy: 4.1, hole: 25 } };
   function head(x, y, d, col) {
-    const open = d >= 2;
-    if (d >= 4) {
-      return `<ellipse cx="${x}" cy="${y}" rx="7.4" ry="4.7" fill="none" stroke="${col}" stroke-width="2.6" transform="rotate(-12 ${x} ${y})"/>`;
+    const paper = 'var(--paper,#fff)';
+    if (d >= 2) {
+      const H = d >= 4 ? HEADS.semibreve : HEADS.minim, t = H.tilt ? ` transform="rotate(${H.tilt} ${x} ${y})"` : '';
+      return `<ellipse cx="${x}" cy="${y}" rx="${H.rx}" ry="${H.ry}"${t} fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="${H.hx}" ry="${H.hy}" transform="rotate(${H.hole} ${x} ${y})" fill="${paper}"/>`;
     }
-    return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${open ? 'var(--paper,#fff)' : col}" stroke="${col}" stroke-width="${open ? 2 : 1}"/>`;
+    return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.5" transform="rotate(-20 ${x} ${y})" fill="${col}" stroke="${col}" stroke-width="1"/>`;
   }
   function flag(sx, sy, up, n, col) {
     let s = '';
@@ -306,5 +310,5 @@ const Notation = (() => {
     return `<svg class="keys" viewBox="0 0 ${wx + 2} ${H + 3}" width="${(wx + 2) * (o.scale || 1)}" height="${(H + 3) * (o.scale || 1)}">${s}</svg>`;
   }
 
-  return { staff, symbol, keyboard, parse, diat, midi, fromDiat, letter, BOTTOM, LETTERS };
+  return { staff, symbol, keyboard, parse, diat, midi, fromDiat, letter, BOTTOM, LETTERS, HEADS };
 })();

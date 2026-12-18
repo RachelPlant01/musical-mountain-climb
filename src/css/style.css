@@ -460,3 +460,7 @@ a.kit{text-decoration:none;color:inherit}
 /* staves always fit the screen (they shrink on phones) */
 svg.stave{max-width:100%;height:auto}
 @media (max-width:640px){.stage-top{flex-wrap:wrap}.tnav{margin-left:0;width:100%}.tnav select{flex:1 1 140px;max-width:100%;min-width:0}}
+.stave-stack{display:flex;flex-direction:column;align-items:center;gap:0}
+.stave-stack svg.stave{display:block}
+/* on phones, answers that show music get the full width so note heads stay clear */
+@media(max-width:620px){.opts:has(svg.stave){grid-template-columns:1fr}}

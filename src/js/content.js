@@ -63,7 +63,19 @@ const Content = (() => {
     if (o.end) out.push({ fin: 1 });
     return out;
   }
-  const rStaff = (bar, o = {}) => N.staff(Object.assign({ clef: 'perc', time: o.time, notes: rNotes(bar, o), scale: o.scale || 0.9 }));
+  // A rhythm on a stave. On a phone, rhythms longer than one bar put each bar on its own line,
+  // so the notes stay big enough to tell minims from crotchets.
+  const rStaff = (bar, o = {}) => {
+    const per = o.barEvery || (o.time ? o.time[0] * 4 / o.time[1] : 0), total = bar.reduce((a, x) => a + (x.d || x), 0);
+    if (typeof window !== 'undefined' && window.innerWidth < 600 && per && total > per + 1e-6) {
+      const groups = []; let s = 0, cur = [];
+      bar.forEach(x => { cur.push(x); s += x.d || x; if (Math.abs(s / per - Math.round(s / per)) < 1e-6) { groups.push(cur); cur = []; } });
+      if (cur.length) groups.push(cur);
+      return `<div class="stave-stack">${groups.map((g, i) => N.staff({ clef: 'perc', time: i === 0 ? o.time : null, scale: o.scale || 0.9,
+        notes: rNotes(g, Object.assign({}, o, { barEvery: 0, end: i === groups.length - 1 ? o.end : false })).concat(i < groups.length - 1 ? [{ bar: 1 }] : []) })).join('')}</div>`;
+    }
+    return N.staff(Object.assign({ clef: 'perc', time: o.time, notes: rNotes(bar, o), scale: o.scale || 0.9 }));
+  };
 
   function randBar(total = 4, vals = [1, 1, 1, 2, 2, 3, 4]) {
     let left = total; const out = [];
