@@ -510,6 +510,8 @@ svg.stave{max-width:100%;height:auto}
 .nv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .nv{text-align:center;background:#f8f9fb;border-radius:12px;padding:6px}.nv b,.nv small{display:block}
 
+.bk-band{font-weight:700;display:flex;align-items:center;gap:6px}
+
 </style>
 </head>
 <body>
@@ -896,7 +898,7 @@ const Sound = (() => {
   }
 
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }
@@ -3688,7 +3690,7 @@ const Trails = (() => {
       { id: 'ex14', name: 'Ex. 14', m: 'B4q A4q G4q A4q|B4q B4q B4h|A4q A4q A4h|B4q D5q D5h|B4q A4q G4q A4q|B4q B4q B4h|A4q A4q B4q A4q|G4w' },
       { id: 'ex15', name: 'Ex. 15', m: 'B4q D5q D5q D5q|B4q C5q C5q C5q|A4q B4q B4q B4q|A4q G4h G4q|C5q C5q C5q G4q|A4q A4q G4h' },
       { id: 'ex16', name: 'Ex. 16', m: 'G4h D5h|G4h D5h|G4h D5h|G4w' }
-    ], key: 'F4'
+    ], key: 'F4', tonic: 'G4'
   };
   const BOOK_BR = {
     title: 'Brass', notes: [
@@ -3708,7 +3710,7 @@ const Trails = (() => {
       { id: 'ex14', name: 'Ex. 14', m: 'E4q D4q C4q D4q|E4q E4q E4h|D4q D4q D4h|E4q G4q G4h|E4q D4q C4q D4q|E4q E4q E4h|D4q D4q E4q D4q|C4w' },
       { id: 'ex15', name: 'Ex. 15', m: 'C4q G4q G4q G4q|E4q F4q F4q F4q|D4q E4q E4q E4q|D4q C4h C4q|F4q F4q F4q C4q|D4q D4q C4h' },
       { id: 'ex16', name: 'Ex. 16', m: 'C4h G4h|C4h G4h|C4h G4h|C4w' }
-    ], key: 'C4'
+    ], key: 'C4', tonic: 'C4'
   };
   const MIDI_NAME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const shiftP = (p, by) => { const m = N.midi(p) + by; return MIDI_NAME[m % 12] + (Math.floor(m / 12) - 1); };
@@ -3735,7 +3737,7 @@ const Trails = (() => {
       }));
       return { id: e.id, name: e.name, title: e.title, cap, bars, labels: e.labels && b.shift ? null : e.labels };
     });
-    return Object.assign({ key, ex, keyNote: conv(b.base.key) }, b);
+    return Object.assign({ key, ex, keyNote: conv(b.base.key), tonic: conv(b.base.tonic) }, b);
   }
   const bookKeyNow = () => BOOK_OF[A.S.myInst] || null;
   // Lay an exercise out to fill the width it has (W, in pixels): as few lines as possible, bars stretched to fill each line.
@@ -3780,22 +3782,64 @@ const Trails = (() => {
       ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
   }
   let bookTempo = 70, bookShow = null;
+  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band' };
   function bookT(b) {   // sounding pitch: their own instrument if this is their book
     const i = A.S.myInst;
     if (BOOK_OF[i] === b.key && i === 'my-sax') return A.S.saxType === 'tenor' ? 14 : 9;
     return b.T;
   }
-  function playEx(b, e, btn) {
+  /* ---- The backing band: chords worked out from the tune, a bouncy bass, chord "chips", soft drums,
+     and a little glockenspiel answer in the bars where the pupil rests. Everything at concert pitch. ---- */
+  const BK_CH = { I: [0, 4, 7], IV: [5, 9, 0], V: [7, 11, 2], vi: [9, 0, 4] }, PREF = ['I', 'V', 'IV', 'vi'];
+  function backing(b, e, beat, start, T) {
+    const home = ((N.midi(b.tonic) - T) % 12 + 12) % 12;          // the key (concert pitch)
+    const halves = [];                                             // a chord every half bar (2 beats)
+    e.bars.forEach(bar => {
+      const h = [[], []]; let t = 0;
+      bar.forEach(n => { if (!n.rest) { const pc = ((N.midi(n.p) - T - home) % 12 + 12) % 12; for (let k = 0; k < 2; k++) { const a = Math.max(t, k * 2), z = Math.min(t + n.d, k * 2 + 2); if (z > a) h[k].push([pc, z - a]); } } t += n.d; });
+      halves.push(h[0], h[1]);
+    });
+    const pick = notes => {
+      let best = null, bs = -1e9;
+      PREF.forEach((c, i) => { const sc = notes.reduce((s, [pc, d]) => s + (BK_CH[c].includes(pc) ? d : -d), 0) - i * 0.01; if (sc > bs) { bs = sc; best = c; } });
+      return best;
+    };
+    let ch = halves.map(h => h.length ? pick(h) : null);
+    // bars of rest: lead back to the next chord with "V → I" movement, so the band keeps going
+    for (let i = ch.length - 1; i >= 0; i--) if (!ch[i]) { const next = ch.slice(i + 1).find(Boolean) || 'I'; ch[i] = next === 'I' ? (i % 2 ? 'V' : 'IV') : 'I'; }
+    const n = ch.length; ch[n - 1] = 'I'; ch[n - 2] = ch[n - 2] === 'V' ? 'V' : (halves[n - 2].length ? ch[n - 2] : 'I');
+    const at = beats => start + beats * beat;
+    const bassOf = c => { const r = (home + BK_CH[c][0]) % 12; return 40 + ((r - 4 + 12) % 12); };   // E2…D#3
+    const triad = c => BK_CH[c].map(x => { let m = 55 + ((home + x - 7 + 12) % 12); return m; }).sort((x, y) => x - y);  // G3…F#4
+    const restBar = e.bars.map(bar => bar.every(x => x.rest));
+    ch.forEach((c, i) => {
+      const s = i * 2, last = i === n - 1, root = bassOf(c), fifth = root + 7 > 52 ? root - 5 : root + 7;
+      if (last) {          // the ending: "PAM!"
+        Sound.voice(root, at(s), beat * 2.2, 'lowbrass', 0.22); triad(c).forEach(m => Sound.voice(m, at(s), beat * 2.2, 'brass', 0.06));
+        Sound.drum('kick', at(s), 0.4); Sound.drum('cymbal', at(s), 0.35); return;
+      }
+      Sound.voice(root, at(s), beat * 0.45, 'lowbrass', 0.2);           // oom …
+      Sound.voice(fifth, at(s + 1), beat * 0.45, 'lowbrass', 0.17);     // … oom
+      [0.5, 1.5].forEach(o => triad(c).forEach(m => Sound.voice(m, at(s + o), beat * 0.2, 'brass', 0.045)));   // chips on the off-beats
+      Sound.drum('kick', at(s), 0.32); Sound.drum('snare', at(s + 1), 0.16);
+      [0, 0.5, 1, 1.5].forEach(o => Sound.drum('hat', at(s + o), o % 1 ? 0.1 : 0.16));
+      // a glockenspiel answer while the pupil rests
+      if (restBar[Math.floor(i / 2)]) triad(c).concat(triad(c)[0] + 12).forEach((m, k) => Sound.voice(m + 12, at(s + k * 0.5), beat * 0.5, 'mallet', 0.13));
+    });
+  }
+  function resetBtns() { document.querySelectorAll('[data-bplay]').forEach(x => { x.classList.remove('on'); x.textContent = BTN[x.dataset.mode]; }); }
+  function playEx(b, e, btn, band) {
     Sound.unlock();
     const beat = 60 / bookTempo, T = bookT(b), count = 4 * beat;
     const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
     const len = Sound.parts([line], bookTempo, { delay: count });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < 4; i++) Sound.tick(i * beat, i === 0, 0.5);              // count-in: 1 2 3 4
-    for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % 4 === 0, 0.12);   // quiet beat to play along with
-    document.querySelectorAll('[data-bplay]').forEach(x => x.classList.remove('on'));
+    if (band) backing(b, e, beat, count, T);
+    else for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % 4 === 0, 0.12);   // quiet beat to play along with
+    resetBtns();
     btn.classList.add('on'); btn.textContent = '■ Stop';
-    clearTimeout(playEx.t); playEx.t = setTimeout(() => { btn.classList.remove('on'); btn.textContent = '▶ Count in & play'; }, (len + 0.3) * 1000);
+    clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
   }
   function bookView(lid) {
     if (lid !== 'l1') return A.go('#map');
@@ -3810,7 +3854,7 @@ const Trails = (() => {
       <div class="card book-head">
         <h2>📖 ${b ? esc(b.title) : 'Level 1 book'}</h2>
         ${b ? `<p class="muted">${esc(b.who)} · ${b.ex.length} exercises · all in 4/4 time</p>
-          <p>Press <b>▶ Count in &amp; play</b> to hear each exercise. You'll hear four clicks first (<b>1 2 3 4</b>), then the tune with a quiet beat – play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}! Tick each one when you can play it.</p>
+          <p><b>▶ Hear the tune</b> plays the tune on its own, so you can hear exactly what to play. When you're ready, try <b>🥁 Play with the band</b> – the tune with a fun backing band. Both start with four clicks (<b>1 2 3 4</b>). Play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}, and tick each one when you can play it.</p>
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
         : `<p>There isn't a Level 1 book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
@@ -3823,7 +3867,7 @@ const Trails = (() => {
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
           <div class="bx-head"><span class="bx-no">${esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
-          <div class="bx-btns"><button class="btn" data-bplay="${e.id}">▶ Count in &amp; play</button>
+          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
         </div>`).join('') + `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>` : ''}`;
     A.bindGo();
@@ -3835,8 +3879,8 @@ const Trails = (() => {
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
     $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${esc(e.name)}${e.title ? ' – ' + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`);
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
-      if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); btn.classList.remove('on'); btn.textContent = '▶ Count in & play'; return; }
-      playEx(b, b.ex.find(e => e.id === btn.dataset.bplay), btn);
+      if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
+      playEx(b, b.ex.find(e => e.id === btn.dataset.bplay), btn, btn.dataset.mode === 'band');
     });
     document.querySelectorAll('[data-bdone]').forEach(cb => cb.onchange = () => {
       S.book[key] = S.book[key] || {}; S.book[key][cb.dataset.bdone] = cb.checked; A.save();

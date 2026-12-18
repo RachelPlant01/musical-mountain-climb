@@ -491,3 +491,5 @@ svg.stave{max-width:100%;height:auto}
 .bx-tick{font-weight:700}
 .nv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .nv{text-align:center;background:#f8f9fb;border-radius:12px;padding:6px}.nv b,.nv small{display:block}
+
+.bk-band{font-weight:700;display:flex;align-items:center;gap:6px}

@@ -314,7 +314,7 @@ const Sound = (() => {
   }
 
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }
