@@ -283,6 +283,10 @@
               <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="when">${L.when}</span><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
               <div class="route-chips">${(L.route || []).map(r => `<span>${esc(r)}</span>`).join('')}</div>
               <div class="camps">
+                ${L.n === 1 ? (() => { const bp = Trails.bookProgress(); return `<button class="camp-row book ${bp && bp.n === bp.of ? 'done' : ''}" data-go="#book/l1">
+                  <span class="cr-icon">📖</span>
+                  <span class="cr-main"><b>${bp ? esc(bp.title) : 'Level 1 book'}</b><small>The exercises to play on your instrument – hear each one, then play along.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}</small>${bp ? `<span class="mini-rope"><i style="width:${Math.round(bp.n / bp.of * 100)}%"></i></span>` : ''}</span>
+                  <span class="cr-tag practical">Practical</span></button>`; })() : ''}
                 ${L.stages.map(s => {
                   const r = S.stages[s.id], open = stageOpen(s), done = mastered(s.id);
                   const pct = Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100));
@@ -294,12 +298,12 @@
                 }).join('')}
                 <button class="camp-row check ${checkPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
                   <span class="cr-icon">${checkPassed(L.n) ? '✅' : checkOpen(L) ? '🏁' : '🔒'}</span>
-                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                  <span class="cr-main"><b>Checkpoint: Level ${L.n} test</b><small>10 questions from this level, no help – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
                   <span class="cr-tag test">Test</span>
                 </button>
                 ${(() => { const so = signOff(S, L.n); return `<button class="camp-row signoff ${so.practical && so.perf ? 'done' : ''}" data-go="#log">
                   <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫'}</span>
-                  <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
+                  <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Level ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
                   <span class="cr-tag practical">Practical</span></button>`; })()}
                 <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small>
                   <div class="st-bonus">🪙 <b>Double coins</b> on side trails · ${Trails.list(L.n).filter(t => t.done).length}/${Trails.list(L.n).length} done · ${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</div></div>
@@ -511,7 +515,7 @@
     if (!checkOpen(L)) return go('#map');
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>${TEACHER ? teacherNav(L.stages[L.stages.length - 1].id).replace('selected', '').replace(`value="#check/${L.id}"`, `value="#check/${L.id}" selected`) : ''}</div>
-      <div class="stage-head card"><div><h2>🏁 Checkpoint: Unit ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
+      <div class="stage-head card"><div><h2>🏁 Checkpoint: Level ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
       <div class="reward ${levelPassed(L.n) ? 'got' : ''}"><span class="gear-big">${L.gear.e}</span><small>${esc(L.gear.tag)}</small><b>${esc(L.gear.n)}</b></div></div>
       <div class="qcard card" id="qcard"><p>Ready? Find a quiet spot${L.stages.some(s => s.kind !== 'theory') ? ' and turn your sound on (headphones help)' : ''}.</p><button class="btn primary big" id="startcp">Start the checkpoint</button></div>`;
     bindGo(); bindJump();
@@ -547,7 +551,7 @@
         const so = signOff(S, L.n);
         modal(`<div class="gear-pop">🏁</div><h2>${score}/10 – Checkpoint passed!</h2>${cpCoins ? `<p class="coin-win">+${cpCoins} 🪙 coins</p>` : ''}
           <p>To finish <b>${esc(L.name)}</b> you also need your teacher to sign off:</p>
-          <ul class="todo"><li>${so.practical ? '✅' : '⬜'} Your <b>practical Unit ${L.n} test</b></li><li>${so.perf ? '✅' : '⬜'} Your <b>performance</b></li></ul>
+          <ul class="todo"><li>${so.practical ? '✅' : '⬜'} Your <b>practical Level ${L.n} test</b></li><li>${so.perf ? '✅' : '⬜'} Your <b>performance</b></li></ul>
           <p>Then you’ll earn the <b>${esc(L.gear.n)}</b>, your concert picture${L.badge ? ', ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and the trail to <b>' + esc(levelOf(L.n + 1).name) + '</b>' : ''}.</p>`,
           [{ label: '📓 Go to my logbook', primary: true, run: () => go('#log') }, { label: 'Back to the mountain', run: () => go('#map') }]);
       }

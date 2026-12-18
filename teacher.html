@@ -495,6 +495,21 @@ svg.stave{max-width:100%;height:auto}
 .play-it ul{margin:0;padding-left:20px}
 .play-it li{margin:3px 0}
 
+/* Level 1 books */
+.book-head .book-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+.book-head select{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid #ccd;max-width:100%}
+.book-bar{display:flex;align-items:center;gap:10px}.book-bar .mini-rope{flex:1;max-width:260px}
+.book-ex{padding-bottom:10px}.book-ex.done{border-left:6px solid #2f9e44}
+.bx-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:4px}
+.bx-no{border:1.5px solid #1d2a4d;padding:0 6px;font-family:Georgia,serif;font-size:15px}
+.bx-title{font-family:Georgia,serif;font-style:italic;font-size:17px}.bx-cap{font-family:Georgia,serif;color:#444}
+.bx-music .lbl{font-style:italic;font-family:Georgia,serif;font-size:14px;fill:#222}
+.bx-btns{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:6px}
+.bx-btns .btn.on{background:#ffe3e3;border-color:#fa5252}
+.bx-tick{font-weight:700}
+.nv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.nv{text-align:center;background:#f8f9fb;border-radius:12px;padding:6px}.nv b,.nv small{display:block}
+
 </style>
 </head>
 <body>
@@ -3511,7 +3526,7 @@ const Trails = (() => {
     const stamp = (title, st, extra) => st ? `<div class="tstamp"><span>${title}</span><b>${niceDate(st.date)}</b><small>Teacher: ${esc(st.by)}${extra ? ' · ' + esc(extra) : ''}</small></div>` : '';
     const parts = `<div class="so-parts"><span>${cp ? '✅' : '⬜'} App checkpoint (theory &amp; aural)</span><span>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test – signed by teacher</span><span>${so.perf ? '✅' : '⬜'} Performance – confirmed by teacher</span></div>`;
     return `<div class="signoff-box" id="stamp-${lid}"><h4>👩‍🏫 Level ${L.n} sign-off</h4>${parts}
-      <div class="stamps">${stamp(`PRACTICAL UNIT ${L.n} TEST PASSED`, so.practical)}${stamp('PERFORMANCE COMPLETED', so.perf, so.perf && so.perf.what)}</div>
+      <div class="stamps">${stamp(`PRACTICAL LEVEL ${L.n} TEST PASSED`, so.practical)}${stamp('PERFORMANCE COMPLETED', so.perf, so.perf && so.perf.what)}</div>
       ${A.levelPassed(L.n) ? `<p class="good"><b>Level ${L.n} complete!</b></p>` : so.practical && so.perf ? '' : `<button class="btn ghost small" data-stamp="${lid}">👩‍🏫 Teacher: sign off</button>`}</div>`;
   }
   function bindStamps(refresh) {
@@ -3521,7 +3536,7 @@ const Trails = (() => {
       const v = { by: '', code: '', practical: !!so.practical, perf: !!so.perf, what: PERF[lid][0] };
       A.modal(`<h2>👩‍🏫 Level ${L.n} sign-off</h2>
         <p>For your <b>teacher</b> to fill in. Level ${L.n} (${esc(L.name)}) is complete when the app checkpoint, the practical test and the performance are all done.</p>
-        <label class="chk"><input type="checkbox" id="ts-prac" ${so.practical ? 'checked disabled' : ''}> Practical Unit ${L.n} test passed${so.practical ? ` <small>(signed ${niceDate(so.practical.date)})</small>` : ''}</label>
+        <label class="chk"><input type="checkbox" id="ts-prac" ${so.practical ? 'checked disabled' : ''}> Practical Level ${L.n} test passed${so.practical ? ` <small>(signed ${niceDate(so.practical.date)})</small>` : ''}</label>
         <label class="chk"><input type="checkbox" id="ts-perf" ${so.perf ? 'checked disabled' : ''}> Performance completed${so.perf ? ` <small>(signed ${niceDate(so.perf.date)})</small>` : ''}</label>
         ${so.perf ? '' : `<label>Which performance? <select id="ts-what">${PERF[lid].map(t => `<option>${esc(t)}</option>`).join('')}<option>Another performance</option></select></label>`}
         <label>Teacher’s name or initials <input id="ts-by" maxlength="30" placeholder="e.g. Mr M"></label>
@@ -3641,9 +3656,9 @@ const Trails = (() => {
         return `<div class="sec" style="--c:${L.colour}"><h2>Level ${L.n}: ${L.name} <small>(${L.when}) · Gear: ${L.gear.n}</small></h2>
           <div class="grid"><div><h3>On my instrument</h3>${prac}</div><div><h3>Theory &amp; aural camps</h3>${camps}</div>
           <div><h3>Side trails</h3>${side}</div><div><h3>Performance</h3>${perfs}</div></div>
-          <p class="tick">${tick(cp && cp.passed)} <b>Unit ${L.n} test</b>${cp ? ` – best ${cp.best}/10` : ''}${L.badge ? ` &nbsp; ${tick(cp && cp.passed)} <b>${esc(L.badgeText)}</b>` : ''}</p>
+          <p class="tick">${tick(cp && cp.passed)} <b>Level ${L.n} test</b>${cp ? ` – best ${cp.best}/10` : ''}${L.badge ? ` &nbsp; ${tick(cp && cp.passed)} <b>${esc(L.badgeText)}</b>` : ''}</p>
           ${c && c.notes && c.notes.length ? `<h3>My composition: ${esc(c.title || 'Untitled')}</h3>${scoreSVG(L.id, { print: true })}` : ''}
-          <p>${(() => { const so = A.signOff(L.n); return (so.practical ? `<span class="stamp">PRACTICAL UNIT ${L.n} TEST PASSED – ${niceDate(so.practical.date)} – Teacher: ${esc(so.practical.by)}</span>` : `PRACTICAL UNIT ${L.n} TEST PASSED — Date: ____/____/______ &nbsp; Teacher: ________________`) + '<br><br>' +
+          <p>${(() => { const so = A.signOff(L.n); return (so.practical ? `<span class="stamp">PRACTICAL LEVEL ${L.n} TEST PASSED – ${niceDate(so.practical.date)} – Teacher: ${esc(so.practical.by)}</span>` : `PRACTICAL LEVEL ${L.n} TEST PASSED — Date: ____/____/______ &nbsp; Teacher: ________________`) + '<br><br>' +
             (so.perf ? `<span class="stamp">PERFORMANCE COMPLETED – ${niceDate(so.perf.date)} – Teacher: ${esc(so.perf.by)}</span>` : `PERFORMANCE COMPLETED — Date: ____/____/______ &nbsp; Teacher: ________________`); })()}</p>
           <p class="tick">${tick(A.levelPassed(L.n))} <b>LEVEL ${L.n} COMPLETE</b> (checkpoint + practical test + performance)</p></div>`;
       }).join('')}
@@ -3653,11 +3668,171 @@ const Trails = (() => {
     printWin('My Musical Mountain Climb logbook', body);
   }
 
+  /* ================= LEVEL 1 BOOKS (the practical exercises, from Rachel's & the teacher's Unit 1 sheets) =================
+     Notes are written pitch. "B4w" = B4 semibreve, "h" minim, "q" crotchet; "-w" etc. = rest; "|" = barline. */
+  const BOOK_WW = {
+    title: 'Woodwind', notes: [
+      { id: 'ex1', name: 'Ex. 1', cap: 'The note B', m: 'B4w|-w|B4w|-w|B4w|-w|B4w|-w' },
+      { id: 'ex2', name: 'Ex. 2', cap: 'The note A', m: 'A4w|-w|A4w|-w|A4w|-w|A4w' },
+      { id: 'ex3', name: 'Ex. 3', cap: 'The note G', m: 'G4w|-w|G4w|-w|G4w|-w|G4w' },
+      { id: 'ex4', name: 'Ex. 4', m: 'G4w|-w|B4w|-w|A4w|-w|G4w' },
+      { id: 'ex5', name: 'Ex. 5', m: 'B4w|-w|A4w|-w|G4w|-w|G4w' },
+      { id: 'ex6', name: 'Ex. 6', m: 'G4h G4h|-w|A4h A4h|-w|B4h B4h|-w|G4h G4h' },
+      { id: 'ex7', name: 'Ex. 7', m: 'G4h A4h|B4h A4h|G4w|G4h A4h|B4h A4h|G4w' },
+      { id: 'ex8', name: 'Ex. 8', m: 'G4q G4q G4q G4q|-w|A4q A4q A4q A4q|-w|B4q B4q B4q B4q|G4w' },
+      { id: 'ex9', name: 'Ex. 9', title: 'Hot Cross Buns', m: 'B4h A4h|G4w|B4h A4h|G4w|G4q G4q G4q G4q|A4q A4q A4q A4q|B4h A4h|G4w' },
+      { id: 'ex10', name: 'Ex. 10', m: 'G4q G4q G4q A4q|B4h A4h|G4q B4q A4q A4q|G4w|G4q G4q G4q A4q|B4h A4h|G4q B4q A4q A4q|G4w' },
+      { id: 'ex11', name: 'Ex. 11', cap: 'The note C', m: 'C5w' },
+      { id: 'ex12', name: 'Ex. 12', title: 'CBB’s', m: 'C5h B4h|C5q B4q C5h|C5q B4q A4q B4q|C5w|C5h B4h|C5q B4q A4h|G4q G4q A4q B4q|C5h C5h' },
+      { id: 'ex13', name: 'Ex. 13', cap: 'The notes D and B♭', m: 'D5w|Bb4w', labels: ['D', 'B♭'] },
+      { id: 'ex14', name: 'Ex. 14', m: 'D5q C5q Bb4q C5q|D5q D5q D5h|C5q C5q C5h|D5q F5q F5h|D5q C5q Bb4q C5q|D5q D5q D5h|C5q C5q D5q C5q|Bb4w' },
+      { id: 'eb', name: 'New note', cap: 'The note E♭', m: 'Eb5w', labels: ['E♭'] },
+      { id: 'ex15', name: 'Ex. 15', m: 'Bb4q F5q F5q F5q|D5q Eb5q Eb5q Eb5q|C5q D5q D5q D5q|C5q Bb4h Bb4q|Eb5q Eb5q Eb5q Bb4q|C5q C5q Bb4h' },
+      { id: 'ex16', name: 'Ex. 16', m: 'Bb4h F5h|Bb4h F5h|Bb4h F5h|Bb4w' }
+    ], key: 'F4'
+  };
+  const BOOK_BR = {
+    title: 'Brass', notes: [
+      { id: 'ex1', name: 'Ex. 1', cap: 'The note C', v: 'valves (0)', m: 'C4w|-w|C4w|-w|C4w|-w|C4w|-w' },
+      { id: 'ex2', name: 'Ex. 2', cap: 'The note D', v: 'valves (1 & 3)', m: 'D4w|-w|D4w|-w|D4w|-w|D4w' },
+      { id: 'ex3', name: 'Ex. 3', cap: 'The note E', v: 'valves (1 & 2)', m: 'E4w|-w|E4w|-w|E4w|-w|E4w' },
+      { id: 'ex4', name: 'Ex. 4', m: 'C4w|-w|E4w|-w|D4w|-w|C4w' },
+      { id: 'ex5', name: 'Ex. 5', m: 'E4w|-w|D4w|-w|C4w|-w|C4w' },
+      { id: 'ex6', name: 'Ex. 6', m: 'C4h C4h|-w|D4h D4h|-w|E4h E4h|-w|C4h C4h' },
+      { id: 'ex7', name: 'Ex. 7', m: 'C4h D4h|E4h D4h|C4w|C4h D4h|E4h D4h|C4w' },
+      { id: 'ex8', name: 'Ex. 8', m: 'C4q C4q C4q C4q|-w|D4q D4q D4q D4q|-w|E4q E4q E4q E4q|C4w' },
+      { id: 'ex9', name: 'Ex. 9', title: 'Hot Cross Buns', m: 'E4h D4h|C4w|E4h D4h|C4w|C4q C4q C4q C4q|D4q D4q D4q D4q|E4h D4h|C4w' },
+      { id: 'ex10', name: 'Ex. 10', m: 'C4q C4q C4q D4q|E4h D4h|C4q E4q D4q D4q|C4w|C4q C4q C4q D4q|E4h D4h|C4q E4q D4q D4q|C4w' },
+      { id: 'ex11', name: 'Ex. 11', cap: 'The note F', v: '1st valve', m: 'F4w' },
+      { id: 'ex12', name: 'Ex. 12', m: 'F4h E4h|F4q E4q F4h|F4q E4q D4q E4q|F4w|F4h E4h|F4q E4q D4h|C4q C4q D4q E4q|F4h F4h' },
+      { id: 'ex13', name: 'Ex. 13', cap: 'The note G', v: 'no valves', m: 'G4w' },
+      { id: 'ex14', name: 'Ex. 14', m: 'E4q D4q C4q D4q|E4q E4q E4h|D4q D4q D4h|E4q G4q G4h|E4q D4q C4q D4q|E4q E4q E4h|D4q D4q E4q D4q|C4w' },
+      { id: 'ex15', name: 'Ex. 15', m: 'C4q G4q G4q G4q|E4q F4q F4q F4q|D4q E4q E4q E4q|D4q C4h C4q|F4q F4q F4q C4q|D4q D4q C4h' },
+      { id: 'ex16', name: 'Ex. 16', m: 'C4h G4h|C4h G4h|C4h G4h|C4w' }
+    ], key: 'C4'
+  };
+  const MIDI_NAME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const shiftP = (p, by) => { const m = N.midi(p) + by; return MIDI_NAME[m % 12] + (Math.floor(m / 12) - 1); };
+  const nice = s => s.replace(/Bb/g, 'B♭').replace(/Eb/g, 'E♭');
+  // Each instrument's book: which music, its clef, written→concert (T), the title, and whether to show valve numbers
+  const BOOKS = {
+    woodwind: { base: BOOK_WW, title: 'Level 1 Woodwind', who: 'Flute and E♭ saxophone', clef: 'treble', T: 0 },
+    brass: { base: BOOK_BR, title: 'Level 1 Brass', who: 'Trumpet', clef: 'treble', T: 2, valves: true },
+    clarinet: { base: BOOK_BR, title: 'Level 1 Clarinet', who: 'Clarinet', clef: 'treble', T: 2 },
+    horn: { base: BOOK_BR, title: 'Level 1 Horn', who: 'Horn in F', clef: 'treble', T: 7 },
+    low: { base: BOOK_BR, title: 'Level 1 Trombone & Tuba', who: 'Trombone and tuba (bass clef, concert pitch)', clef: 'bass', T: 0, shift: -14 },
+    tuned: { base: BOOK_WW, title: 'Level 1 Tuned Percussion', who: 'Glockenspiel and xylophone', clef: 'treble', T: 0 }
+  };
+  const BOOK_OF = { 'my-flute': 'woodwind', 'my-sax': 'woodwind', 'my-trumpet': 'brass', 'my-clarinet': 'clarinet', 'my-horn': 'horn', 'my-trombone': 'low', 'my-tuba': 'low', 'my-tuned': 'tuned' };
+  function bookFor(key) {
+    const b = BOOKS[key]; if (!b) return null;
+    const conv = p => b.shift ? shiftP(p, b.shift) : p;
+    const ex = b.base.notes.map(e => {
+      let cap = e.cap ? (b.shift ? 'The note' + (e.cap.includes('notes') ? 's ' : ' ') + nice([...new Set(e.m.split(/[|\s]+/).filter(t => t[0] !== '-').map(t => conv(t.slice(0, -1)).replace(/-?\d+$/, '')))].join(' and ')) : e.cap) : '';
+      if (cap && b.valves && e.v) cap += ' – ' + e.v;
+      const bars = e.m.split('|').map(bar => bar.trim().split(/\s+/).map(t => {
+        const d = { w: 4, h: 2, q: 1 }[t.slice(-1)], p = t.slice(0, -1);
+        return p === '-' ? { rest: true, d } : { p: conv(p), d };
+      }));
+      return { id: e.id, name: e.name, title: e.title, cap, bars, labels: e.labels && b.shift ? null : e.labels };
+    });
+    return Object.assign({ key, ex, keyNote: conv(b.base.key) }, b);
+  }
+  const bookKeyNow = () => BOOK_OF[A.S.myInst] || null;
+  const BOOK_W = 150;
+  function bookStave(b, e, o = {}) {
+    const per = !o.print && window.innerWidth < 640 ? 2 : 4, lines = [];
+    for (let i = 0; i < e.bars.length; i += per) lines.push([i, Math.min(i + per, e.bars.length)]);
+    let li = 0;
+    return lines.map(([a, z]) => {
+      const items = [];
+      for (let k = a; k < z; k++) {
+        e.bars[k].forEach((n, j) => items.push(n.rest ? { d: n.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w: Math.max(30, (BOOK_W - 14) * n.d / 4) }
+          : { p: n.p, acc: accOf(n.p), d: n.d, w: Math.max(30, (BOOK_W - 14) * n.d / 4), label: e.labels && k === 0 && j === 0 ? e.labels[0] : (e.labels && k === 1 && j === 0 ? e.labels[1] : undefined) }));
+        items.push(k === e.bars.length - 1 ? { fin: 1 } : { bar: 1 });
+      }
+      const svg = N.staff({ clef: b.clef, time: li++ === 0 ? [4, 4] : null, notes: items, scale: o.scale || 1, aria: `${e.name} ${e.title || ''}` });
+      return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
+    }).join('');
+  }
+  // the note-values key at the end of the book
+  function valuesKey(b) {
+    const n = b.keyNote, rp = b.clef === 'bass' ? 'D3' : 'B4';
+    const one = (it, name, cnt) => `<div class="nv"><div>${N.staff({ clef: b.clef, notes: [it], minWidth: 70, scale: 0.75 })}</div><b>${name}</b><small>${cnt}</small></div>`;
+    return `<div class="nv-grid">${one({ p: n, d: 4 }, 'semibreve', '4 counts')}${one({ p: n, d: 2 }, 'minim', '2 counts')}${one({ p: n, d: 1 }, 'crotchet', '1 count')}
+      ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
+  }
+  let bookTempo = 70, bookShow = null;
+  function bookT(b) {   // sounding pitch: their own instrument if this is their book
+    const i = A.S.myInst;
+    if (BOOK_OF[i] === b.key && i === 'my-sax') return A.S.saxType === 'tenor' ? 14 : 9;
+    return b.T;
+  }
+  function playEx(b, e, btn) {
+    Sound.unlock();
+    const beat = 60 / bookTempo, T = bookT(b), count = 4 * beat;
+    const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
+    const len = Sound.parts([line], bookTempo, { delay: count });
+    const beats = Math.round((len - count) / beat);
+    for (let i = 0; i < 4; i++) Sound.tick(i * beat, i === 0, 0.5);              // count-in: 1 2 3 4
+    for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % 4 === 0, 0.12);   // quiet beat to play along with
+    document.querySelectorAll('[data-bplay]').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on'); btn.textContent = '■ Stop';
+    clearTimeout(playEx.t); playEx.t = setTimeout(() => { btn.classList.remove('on'); btn.textContent = '▶ Count in & play'; }, (len + 0.3) * 1000);
+  }
+  function bookView(lid) {
+    if (lid !== 'l1') return A.go('#map');
+    const S = A.S; S.book = S.book || {};
+    const key = bookShow || bookKeyNow() || (A.TEACHER ? 'brass' : null);
+    const b = key && bookFor(key);
+    const done = (S.book[key] || {});
+    const n = b ? b.ex.filter(e => done[e.id]).length : 0;
+    const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
+      <div class="card book-head">
+        <h2>📖 ${b ? esc(b.title) : 'Level 1 book'}</h2>
+        ${b ? `<p class="muted">${esc(b.who)} · ${b.ex.length} exercises · all in 4/4 time</p>
+          <p>Press <b>▶ Count in &amp; play</b> to hear each exercise. You'll hear four clicks first (<b>1 2 3 4</b>), then the tune with a quiet beat – play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}! Tick each one when you can play it.</p>
+          <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
+        : `<p>There isn't a Level 1 book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
+        <div class="book-tools">
+          <label>Book: <select id="bk-which">${Object.entries(BOOKS).map(([k, x]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(x.title)}${k === bookKeyNow() ? ' (yours)' : ''}</option>`).join('')}${b ? '' : '<option selected disabled>Choose a book…</option>'}</select></label>
+          <label>Speed: <select id="bk-tempo">${[[56, 'Slow'], [70, 'Steady'], [88, 'Quicker']].map(([v, t]) => `<option value="${v}" ${v === bookTempo ? 'selected' : ''}>${t} (${v} beats a minute)</option>`).join('')}</select></label>
+          ${b ? '<button class="btn ghost" id="bk-print">🖨 Print this book</button>' : ''}
+        </div>
+      </div>
+      ${b ? b.ex.map(e => `
+        <div class="card book-ex ${done[e.id] ? 'done' : ''}">
+          <div class="bx-head"><span class="bx-no">${esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          <div class="bx-music">${bookStave(b, e)}</div>
+          <div class="bx-btns"><button class="btn" data-bplay="${e.id}">▶ Count in &amp; play</button>
+            <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
+        </div>`).join('') + `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>` : ''}`;
+    A.bindGo();
+    $('#bk-which').onchange = ev => { bookShow = ev.target.value; Sound.stop(); bookView(lid); };
+    $('#bk-tempo').onchange = ev => { bookTempo = +ev.target.value; };
+    if (!b) return;
+    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${esc(e.name)}${e.title ? ' – ' + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { print: true })}</div>`).join('')}<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`);
+    document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
+      if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); btn.classList.remove('on'); btn.textContent = '▶ Count in & play'; return; }
+      playEx(b, b.ex.find(e => e.id === btn.dataset.bplay), btn);
+    });
+    document.querySelectorAll('[data-bdone]').forEach(cb => cb.onchange = () => {
+      S.book[key] = S.book[key] || {}; S.book[key][cb.dataset.bdone] = cb.checked; A.save();
+      const all = b.ex.every(e => S.book[key][e.id]);
+      if (cb.checked && all) { A.celebrate(); A.modal(`<div class="gear-pop">📖</div><h2>Book finished!</h2><p>You can play every exercise in <b>${esc(b.title)}</b>. Play some for your teacher – they're good practice for your practical Level 1 test.</p>`, [{ label: 'Great!', primary: true, run: () => bookView(lid) }]); }
+      else bookView(lid);
+    });
+  }
+  const bookProgress = () => { const k = bookKeyNow(), b = k && bookFor(k); if (!b) return null; const d = (A.S.book || {})[k] || {}; return { title: b.title, n: b.ex.filter(e => d[e.id]).length, of: b.ex.length }; };
+
   /* ---------------- routing for the new screens ---------------- */
   function view(name, arg) {
     leave();
     if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
     if (name === 'practice') { practiceView(); return true; }
+    if (name === 'book') { bookView(arg); cleanup.push(() => clearTimeout(playEx.t)); return true; }
     if (name === 'trail') {
       if (arg === 'l1-clef') { clefView(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
@@ -3669,7 +3844,7 @@ const Trails = (() => {
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress };
 })();
 
 </script>
@@ -3959,6 +4134,10 @@ const Trails = (() => {
               <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="when">${L.when}</span><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
               <div class="route-chips">${(L.route || []).map(r => `<span>${esc(r)}</span>`).join('')}</div>
               <div class="camps">
+                ${L.n === 1 ? (() => { const bp = Trails.bookProgress(); return `<button class="camp-row book ${bp && bp.n === bp.of ? 'done' : ''}" data-go="#book/l1">
+                  <span class="cr-icon">📖</span>
+                  <span class="cr-main"><b>${bp ? esc(bp.title) : 'Level 1 book'}</b><small>The exercises to play on your instrument – hear each one, then play along.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}</small>${bp ? `<span class="mini-rope"><i style="width:${Math.round(bp.n / bp.of * 100)}%"></i></span>` : ''}</span>
+                  <span class="cr-tag practical">Practical</span></button>`; })() : ''}
                 ${L.stages.map(s => {
                   const r = S.stages[s.id], open = stageOpen(s), done = mastered(s.id);
                   const pct = Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100));
@@ -3970,12 +4149,12 @@ const Trails = (() => {
                 }).join('')}
                 <button class="camp-row check ${checkPassed(L.n) ? 'done' : ''}" ${checkOpen(L) ? `data-go="#check/${L.id}"` : 'disabled'}>
                   <span class="cr-icon">${checkPassed(L.n) ? '✅' : checkOpen(L) ? '🏁' : '🔒'}</span>
-                  <span class="cr-main"><b>Checkpoint: Unit ${L.n} test</b><small>10 questions from this level, no help – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
+                  <span class="cr-main"><b>Checkpoint: Level ${L.n} test</b><small>10 questions from this level, no help – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}</small></span>
                   <span class="cr-tag test">Test</span>
                 </button>
                 ${(() => { const so = signOff(S, L.n); return `<button class="camp-row signoff ${so.practical && so.perf ? 'done' : ''}" data-go="#log">
                   <span class="cr-icon">${levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫'}</span>
-                  <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Unit ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
+                  <span class="cr-main"><b>Teacher sign-off: practical test &amp; performance</b><small>${so.practical ? '✅' : '⬜'} Practical Level ${L.n} test passed · ${so.perf ? '✅' : '⬜'} Performance completed – your teacher stamps these in your Logbook. All three (with the checkpoint) earn the ${esc(L.gear.n)}${L.badge ? ' and ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and open ' + esc(levelOf(L.n + 1).name) : ''}.</small></span>
                   <span class="cr-tag practical">Practical</span></button>`; })()}
                 <div class="side-trails"><div class="st-head">🌲 <b>Side trails</b> <small>extra activities from your logbook – they don’t block the checkpoint</small>
                   <div class="st-bonus">🪙 <b>Double coins</b> on side trails · ${Trails.list(L.n).filter(t => t.done).length}/${Trails.list(L.n).length} done · ${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</div></div>
@@ -4187,7 +4366,7 @@ const Trails = (() => {
     if (!checkOpen(L)) return go('#map');
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name}</div>${TEACHER ? teacherNav(L.stages[L.stages.length - 1].id).replace('selected', '').replace(`value="#check/${L.id}"`, `value="#check/${L.id}" selected`) : ''}</div>
-      <div class="stage-head card"><div><h2>🏁 Checkpoint: Unit ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
+      <div class="stage-head card"><div><h2>🏁 Checkpoint: Level ${L.n} test</h2><p class="muted">10 questions from every camp on ${esc(L.name)}. No help on this one – you have trained for it! Score <b>8 or more</b> to earn the <b>${esc(L.gear.n)}</b>${L.badge ? ' and unlock <b>' + esc(L.badge) + '</b>' : ''}.</p></div>
       <div class="reward ${levelPassed(L.n) ? 'got' : ''}"><span class="gear-big">${L.gear.e}</span><small>${esc(L.gear.tag)}</small><b>${esc(L.gear.n)}</b></div></div>
       <div class="qcard card" id="qcard"><p>Ready? Find a quiet spot${L.stages.some(s => s.kind !== 'theory') ? ' and turn your sound on (headphones help)' : ''}.</p><button class="btn primary big" id="startcp">Start the checkpoint</button></div>`;
     bindGo(); bindJump();
@@ -4223,7 +4402,7 @@ const Trails = (() => {
         const so = signOff(S, L.n);
         modal(`<div class="gear-pop">🏁</div><h2>${score}/10 – Checkpoint passed!</h2>${cpCoins ? `<p class="coin-win">+${cpCoins} 🪙 coins</p>` : ''}
           <p>To finish <b>${esc(L.name)}</b> you also need your teacher to sign off:</p>
-          <ul class="todo"><li>${so.practical ? '✅' : '⬜'} Your <b>practical Unit ${L.n} test</b></li><li>${so.perf ? '✅' : '⬜'} Your <b>performance</b></li></ul>
+          <ul class="todo"><li>${so.practical ? '✅' : '⬜'} Your <b>practical Level ${L.n} test</b></li><li>${so.perf ? '✅' : '⬜'} Your <b>performance</b></li></ul>
           <p>Then you’ll earn the <b>${esc(L.gear.n)}</b>, your concert picture${L.badge ? ', ' + esc(L.badge) : ''}${levelOf(L.n + 1) ? ' and the trail to <b>' + esc(levelOf(L.n + 1).name) + '</b>' : ''}.</p>`,
           [{ label: '📓 Go to my logbook', primary: true, run: () => go('#log') }, { label: 'Back to the mountain', run: () => go('#map') }]);
       }
