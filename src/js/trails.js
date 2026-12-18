@@ -150,7 +150,7 @@ const Trails = (() => {
     if (!sp.durs.includes(picked.d)) picked.d = sp.durs.includes(1) ? 1 : sp.durs[0];
     const cur = st.bars[st.bars.length - 1], left = st.done ? 0 : (cur.beats >= st.bl - 1e-6 ? st.bl : st.bl - cur.beats);
     const pitches = sp.rhythm ? [] : scaleOf(c.mode).slice(0, sp.pitches);
-    const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 44, scale: 0.42 });
+    const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 40, scale: 0.5 });
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name} · Side trail</div></div>
       <div class="stage-head card compose-head"><div><h2>🎼 ${esc(t.title)} <span class="cr-tag compose">Composition</span></h2><p>${sp.intro}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>

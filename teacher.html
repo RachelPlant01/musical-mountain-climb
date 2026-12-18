@@ -475,6 +475,10 @@ a.kit{text-decoration:none;color:inherit}
 .big-note{display:inline-block;font-size:1.6rem;color:var(--good);margin:0 4px}
 .st-bonus{margin-top:4px;font-size:.82rem;background:#fff9db;border:1px solid #ffe066;border-radius:10px;padding:4px 8px}
 
+/* staves always fit the screen (they shrink on phones) */
+svg.stave{max-width:100%;height:auto}
+@media (max-width:640px){.stage-top{flex-wrap:wrap}.tnav{margin-left:0;width:100%}.tnav select{flex:1 1 140px;max-width:100%;min-width:0}}
+
 </style>
 </head>
 <body>
@@ -960,13 +964,13 @@ const Notation = (() => {
   }
   function timeSig(x, ts, perc) {
     if (ts === 'C') return `<text x="${x + 8}" y="68" font-size="30" font-weight="700" text-anchor="middle" class="ts" fill="${INK}">C</text>`;
-    const top = perc ? 54 : 58, bot = perc ? 74 : 78;
+    const top = 58, bot = 78;
     return `<text x="${x + 8}" y="${top}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[0]}</text>` +
            `<text x="${x + 8}" y="${bot}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[1]}</text>`;
   }
 
   /* ---------- main stave renderer ----------
-     o.clef: 'treble' | 'bass' | 'perc' (rhythm on one line)
+     o.clef: 'treble' | 'bass' | 'perc' (rhythm: a full five-line stave with a percussion clef, notes on the middle line)
      o.key: number of sharps (+) or flats (-)
      o.time: [4,4] etc.
      o.notes: [{p:'C4', d:1, rest, acc, chord:['C4','E4','G4'], col, label, missing, stacc}]
@@ -978,7 +982,7 @@ const Notation = (() => {
     const clef = o.clef || 'treble';
     const perc = clef === 'perc';
     const items = o.notes || [];
-    let x = perc ? 10 : 54;
+    let x = perc ? 40 : 54;
     let pre = '';
     if (!perc && o.key) { pre += keySig(x, o.key, clef); x += Math.abs(o.key) * 11 + 8; }
     if (o.time) { pre += timeSig(x, o.time, perc); x += 26; }
@@ -1028,9 +1032,10 @@ const Notation = (() => {
 
     let body = '';
     // staff lines
-    if (perc) body += `<line x1="4" y1="${MID_Y}" x2="${width - 4}" y2="${MID_Y}" stroke="${INK}" stroke-width="1.2"/>`;
-    else LINE_Y.forEach(y => body += `<line x1="4" y1="${y}" x2="${width - 4}" y2="${y}" stroke="${INK}" stroke-width="1.1"/>`);
-    if (!perc) body += clefGlyph(clef);
+    // always the full stave of five lines and four spaces (rhythms too)
+    LINE_Y.forEach(y => body += `<line x1="4" y1="${y}" x2="${width - 4}" y2="${y}" stroke="${INK}" stroke-width="1.1"/>`);
+    if (perc) body += `<rect x="16" y="50" width="4.5" height="20" fill="${INK}"/><rect x="24" y="50" width="4.5" height="20" fill="${INK}"/>`;   // percussion (neutral) clef
+    else body += clefGlyph(clef);
     body += pre;
 
     // group stems/beams (drawn first so heads sit on top)
@@ -1067,16 +1072,16 @@ const Notation = (() => {
 
     laid.forEach(it => {
       const col = it.col || INK;
-      if (it.bar) { body += `<line x1="${it.x - 6}" y1="${perc ? 48 : 40}" x2="${it.x - 6}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.dbl) { body += `<line x1="${it.x - 8}" y1="${perc ? 48 : 40}" x2="${it.x - 8}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="${perc ? 48 : 40}" x2="${it.x - 4}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.fin) { body += `<line x1="${it.x - 9}" y1="${perc ? 48 : 40}" x2="${it.x - 9}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="${perc ? 48 : 40}" width="4.5" height="${perc ? 24 : 40}" fill="${INK}"/>`; return; }
+      if (it.bar) { body += `<line x1="${it.x - 6}" y1="40" x2="${it.x - 6}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.dbl) { body += `<line x1="${it.x - 8}" y1="40" x2="${it.x - 8}" y2="80" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="40" x2="${it.x - 4}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repEnd) { body += `<circle cx="${it.x - 16}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x - 16}" cy="65" r="2.4" fill="${INK}"/><line x1="${it.x - 11}" y1="40" x2="${it.x - 11}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 8}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repStart) { body += `<rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/><line x1="${it.x + 1}" y1="40" x2="${it.x + 1}" y2="80" stroke="${INK}" stroke-width="1.3"/><circle cx="${it.x + 6}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x + 6}" cy="65" r="2.4" fill="${INK}"/>`; return; }
       if (it.gap) return;
 
       if (it.missing) {
-        body += `<rect x="${it.x - 11}" y="${perc ? 44 : 38}" width="24" height="${perc ? 32 : 44}" rx="5" fill="none" stroke="var(--accent,#d9480f)" stroke-width="2" stroke-dasharray="4 3"/>` +
-                `<text x="${it.x + 1}" y="${perc ? 67 : 67}" font-size="18" font-weight="800" text-anchor="middle" fill="var(--accent,#d9480f)">?</text>`;
+        body += `<rect x="${it.x - 11}" y="38" width="24" height="44" rx="5" fill="none" stroke="var(--accent,#d9480f)" stroke-width="2" stroke-dasharray="4 3"/>` +
+                `<text x="${it.x + 1}" y="67" font-size="18" font-weight="800" text-anchor="middle" fill="var(--accent,#d9480f)">?</text>`;
         if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
         return;
       }
@@ -1123,7 +1128,7 @@ const Notation = (() => {
 
     const sc = o.scale || 1;
     const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
-    const top = perc ? (tri ? 10 : 22) : -8, h = perc ? (tri ? 112 : 100) : 130;
+    const top = perc ? 12 : -8, h = perc ? 110 : 130;
     return `<svg class="stave" viewBox="0 ${top} ${width} ${h}" width="${Math.round(width * sc)}" height="${Math.round(h * sc)}" role="img" aria-label="${o.aria || 'music notation'}">${body}</svg>`;
   }
 
@@ -1527,7 +1532,7 @@ const Content = (() => {
     return `<span class="bbs">${s}</span>`;
   }
   function beatTable(vals = [4, 2, 1], rests = false) {
-    return `<table class="beat-table">${vals.map(d => `<tr><td>${N.staff({ clef: 'perc', notes: [{ d, rest: rests }], minWidth: 56, scale: 0.6 })}</td><td><b>${NAMES[d]}${rests ? ' rest' : ''}</b></td><td>${beatsWord(d)}</td><td>${beatBoxes(d)}</td></tr>`).join('')}</table>`;
+    return `<table class="beat-table">${vals.map(d => `<tr><td>${N.staff({ clef: 'perc', notes: [{ d, rest: rests }], minWidth: 56, scale: 0.7 })}</td><td><b>${NAMES[d]}${rests ? ' rest' : ''}</b></td><td>${beatsWord(d)}</td><td>${beatBoxes(d)}</td></tr>`).join('')}</table>`;
   }
   function countLabel(s, d, per = 4) {
     const b = Math.floor(s + 1e-6) % per + 1;
@@ -1761,7 +1766,7 @@ const Content = (() => {
     const all = R.shuffle([answerBar, ...dist]);
     const answer = ABC[all.findIndex(x => eq(x, answerBar))];
     const bpm = o.bpm || 80;
-    const options = all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], barEvery: 4, end: true, scale: bars > 1 ? 0.7 : 0.85 }), helpHtml: rStaff(b, { time: [4, 4], barEvery: 4, end: true, counts: true, scale: bars > 1 ? 0.7 : 0.85 }) }));
+    const options = all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], barEvery: 4, end: true, scale: bars > 1 ? 0.85 : 0.95 }), helpHtml: rStaff(b, { time: [4, 4], barEvery: 4, end: true, counts: true, scale: bars > 1 ? 0.7 : 0.85 }) }));
     const nNotes = answerBar.length;
     const countSet = new Set([nNotes, ...all.map(b => b.length)]);
     for (let k = 1; countSet.size < 3; k++) { countSet.add(nNotes + k); if (countSet.size < 3 && nNotes - k > 0) countSet.add(nNotes - k); }
@@ -2597,7 +2602,7 @@ const Content = (() => {
     const answerBar = flat(u), dist = [];
     for (let g = 0; dist.length < 2 && g < 80; g++) { const x = flat(trickyMutate(u, table)); if (!eq(x, answerBar) && !dist.some(y => eq(y, x))) dist.push(x); }
     const all = R.shuffle([answerBar, ...dist]), answer = ABC[all.findIndex(x => eq(x, answerBar))];
-    const opt = { time: m === '44' ? [4, 4] : [6, 8], barEvery: per, end: true, scale: 0.7 };
+    const opt = { time: m === '44' ? [4, 4] : [6, 8], barEvery: per, end: true, scale: 0.85 };
     const play = (loud) => Sound.meterRhythm(answerBar, m === '44' ? { beatUnits: 1, beatsPerBar: 4, bpm: loud ? 60 : 72, loudMetro: loud } : { beatUnits: 1.5, beatsPerBar: 2, bpm: loud ? 46 : 56, loudMetro: loud });
     return {
       prompt: `Listen to the rhythm in <b>${m === '44' ? '4/4' : '6/8'}</b> (after a count-in). Which rhythm did you hear?`,
@@ -2791,7 +2796,7 @@ const Trails = (() => {
     if (!sp.durs.includes(picked.d)) picked.d = sp.durs.includes(1) ? 1 : sp.durs[0];
     const cur = st.bars[st.bars.length - 1], left = st.done ? 0 : (cur.beats >= st.bl - 1e-6 ? st.bl : st.bl - cur.beats);
     const pitches = sp.rhythm ? [] : scaleOf(c.mode).slice(0, sp.pitches);
-    const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 44, scale: 0.42 });
+    const mini = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 40, scale: 0.5 });
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level ${L.n} · ${L.name} · Side trail</div></div>
       <div class="stage-head card compose-head"><div><h2>🎼 ${esc(t.title)} <span class="cr-tag compose">Composition</span></h2><p>${sp.intro}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>

@@ -88,13 +88,13 @@ const Notation = (() => {
   }
   function timeSig(x, ts, perc) {
     if (ts === 'C') return `<text x="${x + 8}" y="68" font-size="30" font-weight="700" text-anchor="middle" class="ts" fill="${INK}">C</text>`;
-    const top = perc ? 54 : 58, bot = perc ? 74 : 78;
+    const top = 58, bot = 78;
     return `<text x="${x + 8}" y="${top}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[0]}</text>` +
            `<text x="${x + 8}" y="${bot}" font-size="22" font-weight="800" text-anchor="middle" class="ts" fill="${INK}">${ts[1]}</text>`;
   }
 
   /* ---------- main stave renderer ----------
-     o.clef: 'treble' | 'bass' | 'perc' (rhythm on one line)
+     o.clef: 'treble' | 'bass' | 'perc' (rhythm: a full five-line stave with a percussion clef, notes on the middle line)
      o.key: number of sharps (+) or flats (-)
      o.time: [4,4] etc.
      o.notes: [{p:'C4', d:1, rest, acc, chord:['C4','E4','G4'], col, label, missing, stacc}]
@@ -106,7 +106,7 @@ const Notation = (() => {
     const clef = o.clef || 'treble';
     const perc = clef === 'perc';
     const items = o.notes || [];
-    let x = perc ? 10 : 54;
+    let x = perc ? 40 : 54;
     let pre = '';
     if (!perc && o.key) { pre += keySig(x, o.key, clef); x += Math.abs(o.key) * 11 + 8; }
     if (o.time) { pre += timeSig(x, o.time, perc); x += 26; }
@@ -156,9 +156,10 @@ const Notation = (() => {
 
     let body = '';
     // staff lines
-    if (perc) body += `<line x1="4" y1="${MID_Y}" x2="${width - 4}" y2="${MID_Y}" stroke="${INK}" stroke-width="1.2"/>`;
-    else LINE_Y.forEach(y => body += `<line x1="4" y1="${y}" x2="${width - 4}" y2="${y}" stroke="${INK}" stroke-width="1.1"/>`);
-    if (!perc) body += clefGlyph(clef);
+    // always the full stave of five lines and four spaces (rhythms too)
+    LINE_Y.forEach(y => body += `<line x1="4" y1="${y}" x2="${width - 4}" y2="${y}" stroke="${INK}" stroke-width="1.1"/>`);
+    if (perc) body += `<rect x="16" y="50" width="4.5" height="20" fill="${INK}"/><rect x="24" y="50" width="4.5" height="20" fill="${INK}"/>`;   // percussion (neutral) clef
+    else body += clefGlyph(clef);
     body += pre;
 
     // group stems/beams (drawn first so heads sit on top)
@@ -195,16 +196,16 @@ const Notation = (() => {
 
     laid.forEach(it => {
       const col = it.col || INK;
-      if (it.bar) { body += `<line x1="${it.x - 6}" y1="${perc ? 48 : 40}" x2="${it.x - 6}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.dbl) { body += `<line x1="${it.x - 8}" y1="${perc ? 48 : 40}" x2="${it.x - 8}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="${perc ? 48 : 40}" x2="${it.x - 4}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.fin) { body += `<line x1="${it.x - 9}" y1="${perc ? 48 : 40}" x2="${it.x - 9}" y2="${perc ? 72 : 80}" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="${perc ? 48 : 40}" width="4.5" height="${perc ? 24 : 40}" fill="${INK}"/>`; return; }
+      if (it.bar) { body += `<line x1="${it.x - 6}" y1="40" x2="${it.x - 6}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.dbl) { body += `<line x1="${it.x - 8}" y1="40" x2="${it.x - 8}" y2="80" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="40" x2="${it.x - 4}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
+      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repEnd) { body += `<circle cx="${it.x - 16}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x - 16}" cy="65" r="2.4" fill="${INK}"/><line x1="${it.x - 11}" y1="40" x2="${it.x - 11}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 8}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repStart) { body += `<rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/><line x1="${it.x + 1}" y1="40" x2="${it.x + 1}" y2="80" stroke="${INK}" stroke-width="1.3"/><circle cx="${it.x + 6}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x + 6}" cy="65" r="2.4" fill="${INK}"/>`; return; }
       if (it.gap) return;
 
       if (it.missing) {
-        body += `<rect x="${it.x - 11}" y="${perc ? 44 : 38}" width="24" height="${perc ? 32 : 44}" rx="5" fill="none" stroke="var(--accent,#d9480f)" stroke-width="2" stroke-dasharray="4 3"/>` +
-                `<text x="${it.x + 1}" y="${perc ? 67 : 67}" font-size="18" font-weight="800" text-anchor="middle" fill="var(--accent,#d9480f)">?</text>`;
+        body += `<rect x="${it.x - 11}" y="38" width="24" height="44" rx="5" fill="none" stroke="var(--accent,#d9480f)" stroke-width="2" stroke-dasharray="4 3"/>` +
+                `<text x="${it.x + 1}" y="67" font-size="18" font-weight="800" text-anchor="middle" fill="var(--accent,#d9480f)">?</text>`;
         if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
         return;
       }
@@ -251,7 +252,7 @@ const Notation = (() => {
 
     const sc = o.scale || 1;
     const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
-    const top = perc ? (tri ? 10 : 22) : -8, h = perc ? (tri ? 112 : 100) : 130;
+    const top = perc ? 12 : -8, h = perc ? 110 : 130;
     return `<svg class="stave" viewBox="0 ${top} ${width} ${h}" width="${Math.round(width * sc)}" height="${Math.round(h * sc)}" role="img" aria-label="${o.aria || 'music notation'}">${body}</svg>`;
   }
 

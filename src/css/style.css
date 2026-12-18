@@ -456,3 +456,7 @@ a.kit{text-decoration:none;color:inherit}
 .cc-start{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:1.1rem;margin:6px 0}
 .big-note{display:inline-block;font-size:1.6rem;color:var(--good);margin:0 4px}
 .st-bonus{margin-top:4px;font-size:.82rem;background:#fff9db;border:1px solid #ffe066;border-radius:10px;padding:4px 8px}
+
+/* staves always fit the screen (they shrink on phones) */
+svg.stave{max-width:100%;height:auto}
+@media (max-width:640px){.stage-top{flex-wrap:wrap}.tnav{margin-left:0;width:100%}.tnav select{flex:1 1 140px;max-width:100%;min-width:0}}

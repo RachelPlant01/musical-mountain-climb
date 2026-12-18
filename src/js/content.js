@@ -39,7 +39,7 @@ const Content = (() => {
     return `<span class="bbs">${s}</span>`;
   }
   function beatTable(vals = [4, 2, 1], rests = false) {
-    return `<table class="beat-table">${vals.map(d => `<tr><td>${N.staff({ clef: 'perc', notes: [{ d, rest: rests }], minWidth: 56, scale: 0.6 })}</td><td><b>${NAMES[d]}${rests ? ' rest' : ''}</b></td><td>${beatsWord(d)}</td><td>${beatBoxes(d)}</td></tr>`).join('')}</table>`;
+    return `<table class="beat-table">${vals.map(d => `<tr><td>${N.staff({ clef: 'perc', notes: [{ d, rest: rests }], minWidth: 56, scale: 0.7 })}</td><td><b>${NAMES[d]}${rests ? ' rest' : ''}</b></td><td>${beatsWord(d)}</td><td>${beatBoxes(d)}</td></tr>`).join('')}</table>`;
   }
   function countLabel(s, d, per = 4) {
     const b = Math.floor(s + 1e-6) % per + 1;
@@ -273,7 +273,7 @@ const Content = (() => {
     const all = R.shuffle([answerBar, ...dist]);
     const answer = ABC[all.findIndex(x => eq(x, answerBar))];
     const bpm = o.bpm || 80;
-    const options = all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], barEvery: 4, end: true, scale: bars > 1 ? 0.7 : 0.85 }), helpHtml: rStaff(b, { time: [4, 4], barEvery: 4, end: true, counts: true, scale: bars > 1 ? 0.7 : 0.85 }) }));
+    const options = all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], barEvery: 4, end: true, scale: bars > 1 ? 0.85 : 0.95 }), helpHtml: rStaff(b, { time: [4, 4], barEvery: 4, end: true, counts: true, scale: bars > 1 ? 0.7 : 0.85 }) }));
     const nNotes = answerBar.length;
     const countSet = new Set([nNotes, ...all.map(b => b.length)]);
     for (let k = 1; countSet.size < 3; k++) { countSet.add(nNotes + k); if (countSet.size < 3 && nNotes - k > 0) countSet.add(nNotes - k); }
@@ -1109,7 +1109,7 @@ const Content = (() => {
     const answerBar = flat(u), dist = [];
     for (let g = 0; dist.length < 2 && g < 80; g++) { const x = flat(trickyMutate(u, table)); if (!eq(x, answerBar) && !dist.some(y => eq(y, x))) dist.push(x); }
     const all = R.shuffle([answerBar, ...dist]), answer = ABC[all.findIndex(x => eq(x, answerBar))];
-    const opt = { time: m === '44' ? [4, 4] : [6, 8], barEvery: per, end: true, scale: 0.7 };
+    const opt = { time: m === '44' ? [4, 4] : [6, 8], barEvery: per, end: true, scale: 0.85 };
     const play = (loud) => Sound.meterRhythm(answerBar, m === '44' ? { beatUnits: 1, beatsPerBar: 4, bpm: loud ? 60 : 72, loudMetro: loud } : { beatUnits: 1.5, beatsPerBar: 2, bpm: loud ? 46 : 56, loudMetro: loud });
     return {
       prompt: `Listen to the rhythm in <b>${m === '44' ? '4/4' : '6/8'}</b> (after a count-in). Which rhythm did you hear?`,
