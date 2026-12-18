@@ -1041,21 +1041,39 @@ const Trails = (() => {
     return Object.assign({ key, ex, keyNote: conv(b.base.key) }, b);
   }
   const bookKeyNow = () => BOOK_OF[A.S.myInst] || null;
-  const BOOK_W = 150;
+  // Lay an exercise out to fill the width it has (W, in pixels): as few lines as possible, bars stretched to fill each line.
+  const NOTE_MIN = { 4: 36, 2: 30, 1: 24 }, BAR_MAX = 260;
   function bookStave(b, e, o = {}) {
-    const per = !o.print && window.innerWidth < 640 ? 2 : 4, lines = [];
-    for (let i = 0; i < e.bars.length; i += per) lines.push([i, Math.min(i + per, e.bars.length)]);
-    let li = 0;
-    return lines.map(([a, z]) => {
-      const items = [];
+    const W = (o.W || 700) * 1.12;                  // a little squeeze is fine – the stave shrinks to fit the screen
+    const head = t => (t ? 94 : 76) + 10;           // clef (+ 4/4) at the start of a line, and the end
+    const barMin = bar => 14 + bar.reduce((s, n) => s + NOTE_MIN[n.d] + (n.acc || accOf(n.p || '') ? 12 : 0), 0);
+    const n = e.bars.length, lineMin = (i, j) => head(i === 0) + e.bars.slice(i, j).reduce((s, x) => s + barMin(x), 0);
+    // fill each line with as many bars as fit…
+    let lines = [];
+    for (let i = 0; i < n;) { let j = i + 1; while (j < n && lineMin(i, j + 1) <= W) j++; lines.push([i, j]); i = j; }
+    // …then, if the same number of lines can share the bars out evenly, do that (it looks tidier)
+    const L = lines.length, per = Math.ceil(n / L), even = [];
+    for (let i = 0; i < n; i += per) even.push([i, Math.min(i + per, n)]);
+    if (even.length === L && even.every(([i, j]) => lineMin(i, j) <= W)) lines = even;
+    return lines.map(([a, z], li) => {
+      const items = [], spare = Math.max(0, W - lineMin(a, z));
+      const add = Math.min(spare / (z - a), Math.max(0, BAR_MAX - 60));   // share the spare room out between the bars
       for (let k = a; k < z; k++) {
-        e.bars[k].forEach((n, j) => items.push(n.rest ? { d: n.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w: Math.max(30, (BOOK_W - 14) * n.d / 4) }
-          : { p: n.p, acc: accOf(n.p), d: n.d, w: Math.max(30, (BOOK_W - 14) * n.d / 4), label: e.labels && k === 0 && j === 0 ? e.labels[0] : (e.labels && k === 1 && j === 0 ? e.labels[1] : undefined) }));
-        items.push(k === e.bars.length - 1 ? { fin: 1 } : { bar: 1 });
+        const bar = e.bars[k], bw = barMin(bar) + add - 14;
+        const extra = bw - bar.reduce((s, x) => s + NOTE_MIN[x.d] + (x.rest ? 0 : accOf(x.p) ? 12 : 0), 0);
+        bar.forEach((x, j) => {
+          const w = NOTE_MIN[x.d] + extra * x.d / 4;
+          const label = e.labels && j === 0 ? e.labels[k] : undefined;
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w } : { p: x.p, acc: accOf(x.p), d: x.d, w, label });
+        });
+        items.push(k === n - 1 ? { fin: 1 } : { bar: 1 });
       }
-      const svg = N.staff({ clef: b.clef, time: li++ === 0 ? [4, 4] : null, notes: items, scale: o.scale || 1, aria: `${e.name} ${e.title || ''}` });
+      const svg = N.staff({ clef: b.clef, time: li === 0 ? [4, 4] : null, notes: items, aria: `${e.name} ${e.title || ''}` });
       return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
     }).join('');
+  }
+  function fillBookStaves(b) {
+    document.querySelectorAll('.bx-music[data-ex]').forEach(el => { el.innerHTML = bookStave(b, b.ex.find(e => e.id === el.dataset.ex), { W: el.clientWidth - 22 }); });
   }
   // the note-values key at the end of the book
   function valuesKey(b) {
@@ -1107,7 +1125,7 @@ const Trails = (() => {
       ${b ? b.ex.map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
           <div class="bx-head"><span class="bx-no">${esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
-          <div class="bx-music">${bookStave(b, e)}</div>
+          <div class="bx-music" data-ex="${e.id}"></div>
           <div class="bx-btns"><button class="btn" data-bplay="${e.id}">▶ Count in &amp; play</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
         </div>`).join('') + `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>` : ''}`;
@@ -1115,7 +1133,10 @@ const Trails = (() => {
     $('#bk-which').onchange = ev => { bookShow = ev.target.value; Sound.stop(); bookView(lid); };
     $('#bk-tempo').onchange = ev => { bookTempo = +ev.target.value; };
     if (!b) return;
-    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${esc(e.name)}${e.title ? ' – ' + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { print: true })}</div>`).join('')}<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`);
+    fillBookStaves(b);
+    const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
+    window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
+    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${esc(e.name)}${e.title ? ' – ' + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`);
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); btn.classList.remove('on'); btn.textContent = '▶ Count in & play'; return; }
       playEx(b, b.ex.find(e => e.id === btn.dataset.bplay), btn);
