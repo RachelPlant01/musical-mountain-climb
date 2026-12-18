@@ -987,9 +987,9 @@ const Trails = (() => {
       { id: 'ex11', name: 'Ex. 11', cap: 'The note C', m: 'C5w' },
       { id: 'ex12', name: 'Ex. 12', title: 'CBB’s', m: 'C5h B4h|C5q B4q C5h|C5q B4q A4q B4q|C5w|C5h B4h|C5q B4q A4h|G4q G4q A4q B4q|C5h C5h' },
       { id: 'ex13', name: 'Ex. 13', cap: 'The note D', m: 'D5w', labels: ['D'] },
-      { id: 'ex14', name: 'Ex. 14', m: 'D5q C5q Bb4q C5q|D5q D5q D5h|C5q C5q C5h|D5q F5q F5h|D5q C5q Bb4q C5q|D5q D5q D5h|C5q C5q D5q C5q|Bb4w' },
+      { id: 'ex14', name: 'Ex. 14', m: 'B4q A4q G4q A4q|B4q B4q B4h|A4q A4q A4h|B4q D5q D5h|B4q A4q G4q A4q|B4q B4q B4h|A4q A4q B4q A4q|G4w' },
       { id: 'eb', name: 'New note', cap: 'The note E♭', m: 'Eb5w', labels: ['E♭'] },
-      { id: 'ex15', name: 'Ex. 15', m: 'Bb4q F5q F5q F5q|D5q Eb5q Eb5q Eb5q|C5q D5q D5q D5q|C5q Bb4h Bb4q|Eb5q Eb5q Eb5q Bb4q|C5q C5q Bb4h' },
+      { id: 'ex15', name: 'Ex. 15', m: 'B4q D5q D5q D5q|B4q C5q C5q C5q|A4q B4q B4q B4q|A4q G4h G4q|C5q C5q C5q G4q|A4q A4q G4h' },
       { id: 'ex16', name: 'Ex. 16', m: 'Bb4h F5h|Bb4h F5h|Bb4h F5h|Bb4w' }
     ], key: 'F4'
   };
