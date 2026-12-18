@@ -512,6 +512,12 @@ svg.stave{max-width:100%;height:auto}
 
 .bk-band{font-weight:700;display:flex;align-items:center;gap:6px}
 
+.bx-btns .btn.rec.on{background:#ffe3e3;border-color:#e03131;color:#c92a2a}
+.rec-live{font-weight:800;color:#c92a2a;margin:8px 0 0}
+.rec-box{margin-top:10px;background:#f3f0ff;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.rec-box audio{width:100%;max-width:520px}
+.rec-acts{display:flex;gap:10px;flex-wrap:wrap}
+
 </style>
 </head>
 <body>
@@ -3782,7 +3788,8 @@ const Trails = (() => {
       ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
   }
   let bookTempo = 70, bookShow = null;
-  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band' };
+  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band' };
+  const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
   function bookT(b) {   // sounding pitch: their own instrument if this is their book
     const i = A.S.myInst;
     if (BOOK_OF[i] === b.key && i === 'my-sax') return A.S.saxType === 'tenor' ? 14 : 9;
@@ -3827,12 +3834,53 @@ const Trails = (() => {
       if (restBar[Math.floor(i / 2)]) triad(c).concat(triad(c)[0] + 12).forEach((m, k) => Sound.voice(m + 12, at(s + k * 0.5), beat * 0.5, 'mallet', 0.13));
     });
   }
+  // Record the pupil playing along with the band (the band plays without the tune – the pupil is the tune!)
+  async function recordEx(b, e, btn) {
+    if (!window.MediaRecorder || !navigator.mediaDevices) return A.modal('<h2>Recording isn’t available</h2><p>This browser can’t record. Try Chrome, Edge or Safari.</p>', [{ label: 'OK', primary: true }]);
+    let stream;
+    try { stream = await cc.getStream(); }
+    catch (err) { return A.modal('<h2>🎤 Microphone needed</h2><p>To record yourself, allow the app to use the microphone when your browser asks. If you said no by mistake, tap the 🔒 or 🎤 sign next to the web address and allow the microphone.</p>', [{ label: 'OK', primary: true }]); }
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined), chunks = [];
+    mr.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
+    const slot = btn.closest('.book-ex').querySelector('.bx-rec'), id = b.key + '/' + e.id;
+    const finish = () => {
+      if (mr.state !== 'inactive') mr.stop();
+      stream.getTracks().forEach(t => t.stop());
+      clearTimeout(recordEx.t); Sound.stop(); resetBtns(); recordEx.stop = null;
+    };
+    mr.onstop = () => {
+      if (!chunks.length) return;
+      if (recs[id]) URL.revokeObjectURL(recs[id].url);
+      const blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' });
+      recs[id] = { url: URL.createObjectURL(blob), ext: /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm' };
+      showRec(b, e, slot);
+      const au = slot.querySelector('audio'); if (au) au.play().catch(() => {});
+    };
+    mr.start();
+    const len = playEx(b, e, btn, true, true);
+    btn.classList.add('on', 'rec'); btn.textContent = '■ Stop recording';
+    slot.innerHTML = '<p class="rec-live">🔴 Recording… after the four clicks, play the tune with the band!</p>';
+    recordEx.stop = finish;
+    recordEx.t = setTimeout(finish, (len + 0.4) * 1000);
+  }
+  function showRec(b, e, slot) {
+    const r = recs[b.key + '/' + e.id];
+    slot.innerHTML = r ? `<div class="rec-box"><b>🎧 Listen back to yourself</b>
+      <audio controls src="${r.url}"></audio>
+      <div class="rec-acts"><a class="btn ghost small" href="${r.url}" download="${esc(b.title + ' ' + e.name)} - my recording.${r.ext}">⬇ Save</a>
+      <button class="btn ghost small" data-recdel>🗑 Delete</button></div>
+      <p class="small muted">How did it go? Did you play the right notes, and stay with the band? You can record again as many times as you like.</p></div>` : '';
+    const del = slot.querySelector('[data-recdel]');
+    if (del) del.onclick = () => { URL.revokeObjectURL(r.url); delete recs[b.key + '/' + e.id]; showRec(b, e, slot); };
+  }
   function resetBtns() { document.querySelectorAll('[data-bplay]').forEach(x => { x.classList.remove('on'); x.textContent = BTN[x.dataset.mode]; }); }
-  function playEx(b, e, btn, band) {
+  function playEx(b, e, btn, band, noTune) {
     Sound.unlock();
     const beat = 60 / bookTempo, T = bookT(b), count = 4 * beat;
     const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
-    const len = Sound.parts([line], bookTempo, { delay: count });
+    let len;
+    if (noTune) { Sound.stop(); len = count + e.bars.length * 4 * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < 4; i++) Sound.tick(i * beat, i === 0, 0.5);              // count-in: 1 2 3 4
     if (band) backing(b, e, beat, count, T);
@@ -3840,6 +3888,7 @@ const Trails = (() => {
     resetBtns();
     btn.classList.add('on'); btn.textContent = '■ Stop';
     clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
+    return len;
   }
   function bookView(lid) {
     if (lid !== 'l1') return A.go('#map');
@@ -3854,7 +3903,7 @@ const Trails = (() => {
       <div class="card book-head">
         <h2>📖 ${b ? esc(b.title) : 'Level 1 book'}</h2>
         ${b ? `<p class="muted">${esc(b.who)} · ${b.ex.length} exercises · all in 4/4 time</p>
-          <p><b>▶ Hear the tune</b> plays the tune on its own, so you can hear exactly what to play. When you're ready, try <b>🥁 Play with the band</b> – the tune with a fun backing band. Both start with four clicks (<b>1 2 3 4</b>). Play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}, and tick each one when you can play it.</p>
+          <p><b>▶ Hear the tune</b> plays the tune on its own, so you can hear exactly what to play. When you're ready, try <b>🥁 Play with the band</b> – the tune with a fun backing band. Both start with four clicks (<b>1 2 3 4</b>). Then press <b>⏺ Record me with the band</b> to record yourself playing the tune with the band, and listen back! (Use the speakers, not headphones, so the band is in your recording too.) Play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}, and tick each one when you can play it.</p>
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
         : `<p>There isn't a Level 1 book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
@@ -3867,20 +3916,25 @@ const Trails = (() => {
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
           <div class="bx-head"><span class="bx-no">${esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
-          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button>
+          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
+          <div class="bx-rec"></div>
         </div>`).join('') + `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>` : ''}`;
     A.bindGo();
     $('#bk-which').onchange = ev => { bookShow = ev.target.value; Sound.stop(); bookView(lid); };
     $('#bk-tempo').onchange = ev => { bookTempo = +ev.target.value; };
     if (!b) return;
     fillBookStaves(b);
+    document.querySelectorAll('.book-ex').forEach(c => { const id = c.querySelector('[data-bplay]').dataset.bplay; showRec(b, b.ex.find(e => e.id === id), c.querySelector('.bx-rec')); });
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
     $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${esc(e.name)}${e.title ? ' – ' + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`);
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
+      if (recordEx.stop) { recordEx.stop(); if (btn.dataset.mode === 'rec') return; }
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
-      playEx(b, b.ex.find(e => e.id === btn.dataset.bplay), btn, btn.dataset.mode === 'band');
+      const ex = b.ex.find(e => e.id === btn.dataset.bplay);
+      if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
+      playEx(b, ex, btn, btn.dataset.mode === 'band');
     });
     document.querySelectorAll('[data-bdone]').forEach(cb => cb.onchange = () => {
       S.book[key] = S.book[key] || {}; S.book[key][cb.dataset.bdone] = cb.checked; A.save();
@@ -3896,7 +3950,7 @@ const Trails = (() => {
     leave();
     if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
     if (name === 'practice') { practiceView(); return true; }
-    if (name === 'book') { bookView(arg); cleanup.push(() => clearTimeout(playEx.t)); return true; }
+    if (name === 'book') { bookView(arg); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); }); return true; }
     if (name === 'trail') {
       if (arg === 'l1-clef') { clefView(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }

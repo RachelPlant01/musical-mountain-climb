@@ -493,3 +493,9 @@ svg.stave{max-width:100%;height:auto}
 .nv{text-align:center;background:#f8f9fb;border-radius:12px;padding:6px}.nv b,.nv small{display:block}
 
 .bk-band{font-weight:700;display:flex;align-items:center;gap:6px}
+
+.bx-btns .btn.rec.on{background:#ffe3e3;border-color:#e03131;color:#c92a2a}
+.rec-live{font-weight:800;color:#c92a2a;margin:8px 0 0}
+.rec-box{margin-top:10px;background:#f3f0ff;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.rec-box audio{width:100%;max-width:520px}
+.rec-acts{display:flex;gap:10px;flex-wrap:wrap}
