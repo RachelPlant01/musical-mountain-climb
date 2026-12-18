@@ -28,7 +28,7 @@ const Trails = (() => {
     { id: 'l3-call', level: 3, title: 'Call and response: 6 notes', kind: 'aural', gear: { e: '📯', n: 'Alpine horn' }, desc: 'Calls on six notes – listen, then play them straight back.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l3-call' },
     { id: 'l4-call', level: 4, title: 'Call and response: the octave', kind: 'aural', gear: { e: '🔔', n: 'Summit bell' }, desc: 'Calls using the whole octave of your first scale – the ultimate echo challenge.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l4-call' },
     { id: 'l1-listen', level: 1, title: 'Listening corner', kind: 'aural', gear: { e: '🎧', n: 'Headphones' }, desc: 'Listen to an expert on your instrument and write what you noticed.', book: 'Aural: I have listened to a short piece played by an expert on my instrument', href: '#trail/l1-listen' },
-    { id: 'l1-compose', level: 1, title: 'Composer’s Camp: rhythm riff', kind: 'compose', gear: { e: '📒', n: 'Composer’s notebook' }, desc: 'Compose a 2-bar rhythm riff with semibreves, minims and crotchets.', book: 'Composition: I can compose a short rhythm riff using three notes', href: '#compose/l1' },
+    { id: 'l1-compose', level: 1, title: 'Composer’s Camp: three-note riff', kind: 'compose', gear: { e: '📒', n: 'Composer’s notebook' }, desc: 'Compose a 4-bar riff on your first three notes, then play it on your instrument.', book: 'Composition: I can compose a short rhythm riff using three notes', href: '#compose/l1' },
     { id: 'l2-compose', level: 2, title: 'Composer’s Camp: five-note tune', kind: 'compose', gear: { e: '📜', n: 'Song scroll' }, desc: 'Compose a 4-bar tune using your first five notes.', book: 'Composition: I can compose a short piece using five notes', href: '#compose/l2' },
     { id: 'l3-compose', level: 3, title: 'Composer’s Camp: 8-bar melody', kind: 'compose', gear: { e: '🖋️', n: 'Fountain pen' }, desc: 'An 8-bar melody on 6 notes in 3/4 or 4/4, with p, f and a repeat sign.', book: 'Composition: 8-bar melody using 6 notes in 3/4 or 4/4 with dynamics and a repeat sign', href: '#compose/l3' },
     { id: 'l4-compose', level: 4, title: 'Composer’s Camp: melody & bass line', kind: 'compose', gear: { e: '🎖️', n: 'Composer’s medal' }, desc: 'A 16-bar melody (major or minor) with a bass line to play with a partner.', book: 'Composition: 16-bar melody with expressive dynamics, plus a bass line for a partner', href: '#compose/l4' }
@@ -181,7 +181,7 @@ const Trails = (() => {
           ${(sp.times.length > 1 || sp.modes) ? '<small class="muted">(changing these starts the notes again)</small>' : ''}
         </div>
         <div class="score">${scoreSVG(lid)}</div>
-        <p class="comp-status">${st.done ? '✅ All the bars are full!' : `Bar <b>${Math.min(st.bars.length + (cur.beats >= st.bl - 1e-6 ? 1 : 0), sp.bars)}</b> of ${sp.bars} · <b>${left}</b> beat${left === 1 ? '' : 's'} left in this bar`}</p>
+        ${st.done ? playItHTML(lid) : ''}<p class="comp-status">${st.done ? '✅ All the bars are full!' : `Bar <b>${Math.min(st.bars.length + (cur.beats >= st.bl - 1e-6 ? 1 : 0), sp.bars)}</b> of ${sp.bars} · <b>${left}</b> beat${left === 1 ? '' : 's'} left in this bar`}</p>
         <div class="palette">
           <div class="pal-row"><span class="pal-lbl">1. Choose a note length</span>${sp.durs.map(d => `<button class="dur ${picked.d === d ? 'on' : ''}" data-d="${d}" ${d > left + 1e-6 ? 'disabled' : ''} title="${DNAME[d]}">${mini(d)}<small>${DNAME[d]}</small></button>`).join('')}</div>
           ${sp.dyn ? `<div class="pal-row"><span class="pal-lbl">Dynamic for the next note</span>${['', 'p', 'mp', 'mf', 'f'].map(x => `<button class="chip dyn ${picked.dyn === x ? 'on' : ''}" data-dyn="${x}">${x ? `<i>${x}</i>` : 'none'}</button>`).join('')}</div>` : ''}
@@ -231,8 +231,19 @@ const Trails = (() => {
     $('#c-print').onclick = () => printComp(lid);
     $('#c-finish').onclick = () => {
       c.saved = today(); A.save();
-      complete(t.id, 75, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p><p class="small">Print it to stick or copy into the manuscript pages of your paper logbook – and play it to your teacher!</p>`);
+      complete(t.id, 75, `<p><b>${esc(c.title)}</b> is saved in your logbook.</p>${playItHTML(lid)}<p class="small">Print it to stick or copy into the manuscript pages of your paper logbook.</p>`);
     };
+  }
+  // When a piece is finished: encourage them to play it on their own instrument
+  function playItHTML(lid) {
+    const it = Avatar.BY[A.S.myInst], inst = it ? 'your ' + it.name.toLowerCase() : 'your instrument';
+    const duet = CSPEC[lid] && CSPEC[lid].bass;
+    return `<div class="play-it"><h3>🎺 Now play it on ${esc(inst)}!</h3>
+      <ul><li>Press <b>▶ Play</b> to hear how it goes, then play along.</li>
+      <li>Start slowly – speed it up when it feels easy.</li>
+      <li>Does it sound the way you hoped? You can change any notes you don't like.</li>
+      ${duet ? '<li>Find a partner to play the bass line with you!</li>' : ''}
+      <li>Play it to your teacher, a friend or your family.</li></ul></div>`;
   }
   // "Use words!" – say a phrase, clap the syllables: that's a rhythm
   const WORDS = [

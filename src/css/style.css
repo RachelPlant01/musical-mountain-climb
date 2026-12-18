@@ -470,3 +470,9 @@ svg.stave{max-width:100%;height:auto}
 .wh-ex{background:#fff;border-radius:12px;padding:6px 10px;margin:8px 0}
 .wh-say{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .word-hint .lbl{font-style:normal;font-weight:800;font-size:13px;fill:#1d2a4d}
+
+/* Composer's Camp: "play it on your instrument" */
+.play-it{background:#e7f5ff;border:2px solid #74c0fc;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:left}
+.play-it h3{margin:0 0 6px}
+.play-it ul{margin:0;padding-left:20px}
+.play-it li{margin:3px 0}
