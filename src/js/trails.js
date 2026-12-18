@@ -988,9 +988,8 @@ const Trails = (() => {
       { id: 'ex12', name: 'Ex. 12', title: 'CBB’s', m: 'C5h B4h|C5q B4q C5h|C5q B4q A4q B4q|C5w|C5h B4h|C5q B4q A4h|G4q G4q A4q B4q|C5h C5h' },
       { id: 'ex13', name: 'Ex. 13', cap: 'The note D', m: 'D5w', labels: ['D'] },
       { id: 'ex14', name: 'Ex. 14', m: 'B4q A4q G4q A4q|B4q B4q B4h|A4q A4q A4h|B4q D5q D5h|B4q A4q G4q A4q|B4q B4q B4h|A4q A4q B4q A4q|G4w' },
-      { id: 'eb', name: 'New note', cap: 'The note E♭', m: 'Eb5w', labels: ['E♭'] },
       { id: 'ex15', name: 'Ex. 15', m: 'B4q D5q D5q D5q|B4q C5q C5q C5q|A4q B4q B4q B4q|A4q G4h G4q|C5q C5q C5q G4q|A4q A4q G4h' },
-      { id: 'ex16', name: 'Ex. 16', m: 'Bb4h F5h|Bb4h F5h|Bb4h F5h|Bb4w' }
+      { id: 'ex16', name: 'Ex. 16', m: 'G4h D5h|G4h D5h|G4h D5h|G4w' }
     ], key: 'F4'
   };
   const BOOK_BR = {
