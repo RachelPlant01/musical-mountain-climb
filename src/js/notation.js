@@ -254,11 +254,19 @@ const Notation = (() => {
           body += `<circle cx="${it.x + 11}" cy="${onLine ? y - 4 : y}" r="2.3" fill="${col}"/>`;
         }
       });
+      it._y = ysAll[0]; it._up = up;
       if (it.stacc) body += `<circle cx="${it.x}" cy="${up ? Math.max(...ysAll) + 10 : Math.min(...ysAll) - 10}" r="2.1" fill="${col}"/>`;
       if (it.accent) body += `<path d="M${it.x - 7} ${up ? Math.max(...ysAll) + 9 : Math.min(...ysAll) - 15} l14 3.5 l-14 3.5" stroke="${col}" stroke-width="1.6" fill="none"/>`;
       if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
     });
 
+    // ties: a curve from a note (tie:true) to the next note, or on to the end of the line if it carries over
+    laid.forEach((it, i) => {
+      if (!it.tie || it._y == null) return;
+      const nx = laid.slice(i + 1).find(n => n._y != null);
+      const x1 = it.x + 7, x2 = nx ? nx.x - 7 : width - 6, dy = it._up ? 9 : -9, y = it._y + (it._up ? 4 : -4);
+      body += `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + dy} ${x2} ${y}" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
+    });
     const sc = o.scale || 1;
     const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
     const top = perc ? 12 : -8, h = perc ? 110 : 130;

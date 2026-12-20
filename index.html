@@ -1289,11 +1289,19 @@ const Notation = (() => {
           body += `<circle cx="${it.x + 11}" cy="${onLine ? y - 4 : y}" r="2.3" fill="${col}"/>`;
         }
       });
+      it._y = ysAll[0]; it._up = up;
       if (it.stacc) body += `<circle cx="${it.x}" cy="${up ? Math.max(...ysAll) + 10 : Math.min(...ysAll) - 10}" r="2.1" fill="${col}"/>`;
       if (it.accent) body += `<path d="M${it.x - 7} ${up ? Math.max(...ysAll) + 9 : Math.min(...ysAll) - 15} l14 3.5 l-14 3.5" stroke="${col}" stroke-width="1.6" fill="none"/>`;
       if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
     });
 
+    // ties: a curve from a note (tie:true) to the next note, or on to the end of the line if it carries over
+    laid.forEach((it, i) => {
+      if (!it.tie || it._y == null) return;
+      const nx = laid.slice(i + 1).find(n => n._y != null);
+      const x1 = it.x + 7, x2 = nx ? nx.x - 7 : width - 6, dy = it._up ? 9 : -9, y = it._y + (it._up ? 4 : -4);
+      body += `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + dy} ${x2} ${y}" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
+    });
     const sc = o.scale || 1;
     const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
     const top = perc ? 12 : -8, h = perc ? 110 : 130;
@@ -3855,7 +3863,8 @@ const Trails = (() => {
     3: [   // brass range A3–D5
       { id: 'frere', title: 'Frère Jacques', by: 'Traditional French round', key: 'F4', m: 'F4q G4q A4q F4q|F4q G4q A4q F4q|A4q Bb4q C5h|A4q Bb4q C5h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h' },
       { id: 'yankee', title: 'Yankee Doodle', by: 'Traditional', key: 'F4', m: 'F4q F4q G4q A4q|F4q A4q G4q C4q|F4q F4q G4q A4q|F4h E4h|F4q F4q G4q A4q|Bb4q A4q G4q F4q|E4q C4q D4q E4q|F4h F4h' },
-      { id: 'birthday', title: 'Happy Birthday', by: 'Traditional (starts on the 3rd beat)', key: 'F4', time: [3, 4], m: '-h C4e C4e|D4q C4q F4q|E4h C4e C4e|D4q C4q G4q|F4h C4e C4e|C5q A4q F4q|E4q D4q Bb4e Bb4e|A4q F4q G4q|F4h.' }
+      { id: 'birthday', title: 'Happy Birthday', by: 'Traditional (starts on the 3rd beat)', key: 'F4', time: [3, 4], m: '-h C4e C4e|D4q C4q F4q|E4h C4e C4e|D4q C4q G4q|F4h C4e C4e|C5q A4q F4q|E4q D4q Bb4e Bb4e|A4q F4q G4q|F4h.' },
+      { id: 'skye', title: 'Skye Boat Song', by: 'Traditional Scottish', key: 'G4', time: [3, 4], m: 'D4q. E4e D4q|G4h G4q|A4q. B4e A4q|D5h.|B4q. A4e B4q|E4h E4q|D4h._|D4h.|D4q. E4e D4q|G4h G4q|A4q. B4e A4q|D5h.|B4q. A4e B4q|E4h E4q|G4h._|G4h.|B4q. G4e B4q|B4h.|A4q. E4e A4q|A4h.|G4q. E4e G4q|G4h F#4q|E4h._|E4h.|B4q. G4e B4q|B4h.|A4q. E4e A4q|A4h.|G4q. E4e G4q|G4h F#4q|E4h.|D4h.|D4q. E4e D4q|G4h G4q|A4q. B4e A4q|D5h.|B4q. A4e B4q|E4h E4q|D4h._|D4h.|D4q. E4e D4q|G4h G4q|A4q. B4e A4q|D5h.|B4q. A4e B4q|E4h E4q|G4h._|G4h.' }
     ],
     4: [   // brass range G3–E5
       { id: 'minuet', title: 'Minuet', by: 'Christian Petzold (once thought to be by Bach)', key: 'C4', time: [3, 4], m: 'G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|B3q C4e D4e E4e C4e|D4h.|G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|D4q E4e D4e C4e B3e|C4h.' },
@@ -3880,11 +3889,12 @@ const Trails = (() => {
       if (toks[0] === '{:') { rs = true; toks.shift(); }
       if (toks[toks.length - 1] === ':}') { re = true; toks.pop(); }
       const notes = toks.map(t => {
-        const [nt, lab] = t.split('~');
+        let [nt, lab] = t.split('~'); const tie = nt.endsWith('_'); if (tie) nt = nt.slice(0, -1);
         const x = /^(-|[A-G](?:#|b)?-?\d)([whqe])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
         const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
         const o = x[1] === '-' ? { rest: true, d } : { p: conv(x[1]), d };
         if (lab) o.label = fill(lab);
+        if (tie) o.tie = true;
         return o;
       });
       if (rs) notes.repStart = true; if (re) notes.repEnd = true;
@@ -3984,7 +3994,7 @@ const Trails = (() => {
         bar.forEach((x, j) => {
           const w = NOTE_MIN[x.d] + extra * x.d / (e.time || [4, 4])[0];
           const label = x.label || (e.labels && j === 0 ? e.labels[k] : undefined);
-          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label });
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label, tie: x.tie });
         });
         if (bar.repEnd) items.push({ repEnd: 1 });
         else if (k === n - 1) items.push({ fin: 1 });
@@ -4117,7 +4127,8 @@ const Trails = (() => {
   function playEx(b, e, btn, band, noTune) {
     Sound.unlock();
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, T = bookT(b), count = bpb * beat;
-    const line = [].concat(...(e.play || e.bars)).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
+    const line = [];
+    [].concat(...(e.play || e.bars)).forEach((n, i, all) => { const prev = all[i - 1]; if (prev && prev.tie && !n.rest && line.length) line[line.length - 1].d += n.d; else line.push({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }); });
     let len;
     if (noTune) { Sound.stop(); len = count + (e.play || e.bars).length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
     const beats = Math.round((len - count) / beat);
