@@ -665,8 +665,10 @@ const Sound = (() => {
       master.connect(comp); comp.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
+    if (!preloaded) { preloaded = true; setTimeout(() => { load('acoustic_grand_piano'); load('woodblock'); setTimeout(() => ['trumpet', 'tuba', 'flute', 'clarinet', 'glockenspiel', 'french_horn', 'timpani'].forEach(load), 2500); }, 0); }
     return ctx;
   }
+  let preloaded = false;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   function stop() {
@@ -679,6 +681,8 @@ const Sound = (() => {
   /* One "piano-ish" note. start/dur in seconds from now. */
   function tone(midi, start, dur, o = {}) {
     if (!enabled) return;
+    if (o.glideTo == null && !o.wave && Number.isInteger(midi) && dur < 8 && bufs.acoustic_grand_piano
+      && sample('acoustic_grand_piano', midi, start, dur, (o.vol == null ? 0.5 : o.vol) * 2.7, { release: 0.12 })) return;
     const c = ac();
     const t0 = c.currentTime + 0.05 + start;
     const vol = o.vol == null ? 0.5 : o.vol;
@@ -723,7 +727,7 @@ const Sound = (() => {
   /* ---- Real instrument recordings (FluidR3 sound font, CC BY 3.0 – see audio/CREDITS.txt).
      A few notes per instrument; the notes in between are made by retuning the nearest recording.
      Loaded only when needed; if they can't load, the built-in synth sounds are used instead. ---- */
-  const SAMPLE_NOTES = {"trumpet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "clarinet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "french_horn": [46, 49, 52, 55, 58, 61, 64, 67, 70], "flute": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "alto_sax": [52, 55, 58, 61, 64, 67, 70, 73, 76, 79], "tenor_sax": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73], "trombone": [40, 43, 46, 49, 52, 55, 58, 61, 64], "tuba": [37, 40, 43, 46, 49, 52, 55, 58, 61, 64], "glockenspiel": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91], "acoustic_grand_piano": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "woodblock": [72, 79]};
+  const SAMPLE_NOTES = {"acoustic_grand_piano": [34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97], "alto_sax": [52, 55, 58, 61, 64, 67, 70, 73, 76, 79], "clarinet": [49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82], "flute": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97], "french_horn": [46, 49, 52, 55, 58, 61, 64, 67, 70], "glockenspiel": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97, 100], "tenor_sax": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73], "timpani": [36, 39, 42, 45, 48, 51, 54, 57], "trombone": [40, 43, 46, 49, 52, 55, 58, 61, 64], "trumpet": [52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "tuba": [31, 34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64], "woodblock": [72, 79]};
   const bufs = {}, loading = {};
   function load(inst) {
     if (!SAMPLE_NOTES[inst]) return Promise.resolve(false);
@@ -844,8 +848,11 @@ const Sound = (() => {
     const s = c.createBufferSource(); s.buffer = noiseBuf; return s;
   }
   /* A band instrument note. kind: flute | reed | brass | lowbrass | mallet */
+  const VOICE_SAMPLE = { flute: 'flute', reed: 'clarinet', brass: 'trumpet', lowbrass: 'tuba', mallet: 'glockenspiel' };
+  const VOICE_GAIN = { flute: 1.9, reed: 1.9, brass: 1.9, lowbrass: 1.9, mallet: 2 };
   function voice(midi, start, dur, kind, vol = 0.25) {
     if (!enabled) return;
+    if (VOICE_SAMPLE[kind] && sample(VOICE_SAMPLE[kind], midi, start, kind === 'mallet' ? Math.max(dur, 0.6) : dur, vol * VOICE_GAIN[kind], { release: kind === 'mallet' ? 0.5 : 0.07 })) return;
     const c = ac(), t0 = c.currentTime + 0.05 + start, f = mtof(midi);
     const P = { flute: ['sine', 0.06, 5000, 0], reed: ['square', 0.03, f * 3.5, 1], brass: ['sawtooth', 0.05, f * 5, 2], lowbrass: ['sawtooth', 0.05, f * 4, 1], mallet: ['sine', 0.004, 8000, 0] }[kind] || ['triangle', 0.02, 6000, 0];
     const o = c.createOscillator(); o.type = P[0]; o.frequency.value = f;
@@ -874,6 +881,7 @@ const Sound = (() => {
   /* Percussion. kind: kick | snare | hat | cymbal | timp (timp needs a midi pitch) */
   function drum(kind, start, vol = 0.5, midi = 46) {
     if (!enabled) return;
+    if (kind === 'timp' && sample('timpani', midi, start, 1.2, vol * 1.6, { release: 0.4 })) return;
     const c = ac(), t0 = c.currentTime + 0.05 + start;
     const g = c.createGain(); g.connect(master); g.gain.setValueAtTime(0.0001, t0);
     if (kind === 'kick' || kind === 'timp') {
