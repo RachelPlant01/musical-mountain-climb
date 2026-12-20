@@ -576,6 +576,25 @@ details.word-hint[open] > summary{margin-bottom:8px}
 
 nav button[hidden]{display:none!important}
 
+/* Mountain page: every section folds away under its heading */
+.sec-help{margin:2px 4px 6px;font-size:.85rem;color:#667}
+.lbox[data-sec]{padding:0;margin:8px 0}
+.lbox[data-sec] > summary{cursor:pointer;list-style:none;padding:12px 12px}
+.lbox[data-sec] > summary::-webkit-details-marker{display:none}
+.lbox[data-sec] > summary h4{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.lbox[data-sec] > summary h4 .sec-t{font-size:1.1rem}
+.lbox[data-sec] > summary h4 small{margin-left:auto;font-weight:700}
+.lbox[data-sec] > summary h4::after{content:'▾';color:#889;font-size:1rem;margin-left:4px}
+.lbox[data-sec][open] > summary h4::after{content:'▴'}
+.lbox[data-sec][open]{padding-bottom:6px}
+.lbox[data-sec] > .camp-row,.lbox[data-sec] > .st-bonus{margin-left:8px;margin-right:8px}
+.sec-next{background:#e8590c;color:#fff;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:800}
+.lbox.sec-play{background:#fff6ec}.lbox.sec-theory{background:#eef8ee}.lbox.sec-aural{background:#fff0f0}
+.lbox.sec-compose{background:#eaf7f8}.lbox.sec-show{background:#f3f4fb}.lbox.sec-extras{background:#f4f1ea}
+.lbox[data-sec] > summary{position:relative;padding-right:34px}
+.lbox[data-sec] > summary h4::after{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
+.lbox[data-sec] > summary h4 small{text-align:right}
+
 </style>
 </head>
 <body>
@@ -4421,7 +4440,8 @@ const Trails = (() => {
   }
   const KIND_ICON = { theory: '♪', aural: '👂', mixed: '♪', compose: '🎼' };
   const KIND_NAME = { theory: 'Theory', aural: 'Listening', mixed: 'Mixed', compose: 'Composition' };
-  let mapLv = 0, extrasOpen = false;   // the level tab picked, and whether Side trails is unfolded
+  let mapLv = 0;                    // the level tab picked
+  const openSecs = new Set();       // which sections on the Mountain page are unfolded
   function mapView() {
     const cur = currentCamp();
     const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
@@ -4442,15 +4462,23 @@ const Trails = (() => {
         <span class="cr-tag ${o.tag}">${o.tagName}</span></button>`;
     const open = levelOpen(L.n), trails = Trails.list(L.n);
     const compose = trails.filter(t => t.kind === 'compose'), extras = trails.filter(t => t.kind !== 'compose');
-    const learn = L.stages.map(st => {
+    const stageRow = st => {
       const r = S.stages[st.id], ok = stageOpen(st), done = mastered(st.id);
       return row({ done, href: ok && '#stage/' + st.id, icon: done ? st.gear.e : ok ? (st.kind === 'aural' ? '👂' : '♪') : '🔒', title: esc(st.title), small: esc(st.desc),
         pct: done ? 100 : Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100)), tag: st.kind, tagName: st.kind === 'aural' ? 'Listening' : st.kind === 'mixed' ? 'Mixed' : 'Theory' });
-    }).join('');
+    };
+    const theorySt = L.stages.filter(st => st.kind !== 'aural'), auralSt = L.stages.filter(st => st.kind === 'aural');
     const bp = L.n === 1 ? Trails.bookProgress() : null, tp = Trails.tunesProgress(L.n);
     const play = (L.n === 1 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l1', icon: '📖', title: bp ? esc(bp.title) : 'Level 1 book', small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
-      + compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
+;
+    const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
+    // a fold-away section: heading (with progress) always shown, the activities only when tapped
+    const nextId = cur.kind === 'stage' ? cur.id : null;
+    const sec = (id, icon, title, sum, rows, o = {}) => rows ? `<details class="lbox sec-${id}" data-sec="${id}" ${openSecs.has(L.id + id) ? 'open' : ''}>
+        <summary><h4><span class="sec-t">${icon} ${title}</span>${o.next ? '<span class="sec-next">👉 Next</span>' : ''}<small>${sum}</small></h4></summary>${o.extra || ''}${rows}</details>` : '';
+    const stSum = list => `${list.filter(st => mastered(st.id)).length}/${list.length} mastered`;
+    const playN = (bp ? bp.n : 0) + tp.n, playOf = (bp ? bp.of : 0) + tp.of;
     const so = signOff(S, L.n);
     const show = row({ cls: 'check', done: checkPassed(L.n), href: checkOpen(L) && '#check/' + L.id, icon: checkPassed(L.n) ? '✅' : checkOpen(L) ? '🏁' : '🔒', title: `Checkpoint: Level ${L.n} test`, small: `10 questions – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}`, tag: 'test', tagName: 'Test' })
       + row({ cls: 'signoff', done: so.practical && so.perf, href: '#log', icon: levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫', title: 'Your teacher ticks these', small: `${so.practical ? '✅' : '⬜'} Practical test &nbsp; ${so.perf ? '✅' : '⬜'} Performance`, tag: 'practical', tagName: 'Teacher' });
@@ -4473,18 +4501,20 @@ const Trails = (() => {
           <div class="card level ${open ? '' : 'locked'}" style="--lc:${L.colour}">
             <div class="level-head"><h3>Level ${L.n}: ${L.name}</h3><span class="lgear" title="Level gear">${levelPassed(L.n) ? L.gear.e : '🔒'} ${L.gear.n}</span></div>
             ${open ? `
-            <div class="lbox learn"><h4>🎓 Learn <small>climb these camps in order</small></h4>${learn}</div>
-            <div class="lbox play"><h4>🎺 Play <small>on your instrument</small></h4>${play}</div>
-            <div class="lbox show"><h4>🏁 Show what you know <small>to finish Level ${L.n}${nextL ? ' and open Level ' + nextL.n : ''}</small></h4>${show}</div>
-            ${extras.length ? `<details class="lbox extras" ${extrasOpen ? 'open' : ''}><summary><h4>🌲 Side trails <small>${exDone}/${extras.length} done · 🪙 double coins</small></h4></summary>
-              <p class="st-bonus">${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</p>${extraRows}</details>` : ''}`
+            <p class="sec-help">Tap a heading to open it.</p>
+            ${sec('play', '🎺', 'Play', playOf ? `${playN}/${playOf} ticked` : 'on your instrument', play)}
+            ${sec('theory', '♪', 'Theory', stSum(theorySt), theorySt.map(stageRow).join(''), { next: theorySt.some(st => st.id === nextId) })}
+            ${sec('aural', '👂', 'Listening', stSum(auralSt), auralSt.map(stageRow).join(''), { next: auralSt.some(st => st.id === nextId) })}
+            ${sec('compose', '🎼', 'Composition', `${compose.filter(t => t.done).length}/${compose.length} done`, composeRows)}
+            ${sec('show', '🏁', 'Show what you know', `${checkPassed(L.n) ? '✅' : '⬜'} Checkpoint · ${so.practical && so.perf ? '✅' : '⬜'} Teacher`, show, { next: cur.kind !== 'stage' && cur.level === L.n, extra: `<p class="st-bonus">Finish these to complete Level ${L.n}${nextL ? ' and open Level ' + nextL.n : ''}.</p>` })}
+            ${sec('extras', '🌲', 'Side trails', `${exDone}/${extras.length} done · 🪙 double coins`, extraRows, { extra: `<p class="st-bonus">${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</p>` })}`
             : `<div class="locked-msg"><p>🔒 <b>Level ${L.n} opens when you finish Level ${prevL ? prevL.n : 1}.</b></p><p>Pass the Level ${prevL ? prevL.n : 1} checkpoint and get your teacher’s ticks, then come back here!</p>
               <button class="btn" data-lv="${onLevel}">← Back to Level ${onLevel}</button></div>`}
           </div>
         </section>
       </div>`;
     document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { mapLv = +b.dataset.lv; mapView(); });
-    const ex = document.querySelector('details.extras'); if (ex) ex.ontoggle = () => { extrasOpen = ex.open; };
+    document.querySelectorAll('details[data-sec]').forEach(d => d.ontoggle = () => { const k = L.id + d.dataset.sec; d.open ? openSecs.add(k) : openSecs.delete(k); });
     bindGo();
   }
   function bindGo() {

@@ -557,3 +557,22 @@ details.word-hint[open] > summary h3::after{content:' ▴'}
 details.word-hint[open] > summary{margin-bottom:8px}
 
 nav button[hidden]{display:none!important}
+
+/* Mountain page: every section folds away under its heading */
+.sec-help{margin:2px 4px 6px;font-size:.85rem;color:#667}
+.lbox[data-sec]{padding:0;margin:8px 0}
+.lbox[data-sec] > summary{cursor:pointer;list-style:none;padding:12px 12px}
+.lbox[data-sec] > summary::-webkit-details-marker{display:none}
+.lbox[data-sec] > summary h4{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.lbox[data-sec] > summary h4 .sec-t{font-size:1.1rem}
+.lbox[data-sec] > summary h4 small{margin-left:auto;font-weight:700}
+.lbox[data-sec] > summary h4::after{content:'▾';color:#889;font-size:1rem;margin-left:4px}
+.lbox[data-sec][open] > summary h4::after{content:'▴'}
+.lbox[data-sec][open]{padding-bottom:6px}
+.lbox[data-sec] > .camp-row,.lbox[data-sec] > .st-bonus{margin-left:8px;margin-right:8px}
+.sec-next{background:#e8590c;color:#fff;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:800}
+.lbox.sec-play{background:#fff6ec}.lbox.sec-theory{background:#eef8ee}.lbox.sec-aural{background:#fff0f0}
+.lbox.sec-compose{background:#eaf7f8}.lbox.sec-show{background:#f3f4fb}.lbox.sec-extras{background:#f4f1ea}
+.lbox[data-sec] > summary{position:relative;padding-right:34px}
+.lbox[data-sec] > summary h4::after{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
+.lbox[data-sec] > summary h4 small{text-align:right}
