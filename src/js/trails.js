@@ -259,10 +259,10 @@ const Trails = (() => {
   }
   function wordHint(sp) {
     const exs = WORDS.filter(e => !e.quavers || sp.durs.includes(0.5));
-    return `<div class="card word-hint"><h3>💡 Stuck for a rhythm? Use words!</h3>
+    return `<details class="card word-hint"><summary><h3>💡 Stuck for a rhythm? Use words!</h3></summary>
       <p>Say a word or phrase out loud and <b>clap once for each syllable</b> – the claps are your rhythm. Short, quick syllables are short notes; long, stretched sounds are long notes.</p>
       ${exs.map((e, i) => `<div class="wh-ex"><div class="wh-say"><b>“${esc(e.say)}”</b> <button class="btn ghost small" data-wh="${i}">▶ Hear it</button></div>${wordStave(e)}</div>`).join('')}
-      <p class="small muted">Now try your own: your name, your favourite food, your pet, your town…</p></div>`;
+      <p class="small muted">Now try your own: your name, your favourite food, your pet, your town…</p></details>`;
   }
   function bindWordHint(sp) {
     const exs = WORDS.filter(e => !e.quavers || sp.durs.includes(0.5));
@@ -955,7 +955,7 @@ const Trails = (() => {
         const perfs = PERF[L.id].map((t, i) => { const es = S.perf.filter(p => p.lid === L.id && p.i === i); return `<div class="tick">${tick(es.length)} ${esc(t)}${es.map(p => ` – ${niceDate(p.date)}: ${esc(p.what)}`).join('')}</div>`; }).join('');
         const cp = S.checkpoints[L.id];
         const c = S.comps[L.id];
-        return `<div class="sec" style="--c:${L.colour}"><h2>Level ${L.n}: ${L.name} <small>(${L.when}) · Gear: ${L.gear.n}</small></h2>
+        return `<div class="sec" style="--c:${L.colour}"><h2>Level ${L.n}: ${L.name} <small>${A.TEACHER ? '(' + L.when + ') · ' : ''}Gear: ${L.gear.n}</small></h2>
           <div class="grid"><div><h3>On my instrument</h3>${prac}</div><div><h3>Theory &amp; aural camps</h3>${camps}</div>
           <div><h3>Side trails</h3>${side}</div><div><h3>Performance</h3>${perfs}</div></div>
           <p class="tick">${tick(cp && cp.passed)} <b>Level ${L.n} test</b>${cp ? ` – best ${cp.best}/10` : ''}${L.badge ? ` &nbsp; ${tick(cp && cp.passed)} <b>${esc(L.badgeText)}</b>` : ''}</p>
@@ -1131,7 +1131,9 @@ const Trails = (() => {
     return `<div class="nv-grid">${one({ p: n, d: 4 }, 'semibreve', '4 counts')}${one({ p: n, d: 2 }, 'minim', '2 counts')}${one({ p: n, d: 1 }, 'crotchet', '1 count')}
       ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
   }
-  let bookTempo = 70, bookShow = null;
+  let bookTempo = 70, bookShow = null, bookAll = false;
+  const bookPos = {};   // which exercise each book is showing
+  const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
   const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band' };
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
   function bookT(b) {   // sounding pitch: their own instrument if this is their book
@@ -1250,33 +1252,49 @@ const Trails = (() => {
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
+    // start on the first exercise not yet ticked
+    let pos = b && b.ex.length ? (bookPos[b.store] != null ? bookPos[b.store] : Math.max(0, b.ex.findIndex(e => !done[e.id]))) : 0;
+    if (b && pos >= b.ex.length) pos = 0;
+    if (b) bookPos[b.store] = pos;
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
       <div class="card book-head">
         <h2>${tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>New tunes for this level are on their way – your teacher will add them soon! 🎶</p>` : ''}
-        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${tunes ? 'tunes everyone knows – learn them, then play them to your friends and family!' : 'exercises · all in 4/4 time'}</p>
-          <p><b>▶ Hear the tune</b> plays the tune on its own, so you can hear exactly what to play. When you're ready, try <b>🥁 Play with the band</b> – the tune with a fun backing band. Both start with a bar of clicks to count you in (<b>1 2 3 4</b>, or <b>1 2 3</b> for a waltz). Then press <b>⏺ Record me with the band</b> to record yourself playing the tune with the band, and listen back! (Use the speakers, not headphones, so the band is in your recording too.) Play along on your ${esc(instName ? instName.toLowerCase() : 'instrument')}, and tick each one when you can play it.</p>
+        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${tunes ? 'famous tunes' : 'exercises'}</p>
+          <p class="bk-short">Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅</p>
+          ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
-        : tunes ? '' : `<p>There isn't a Level 1 book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
+        : tunes ? '' : `<p>There isn't a book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
           <label>${tunes ? 'Music for' : 'Book'}: <select id="bk-which">${Object.entries(FAMS).map(([k, x]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(x.title)}${k === bookKeyNow() ? ' (yours)' : ''}</option>`).join('')}${b ? '' : '<option selected disabled>Choose a book…</option>'}</select></label>
           <label>Speed: <select id="bk-tempo">${[[56, 'Slow'], [70, 'Steady'], [88, 'Quicker']].map(([v, t]) => `<option value="${v}" ${v === bookTempo ? 'selected' : ''}>${t} (${v} beats a minute)</option>`).join('')}</select></label>
           ${b && b.ex.length ? `<button class="btn ghost" id="bk-print">🖨 Print ${tunes ? 'these tunes' : 'this book'}</button>` : ''}
         </div>
       </div>
-      ${b ? b.ex.map(e => `
+      ${b && b.ex.length ? `<div class="bk-nav">
+          <button class="btn ghost" id="bk-prev" ${bookAll || pos === 0 ? 'disabled' : ''}>◀ Back</button>
+          <div class="bk-dots">${bookAll ? `<b>All ${b.ex.length}</b>` : `<b>${tunes ? 'Tune' : 'Exercise'} ${pos + 1} of ${b.ex.length}</b><span>${b.ex.map((e, i) => `<i class="${done[e.id] ? 'y' : ''} ${i === pos ? 'on' : ''}" data-pos="${i}" title="${esc(e.title || e.name)}"></i>`).join('')}</span>`}</div>
+          <button class="btn ${!bookAll && done[b.ex[pos].id] ? 'primary' : 'ghost'}" id="bk-next" ${bookAll || pos === b.ex.length - 1 ? 'disabled' : ''}>Next ▶</button>
+        </div>
+        <p class="bk-all"><button class="linkish" id="bk-all">${bookAll ? '◻ Show one at a time' : '☰ Show them all'}</button></p>` : ''}
+      ${b ? b.ex.filter((e, i) => bookAll || i === pos).map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
           <div class="bx-head"><span class="bx-no">${tunes ? '🎵' : esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
           <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
           <div class="bx-rec"></div>
-        </div>`).join('') + (tunes ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
+        </div>`).join('') + (tunes || !(bookAll || pos === b.ex.length - 1) ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
     A.bindGo();
     $('#bk-which').onchange = ev => { bookShow = ev.target.value; Sound.stop(); bookView(lid, set); };
     $('#bk-tempo').onchange = ev => { bookTempo = +ev.target.value; };
     if (!b || !b.ex.length) return;
+    const goPos = i => { Sound.stop(); clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); bookPos[b.store] = Math.max(0, Math.min(b.ex.length - 1, i)); bookView(lid, set); window.scrollTo(0, 0); };
+    $('#bk-prev').onclick = () => goPos(pos - 1);
+    $('#bk-next').onclick = () => goPos(pos + 1);
+    $('#bk-all').onclick = () => { bookAll = !bookAll; bookView(lid, set); };
+    document.querySelectorAll('[data-pos]').forEach(d => d.onclick = () => goPos(+d.dataset.pos));
     fillBookStaves(b);
     document.querySelectorAll('.book-ex').forEach(c => { const id = c.querySelector('[data-bplay]').dataset.bplay; showRec(b, b.ex.find(e => e.id === id), c.querySelector('.bx-rec')); });
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };

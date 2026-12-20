@@ -152,7 +152,7 @@
     const h = location.hash.replace(/^#/, '') || 'map';
     const [view, arg] = h.split('/');
     document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === '#' + view));
-    $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}${session ? ' · ' + session.code : ''}` : session ? `Climber code: ${session.code}` : 'Brass, woodwind & every musician – Base Camp to National 5';
+    $('#hello').textContent = TEACHER ? '👩‍🏫 Teacher view – every camp open, answers available. Nothing here affects pupils.' : S.passport.name ? `Climber: ${S.passport.name}${session ? ' · ' + session.code : ''}` : session ? `Climber code: ${session.code}` : 'Climb the mountain, one camp at a time!';
     const nc = $('#nav-code'); if (nc) { nc.hidden = TEACHER || !Cloud.ready; nc.querySelector('span').textContent = session ? session.code : 'Sign in'; }
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
@@ -823,7 +823,7 @@
         <textarea id="paste" rows="3" placeholder="Paste a progress code here"></textarea>
         <div class="row"><button class="btn" id="load">Load progress code</button></div>
       </div>
-      <div class="card teacher"><h2>👩‍🏫 For teachers</h2>
+      ${TEACHER ? '<div class="card teacher"><h2>👩‍🏫 For teachers</h2>' : '<details class="card teacher"><summary><h2>👩‍🏫 For teachers <small>(grown-ups only)</small></h2></summary>'}
         <label class="chk" ${TEACHER ? 'hidden' : ''}><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
         <label>Call and response: tuning leeway
           <select id="ccleeway">${Object.entries(Trails.LEEWAY).map(([k, v]) => `<option value="${k}">${v.name} – ${v.pct} (${v.c} cents)${k === 'gentle' ? ' – beginners and singing' : k === 'standard' ? ' – Levels 3–4' : ' – tuning practice'}</option>`).join('')}</select></label>
@@ -835,7 +835,7 @@
           <li><b>Ridge Trail</b> – National 4 (quavers, semiquavers, simple time, major/minor, Italian tempo terms) with the N5 scales and key signatures started early.</li>
           <li><b>The Summit</b> – National 5 (tones/semitones, accidentals, chords C, G, F major and A minor, chords I IV V VI, perfect/imperfect cadences, compound time and the N5 concept list), matching the 40-mark, 45-minute listening paper.</li>
         </ul>
-      </div>`;
+      ${TEACHER ? '</div>' : '</details>'}`;
     $('#clef').value = S.settings.clef;
     $('#target').value = String(S.settings.target);
     $('#clef').onchange = e => { S.settings.clef = e.target.value; applySettings(); save(); };

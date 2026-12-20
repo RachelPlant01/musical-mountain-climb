@@ -521,3 +521,39 @@ svg.stave{max-width:100%;height:auto}
 .lbox.extras summary h4::after{content:' ▾';color:#889}.lbox.extras[open] summary h4::after{content:' ▴'}
 .lbox .st-bonus{margin:0 4px 8px;font-size:.88rem}
 .locked-msg{padding:6px 4px}
+
+/* Phones: words under the menu icons */
+@media(max-width:560px){
+  nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px;width:100%}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:14px;padding:5px 2px;font-size:1.15rem}
+  nav button span{display:block;font-size:.62rem;font-weight:800;white-space:nowrap;letter-spacing:-.1px}
+}
+details.card.teacher > summary{cursor:pointer;list-style:none}
+details.card.teacher > summary::-webkit-details-marker{display:none}
+details.card.teacher > summary h2::after{content:' ▾';color:#889}
+details.card.teacher[open] > summary h2::after{content:' ▴'}
+details.info{margin:6px 0 2px}
+details.info > summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#1c4fa0;list-style:none;padding:4px 10px;border-radius:999px;background:#e7f0ff}
+details.info > summary::-webkit-details-marker{display:none}
+details.info[open] > summary{margin-bottom:6px}
+details.info .info-body{background:#f5f8ff;border-radius:12px;padding:8px 12px}
+
+/* Books & tunes: one exercise at a time */
+.bk-short{font-weight:800;font-size:1.05rem;margin:6px 0}
+.bk-nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:12px 0 4px}
+.bk-nav .btn{min-width:92px}
+.bk-dots{text-align:center}.bk-dots b{display:block;margin-bottom:4px}
+.bk-dots span{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.bk-dots i{width:13px;height:13px;border-radius:50%;background:#dde2ea;cursor:pointer;display:inline-block}
+.bk-dots i.y{background:#2f9e44}.bk-dots i.on{outline:3px solid #1d2a4d;outline-offset:1px}
+.bk-all{text-align:center;margin:0 0 6px}
+.linkish{background:none;border:0;color:#1c4fa0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+details.word-hint > summary{cursor:pointer;list-style:none}
+details.word-hint > summary::-webkit-details-marker{display:none}
+details.word-hint > summary h3{margin:0}
+details.word-hint > summary h3::after{content:' ▾';color:#b08900}
+details.word-hint[open] > summary h3::after{content:' ▴'}
+details.word-hint[open] > summary{margin-bottom:8px}
+
+nav button[hidden]{display:none!important}
