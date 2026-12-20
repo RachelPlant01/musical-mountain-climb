@@ -4358,7 +4358,7 @@ const Trails = (() => {
   }
   const KIND_ICON = { theory: '♪', aural: '👂', mixed: '♪', compose: '🎼' };
   const KIND_NAME = { theory: 'Theory', aural: 'Listening', mixed: 'Mixed', compose: 'Composition' };
-  let mapLv = 0, extrasOpen = false;   // the level tab picked, and whether Extras is unfolded
+  let mapLv = 0, extrasOpen = false;   // the level tab picked, and whether Side trails is unfolded
   function mapView() {
     const cur = currentCamp();
     const gearCount = ALL.filter(s => mastered(s.id)).length + LEVELS.filter(L => levelPassed(L.n)).length;
@@ -4413,7 +4413,7 @@ const Trails = (() => {
             <div class="lbox learn"><h4>🎓 Learn <small>climb these camps in order</small></h4>${learn}</div>
             <div class="lbox play"><h4>🎺 Play <small>on your instrument</small></h4>${play}</div>
             <div class="lbox show"><h4>🏁 Show what you know <small>to finish Level ${L.n}${nextL ? ' and open Level ' + nextL.n : ''}</small></h4>${show}</div>
-            ${extras.length ? `<details class="lbox extras" ${extrasOpen ? 'open' : ''}><summary><h4>🌲 Extras <small>${exDone}/${extras.length} done · 🪙 double coins</small></h4></summary>
+            ${extras.length ? `<details class="lbox extras" ${extrasOpen ? 'open' : ''}><summary><h4>🌲 Side trails <small>${exDone}/${extras.length} done · 🪙 double coins</small></h4></summary>
               <p class="st-bonus">${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</p>${extraRows}</details>` : ''}`
             : `<div class="locked-msg"><p>🔒 <b>Level ${L.n} opens when you finish Level ${prevL ? prevL.n : 1}.</b></p><p>Pass the Level ${prevL ? prevL.n : 1} checkpoint and get your teacher’s ticks, then come back here!</p>
               <button class="btn" data-lv="${onLevel}">← Back to Level ${onLevel}</button></div>`}
