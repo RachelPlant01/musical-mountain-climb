@@ -1023,7 +1023,8 @@ const Trails = (() => {
     ],
     2: [
       { id: 'anthem', title: 'God Save the King', by: 'British national anthem', key: 'C4', time: [3, 4], m: 'C4q C4q D4q|B3q. C4e D4q|E4q E4q F4q|E4q. D4e C4q|D4q C4q B3q|C4h.|G4q G4q G4q|G4q. F4e E4q|F4q F4q F4q|F4q. E4e D4q|E4q F4e E4e D4e C4e|E4q. F4e G4q|A4e F4e E4q D4q|C4h.' },
-      { id: 'macdonald', title: 'Old MacDonald Had a Farm', by: 'Traditional', key: 'F4', m: 'F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4h. C4q|F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4w' }
+      { id: 'macdonald', title: 'Old MacDonald Had a Farm', by: 'Traditional', key: 'F4', m: 'F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4h. C4q|F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4w' },
+      { id: 'saints', title: 'When the Saints Go Marching In', by: 'Traditional (starts on the 2nd beat)', key: 'C4', m: '-q C4q E4q F4q|G4w|-q C4q E4q F4q|G4w|-q C4q E4q F4q|G4h E4h|C4h E4h|D4w|-q E4q E4q D4q|C4h. C4q|E4h G4q G4q|F4w|-h E4q F4q|G4h E4h|C4h D4h|C4w' }
     ],
     3: [   // brass range A3–D5
       { id: 'frere', title: 'Frère Jacques', by: 'Traditional French round', key: 'F4', m: 'F4q G4q A4q F4q|F4q G4q A4q F4q|A4q Bb4q C5h|A4q Bb4q C5h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h' },
