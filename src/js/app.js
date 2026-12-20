@@ -283,8 +283,9 @@
         pct: done ? 100 : Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100)), tag: st.kind, tagName: st.kind === 'aural' ? 'Listening' : st.kind === 'mixed' ? 'Mixed' : 'Theory' });
     };
     const theorySt = L.stages.filter(st => st.kind !== 'aural'), auralSt = L.stages.filter(st => st.kind === 'aural');
-    const bp = L.n <= 2 ? Trails.bookProgress(L.n) : null, tp = Trails.tunesProgress(L.n);
+    const bp = L.n <= 2 ? Trails.bookProgress(L.n) : null, tp = Trails.tunesProgress(L.n), rp = Trails.rhythmProgress(L.n);
     const play = (L.n <= 2 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l' + L.n, icon: '📖', title: bp ? esc(bp.title) : `Level ${L.n} book`, small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
+      + (rp ? row({ cls: 'rhythm', done: rp.n === rp.of, href: open && '#rhythm/l' + L.n, icon: open ? '🥁' : '🔒', title: 'Rhythm Master', small: `Clap, count and play this level's new rhythms. ${rp.n}/${rp.of} ticked.`, pct: Math.round(rp.n / rp.of * 100), tag: 'rhythm', tagName: 'Rhythm' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
 ;
     const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
@@ -293,7 +294,7 @@
     const sec = (id, icon, title, sum, rows, o = {}) => rows ? `<details class="lbox sec-${id}" data-sec="${id}" ${openSecs.has(L.id + id) ? 'open' : ''}>
         <summary><h4><span class="sec-t">${icon} ${title}</span>${o.next ? '<span class="sec-next">👉 Next</span>' : ''}<small>${sum}</small></h4></summary>${o.extra || ''}${rows}</details>` : '';
     const stSum = list => `${list.filter(st => mastered(st.id)).length}/${list.length} mastered`;
-    const playN = (bp ? bp.n : 0) + tp.n, playOf = (bp ? bp.of : 0) + tp.of;
+    const playN = (bp ? bp.n : 0) + (rp ? rp.n : 0) + tp.n, playOf = (bp ? bp.of : 0) + (rp ? rp.of : 0) + tp.of;
     const so = signOff(S, L.n);
     const show = row({ cls: 'check', done: checkPassed(L.n), href: checkOpen(L) && '#check/' + L.id, icon: checkPassed(L.n) ? '✅' : checkOpen(L) ? '🏁' : '🔒', title: `Checkpoint: Level ${L.n} test`, small: `10 questions – you need 8 or more.${S.checkpoints[L.id] ? ' Best: ' + S.checkpoints[L.id].best + '/10' : ''}`, tag: 'test', tagName: 'Test' })
       + row({ cls: 'signoff', done: so.practical && so.perf, href: '#log', icon: levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫', title: 'Your teacher ticks these', small: `${so.practical ? '✅' : '⬜'} Practical test &nbsp; ${so.perf ? '✅' : '⬜'} Performance`, tag: 'practical', tagName: 'Teacher' });

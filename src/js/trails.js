@@ -1101,6 +1101,33 @@ const Trails = (() => {
     return Object.assign({}, f, { key, ex, set: 'book', store: `book-l2/${key}`, title: `Level 2 ${f.title}`, tonic: 'C4' });
   }
   const bookOf = (lid, key) => lid === 'l2' ? book2For(key) : bookFor(key);
+  /* RHYTHM MASTER – short workouts on each level's new rhythms, all on one note the pupil knows.
+     The count (1 & 2 & …) is worked out and printed under every note and rest. */
+  const RHYTHMS = {
+    1: [
+      { id: 'r1', title: 'Crotchets and minims', m: 'C4q C4q C4h|C4h C4q C4q|C4q C4q C4q C4q|C4w' },
+      { id: 'r2', title: 'Counting the rests', m: 'C4q -q C4q -q|C4h -h|-q C4q C4q C4q|C4w' },
+      { id: 'r3', title: 'Long notes', m: 'C4w|C4h C4h|-h C4h|C4q C4q C4h|C4w' },
+      { id: 'r4', title: 'Rhythm mix', m: 'C4q C4h C4q|C4q -q C4h|C4h C4q -q|C4w' }
+    ],
+    2: [
+      { id: 'r1', title: 'Quaver pairs', m: 'C4e C4e C4q C4e C4e C4q|C4e C4e C4e C4e C4h|C4q C4e C4e C4q C4q|C4w' },
+      { id: 'r2', title: 'Quavers and rests', m: 'C4e C4e C4e C4e C4q -q|-q C4e C4e C4e C4e C4q|C4e C4e C4q C4e C4e C4q|C4h -h' },
+      { id: 'r3', title: 'The dotted crotchet', m: 'C4q. C4e C4h|C4q. C4e C4q C4q|C4q. C4e C4q. C4e|C4w' },
+      { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
+    ]
+  };
+  function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
+    bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
+    return bars;
+  }
+  function rhythmFor(key, lid) {
+    const f = TUNE_FAM[key], list = RHYTHMS[+lid.slice(1)]; if (!f || !list) return null;
+    const conv = p => f.shift ? shiftP(p, f.shift) : p, home = nice(conv('C4').replace(/-?\d+$/, ''));
+    const ex = list.map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: `Clap it, count it, then play it on ${home}`, time: [4, 4], bars: addCounts(parseBars(t.m, conv)), tonic: conv('C4') }));
+    return Object.assign({}, f, { key, ex, set: 'rhythm', store: `rhythm-${lid}/${key}`, title: `Rhythm Master – Level ${lid.slice(1)} ${f.title}`, tonic: conv('C4') });
+  }
+  const rhythmProgress = n => { const list = RHYTHMS[n]; if (!list) return null; const k = bookKeyNow() || 'brass', b = rhythmFor(k, 'l' + n), d = (A.S.book || {})[b.store] || {}; return { of: list.length, n: b.ex.filter(e => d[e.id]).length }; };
   function tunesFor(key, lid) {
     const f = TUNE_FAM[key], list = TUNES[+lid.slice(1)]; if (!f || !list) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
@@ -1160,7 +1187,7 @@ const Trails = (() => {
         bar.forEach((x, j) => {
           const w = NOTE_MIN[x.d] + extra * x.d / (e.time || [4, 4])[0];
           const label = x.label || (e.labels && j === 0 ? e.labels[k] : undefined);
-          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label, tie: x.tie });
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label, tie: x.tie, col: x.col });
         });
         if (bar.repEnd) items.push({ repEnd: 1 });
         else if (k === n - 1) items.push({ fin: 1 });
@@ -1183,7 +1210,7 @@ const Trails = (() => {
   let bookTempo = 70, bookShow = null, bookAll = false;
   const bookPos = {};   // which exercise each book is showing
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
-  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band' };
+  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band', check: '👂 Check my rhythm' };
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
   const SAMPLE_OF = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-tuned': 'glockenspiel' };
   const FAM_SAMPLE = { woodwind: 'flute', brass: 'trumpet', clarinet: 'clarinet', horn: 'french_horn', low: 'trombone', tuned: 'glockenspiel' };
@@ -1250,6 +1277,84 @@ const Trails = (() => {
     });
   }
   // Record the pupil playing along with the band (the band plays without the tune – the pupil is the tune!)
+  /* ---- 👂 Check my rhythm: listen through the microphone and mark each note in time / early / late / missed ----
+     Only the count-in clicks are heard; during the rhythm a dot flashes on each beat, so the microphone hears just the pupil. */
+  async function checkRhythm(b, e, btn) {
+    let stream;
+    try { stream = await cc.getStream(); }
+    catch (err) { return A.modal('<h2>🎤 Microphone needed</h2><p>To check your rhythm, allow the app to use the microphone when your browser asks. If you said no by mistake, tap the 🔒 or 🎤 sign next to the web address and allow the microphone.</p>', [{ label: 'OK', primary: true }]); }
+    const card = btn.closest('.book-ex'), slot = card.querySelector('.bx-rec');
+    const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, count = bpb * beat;
+    // when each note should start (in seconds after the first click); rests and tied-on notes have no new start
+    const expect = []; let t = 0;
+    (e.play || e.bars).forEach((bar, bi) => bar.forEach((n, ni) => { const prev = expect.prevNote; if (!n.rest && !(prev && prev.tie)) expect.push({ at: count + t * beat, bar: bi, n }); expect.prevNote = n.rest ? null : n; t += n.d; }));
+    const total = count + t * beat;
+    // listen
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize), hits = [];
+    let floor = 0.004, prev = 0, armed = true, peak = 0, lastHit = -1;
+    Sound.unlock(); Sound.stop();
+    for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);
+    const t0 = performance.now() + 50;   // the clicks are scheduled 50 ms ahead
+    const dot = document.createElement('div'); dot.className = 'beat-dot'; dot.innerHTML = '<i></i><span>Listen… 1 2 3 4</span>';
+    slot.innerHTML = ''; slot.appendChild(dot);
+    btn.classList.add('on'); btn.textContent = '■ Stop';
+    let lastBeat = -1, done = false;
+    const tick = () => {
+      if (done) return;
+      const now = (performance.now() - t0) / 1000;
+      an.getFloatTimeDomainData(buf);
+      let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      if (now < count - 0.4 * beat) floor = Math.max(0.002, floor * 0.9 + rms * 0.1);          // room noise before the rhythm starts
+      const thr = Math.max(floor * 3.5, 0.015);
+      if (armed && rms > thr && rms > prev * 1.35 && now - lastHit > Math.min(0.12, beat * 0.3)) { hits.push(now); lastHit = now; armed = false; peak = rms; }
+      if (!armed) { peak = Math.max(peak, rms); if (rms < peak * 0.55 || rms < thr) armed = true; }   // ready for the next note once this one dies away or dips
+      prev = prev * 0.5 + rms * 0.5;
+      // the flashing beat
+      const bt = Math.floor(now / beat);
+      if (bt !== lastBeat && bt >= 0) { lastBeat = bt; const inBar = bt % bpb + 1; dot.querySelector('span').textContent = now < count ? `Get ready… ${inBar}` : `${inBar}`; dot.classList.remove('flash'); void dot.offsetWidth; dot.classList.add('flash', 'b' + (inBar === 1 ? 1 : 0)); if (inBar !== 1) dot.classList.remove('b1'); }
+      if (now > total + 0.5) return finish();
+    };
+    const iv = setInterval(tick, 8);
+    const finish = (stopped) => {
+      if (done) return; done = true; clearInterval(iv); stream.getTracks().forEach(x => x.stop()); ac.close(); resetBtns(); checkRhythm.stop = null;
+      if (stopped) { slot.innerHTML = ''; return; }
+      showCheck(b, e, card, slot, expect, hits.filter(h => h > count - 0.35 * beat && h < total + 0.3), beat);
+    };
+    checkRhythm.stop = () => finish(true);
+  }
+  function showCheck(b, e, card, slot, expect, hits, beat) {
+    const tol = Math.min(0.17, beat * 0.28);
+    // allow for the small delay of speakers and microphone: shift everything by the typical difference
+    const diffs = expect.map(x => { let best = null; hits.forEach(h => { if (best == null || Math.abs(h - x.at) < Math.abs(best)) best = h - x.at; }); return best; }).filter(d => d != null && Math.abs(d) < beat * 0.45).sort((a, b) => a - b);
+    const shift = diffs.length ? Math.max(-0.2, Math.min(0.2, diffs[Math.floor(diffs.length / 2)])) : 0;
+    const used = new Set();
+    expect.forEach(x => {
+      let bi = -1, bd = 1e9; hits.forEach((h, i) => { if (used.has(i)) return; const d = h - shift - x.at; if (Math.abs(d) < Math.abs(bd)) { bd = d; bi = i; } });
+      if (bi >= 0 && Math.abs(bd) <= tol) { x.res = 'ok'; used.add(bi); }
+      else if (bi >= 0 && Math.abs(bd) <= tol * 2.2) { x.res = bd < 0 ? 'early' : 'late'; used.add(bi); }
+      else x.res = 'miss';
+    });
+    const extra = hits.length - used.size, ok = expect.filter(x => x.res === 'ok').length, n = expect.length;
+    const score = Math.max(0, ok - Math.max(0, extra - 1) * 0.5) / n;
+    const stars = score >= 0.9 ? 3 : score >= 0.7 ? 2 : score >= 0.4 ? 1 : 0;
+    // colour the notes on the stave
+    const COL = { ok: '#2f9e44', early: '#e67700', late: '#e67700', miss: '#e03131' };
+    expect.forEach(x => { x.n.col = COL[x.res]; });
+    const el = card.querySelector('.bx-music'); el.innerHTML = bookStave(b, e, { W: el.clientWidth - 22 });
+    expect.forEach(x => { delete x.n.col; });
+    const bad = {}; expect.forEach(x => { if (x.res !== 'ok') (bad[x.bar + 1] = bad[x.bar + 1] || []).push(x.res); });
+    const words = { early: 'early', late: 'late', miss: 'missed' };
+    const tips = Object.entries(bad).slice(0, 3).map(([bar, r]) => `<li>Bar ${bar}: ${[...new Set(r)].map(x => words[x]).join(' and ')} – clap it slowly while you count.</li>`).join('');
+    slot.innerHTML = `<div class="check-box ${stars === 3 ? 'great' : ''}">
+      <div class="check-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      <b>${hits.length === 0 ? 'I didn’t hear anything – is the microphone on? Play or clap nice and clearly.' : stars === 3 ? `Brilliant! ${ok} of ${n} notes right in time.` : `${ok} of ${n} notes in time.`}</b>
+      ${hits.length ? `<p class="small"><span class="key ok">● in time</span> <span class="key el">● a bit early or late</span> <span class="key mi">● missed</span>${extra > 1 ? ` · I also heard ${extra} extra notes` : ''}</p>` : ''}
+      ${tips && hits.length ? `<ul class="small">${tips}</ul>` : ''}
+      ${stars === 3 ? '<p class="small">You’ve got it! Tick <b>I can play this</b>, or try a quicker speed.</p>' : '<p class="small">Try again – press <b>👂 Check my rhythm</b>.</p>'}</div>`;
+  }
   async function recordEx(b, e, btn) {
     if (!window.MediaRecorder || !navigator.mediaDevices) return A.modal('<h2>Recording isn’t available</h2><p>This browser can’t record. Try Chrome, Edge or Safari.</p>', [{ label: 'OK', primary: true }]);
     let stream;
@@ -1283,7 +1388,7 @@ const Trails = (() => {
     const r = recs[b.store + '/' + e.id];
     slot.innerHTML = r ? `<div class="rec-box"><b>🎧 Listen back to yourself</b>
       <audio controls src="${r.url}"></audio>
-      <div class="rec-acts"><a class="btn ghost small" href="${r.url}" download="${esc(b.set === 'tunes' ? e.title : b.title + ' ' + e.name)} - my recording.${r.ext}">⬇ Save</a>
+      <div class="rec-acts"><a class="btn ghost small" href="${r.url}" download="${esc(b.set !== 'book' ? e.title : b.title + ' ' + e.name)} - my recording.${r.ext}">⬇ Save</a>
       <button class="btn ghost small" data-recdel>🗑 Delete</button></div>
       <p class="small muted">How did it go? Did you play the right notes, and stay with the band? You can record again as many times as you like.</p></div>` : '';
     const del = slot.querySelector('[data-recdel]');
@@ -1307,11 +1412,11 @@ const Trails = (() => {
     return len;
   }
   function bookView(lid, set = 'book') {
-    if (set === 'book' ? !['l1', 'l2'].includes(lid) : !TUNES[+String(lid).slice(1)]) return A.go('#map');
+    if (set === 'book' ? !['l1', 'l2'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : TUNES)[+String(lid).slice(1)]) return A.go('#map');
     const S = A.S; S.book = S.book || {};
-    const tunes = set === 'tunes', FAMS = tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
+    const rhythm = set === 'rhythm', tunes = set === 'tunes' || rhythm, FAMS = tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
     const key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
-    const b = key && (tunes ? tunesFor(key, lid) : bookOf(lid, key));
+    const b = key && (rhythm ? rhythmFor(key, lid) : tunes ? tunesFor(key, lid) : bookOf(lid, key));
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
@@ -1322,30 +1427,30 @@ const Trails = (() => {
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
       <div class="card book-head">
-        <h2>${tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
+        <h2>${rhythm ? '🥁 Rhythm Master' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>New tunes for this level are on their way – your teacher will add them soon! 🎶</p>` : ''}
-        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${tunes ? 'famous tunes' : 'exercises'}</p>
-          <p class="bk-short">Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅</p>
+        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : tunes ? 'famous tunes' : 'exercises'}</p>
+          <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
           ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
         : tunes ? '' : `<p>There isn't a book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
           <label>${tunes ? 'Music for' : 'Book'}: <select id="bk-which">${Object.entries(FAMS).map(([k, x]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(x.title)}${k === bookKeyNow() ? ' (yours)' : ''}</option>`).join('')}${b ? '' : '<option selected disabled>Choose a book…</option>'}</select></label>
           <label>Speed: <select id="bk-tempo">${[[56, 'Slow'], [70, 'Steady'], [88, 'Quicker']].map(([v, t]) => `<option value="${v}" ${v === bookTempo ? 'selected' : ''}>${t} (${v} beats a minute)</option>`).join('')}</select></label>
-          ${b && b.ex.length ? `<button class="btn ghost" id="bk-print">🖨 Print ${tunes ? 'these tunes' : 'this book'}</button>` : ''}
+          ${b && b.ex.length ? `<button class="btn ghost" id="bk-print">🖨 Print ${rhythm ? 'these rhythms' : tunes ? 'these tunes' : 'this book'}</button>` : ''}
         </div>
       </div>
       ${b && b.ex.length ? `<div class="bk-nav">
           <button class="btn ghost" id="bk-prev" ${bookAll || pos === 0 ? 'disabled' : ''}>◀ Back</button>
-          <div class="bk-dots">${bookAll ? `<b>All ${b.ex.length}</b>` : `<b>${tunes ? 'Tune' : 'Exercise'} ${pos + 1} of ${b.ex.length}</b><span>${b.ex.map((e, i) => `<i class="${done[e.id] ? 'y' : ''} ${i === pos ? 'on' : ''}" data-pos="${i}" title="${esc(e.title || e.name)}"></i>`).join('')}</span>`}</div>
+          <div class="bk-dots">${bookAll ? `<b>All ${b.ex.length}</b>` : `<b>${rhythm ? 'Rhythm' : tunes ? 'Tune' : 'Exercise'} ${pos + 1} of ${b.ex.length}</b><span>${b.ex.map((e, i) => `<i class="${done[e.id] ? 'y' : ''} ${i === pos ? 'on' : ''}" data-pos="${i}" title="${esc(e.title || e.name)}"></i>`).join('')}</span>`}</div>
           <button class="btn ${!bookAll && done[b.ex[pos].id] ? 'primary' : 'ghost'}" id="bk-next" ${bookAll || pos === b.ex.length - 1 ? 'disabled' : ''}>Next ▶</button>
         </div>
         <p class="bk-all"><button class="linkish" id="bk-all">${bookAll ? '◻ Show one at a time' : '☰ Show them all'}</button></p>` : ''}
       ${b ? b.ex.filter((e, i) => bookAll || i === pos).map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
-          <div class="bx-head"><span class="bx-no">${tunes ? '🎵' : esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : tunes ? '🎵' : esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
-          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
+          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button>${rhythm ? `<button class="btn check" data-bplay="${e.id}" data-mode="check">${BTN.check}</button>` : ''}<button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
           <div class="bx-rec"></div>
         </div>`).join('') + (tunes || !b.keyNote || !(bookAll || pos === b.ex.length - 1) ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
@@ -1367,18 +1472,20 @@ const Trails = (() => {
     sounds.forEach(x => Sound.load(x));       // start fetching the instrument recordings now
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = async () => {
       if (recordEx.stop) { recordEx.stop(); if (btn.dataset.mode === 'rec') return; }
+      if (checkRhythm.stop) { checkRhythm.stop(); if (btn.dataset.mode === 'check') return; }
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
       if (btn.classList.contains('loading')) return;
       const ex = b.ex.find(e => e.id === btn.dataset.bplay);
       Sound.unlock();
       if (!sounds.every(Sound.hasSample)) { btn.classList.add('loading'); btn.textContent = '⏳ Loading sounds…'; await Sound.ready(sounds); btn.classList.remove('loading'); btn.textContent = BTN[btn.dataset.mode]; }
       if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
+      if (btn.dataset.mode === 'check') return checkRhythm(b, ex, btn);
       playEx(b, ex, btn, btn.dataset.mode === 'band');
     });
     document.querySelectorAll('[data-bdone]').forEach(cb => cb.onchange = () => {
       S.book[b.store] = S.book[b.store] || {}; S.book[b.store][cb.dataset.bdone] = cb.checked; A.save();
       const all = b.ex.every(e => S.book[b.store][e.id]);
-      if (cb.checked && all) { A.celebrate(); A.modal(tunes ? `<div class="gear-pop">🎵</div><h2>You know them all!</h2><p>You can play every popular tune on Level ${esc(lid.slice(1))}. Play them to your friends and family!</p>` : `<div class="gear-pop">📖</div><h2>Book finished!</h2><p>You can play every exercise in <b>${esc(b.title)}</b>. Play some for your teacher – they're good practice for your practical Level 1 test.</p>`, [{ label: 'Great!', primary: true, run: () => bookView(lid, set) }]); }
+      if (cb.checked && all) { A.celebrate(); A.modal(rhythm ? `<div class="gear-pop">🥁</div><h2>You're a Rhythm Master!</h2><p>You can clap, count and play every rhythm on Level ${esc(lid.slice(1))}. Brilliant!</p>` : tunes ? `<div class="gear-pop">🎵</div><h2>You know them all!</h2><p>You can play every popular tune on Level ${esc(lid.slice(1))}. Play them to your friends and family!</p>` : `<div class="gear-pop">📖</div><h2>Book finished!</h2><p>You can play every exercise in <b>${esc(b.title)}</b>. Play some for your teacher – they're good practice for your practical Level 1 test.</p>`, [{ label: 'Great!', primary: true, run: () => bookView(lid, set) }]); }
       else bookView(lid, set);
     });
   }
@@ -1389,7 +1496,7 @@ const Trails = (() => {
     leave();
     if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
     if (name === 'practice') { practiceView(); return true; }
-    if (name === 'book' || name === 'tunes') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); }); return true; }
+    if (name === 'book' || name === 'tunes' || name === 'rhythm') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
     if (name === 'trail') {
       if (arg === 'l1-clef') { clefView(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
@@ -1401,5 +1508,5 @@ const Trails = (() => {
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress, rhythmProgress };
 })();

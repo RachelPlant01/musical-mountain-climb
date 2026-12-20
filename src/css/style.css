@@ -576,3 +576,17 @@ nav button[hidden]{display:none!important}
 .lbox[data-sec] > summary{position:relative;padding-right:34px}
 .lbox[data-sec] > summary h4::after{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
 .lbox[data-sec] > summary h4 small{text-align:right}
+
+.cr-tag.rhythm{background:#fff3bf;color:#8a5a00}
+
+/* Rhythm Master: check my rhythm */
+.bx-btns .btn.check{background:#fff3bf;border-color:#fab005;color:#5c3c00}
+.beat-dot{display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:800;font-size:1.2rem}
+.beat-dot i{width:34px;height:34px;border-radius:50%;background:#dde2ea;display:inline-block}
+.beat-dot.flash i{animation:beatflash .35s ease-out}.beat-dot.flash.b1 i{background:#e8590c}
+@keyframes beatflash{0%{transform:scale(1.35);background:#fab005}100%{transform:scale(1)}}
+.check-box{margin-top:10px;background:#fff9db;border-radius:12px;padding:10px 12px}
+.check-box.great{background:#ebfbee}
+.check-stars{font-size:1.6rem;letter-spacing:2px}
+.check-box .key{font-weight:700;margin-right:8px}.key.ok{color:#2f9e44}.key.el{color:#e67700}.key.mi{color:#e03131}
+.check-box ul{margin:4px 0;padding-left:20px}
