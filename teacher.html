@@ -706,6 +706,7 @@ const Sound = (() => {
   /* Metronome tick / woodblock. */
   function tick(start, accent = false, vol = 0.35) {
     if (!enabled) return;
+    if (bufs.woodblock && sample('woodblock', accent ? 79 : 72, start, 0.15, vol * 0.9, { release: 0.05 })) return;
     const c = ac();
     const t0 = c.currentTime + 0.05 + start;
     const o = c.createOscillator(); o.type = 'square';
@@ -718,6 +719,41 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
     o.start(t0); o.stop(t0 + 0.08);
     live.push(o);
+  }
+
+  /* ---- Real instrument recordings (FluidR3 sound font, CC BY 3.0 – see audio/CREDITS.txt).
+     A few notes per instrument; the notes in between are made by retuning the nearest recording.
+     Loaded only when needed; if they can't load, the built-in synth sounds are used instead. ---- */
+  const SAMPLE_NOTES = {"trumpet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "clarinet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "french_horn": [46, 49, 52, 55, 58, 61, 64, 67, 70], "flute": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "alto_sax": [52, 55, 58, 61, 64, 67, 70, 73, 76, 79], "tenor_sax": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73], "trombone": [40, 43, 46, 49, 52, 55, 58, 61, 64], "tuba": [37, 40, 43, 46, 49, 52, 55, 58, 61, 64], "glockenspiel": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91], "acoustic_grand_piano": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "woodblock": [72, 79]};
+  const bufs = {}, loading = {};
+  function load(inst) {
+    if (!SAMPLE_NOTES[inst]) return Promise.resolve(false);
+    if (loading[inst]) return loading[inst];
+    const c = ac();
+    loading[inst] = Promise.all(SAMPLE_NOTES[inst].map(m => fetch(`audio/${inst}/${m}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(b => [m, b])))
+      .then(list => { bufs[inst] = list; return true; })
+      .catch(() => { delete loading[inst]; return false; });
+    return loading[inst];
+  }
+  // wait (up to "wait" seconds) for some instruments to load; resolves true if they all did
+  function ready(insts, wait = 6) {
+    return Promise.race([Promise.all(insts.map(load)).then(r => r.every(Boolean)), new Promise(ok => setTimeout(() => ok(false), wait * 1000))]);
+  }
+  const hasSample = inst => !!bufs[inst];
+  // play a recorded note; returns false if that instrument isn't loaded (so the caller can use a synth sound)
+  function sample(inst, midi, start, dur, vol = 0.5, o = {}) {
+    if (!enabled) return true;
+    const list = bufs[inst]; if (!list) return false;
+    const c = ac(), t0 = c.currentTime + 0.05 + start;
+    let best = list[0]; list.forEach(x => { if (Math.abs(x[0] - midi) < Math.abs(best[0] - midi)) best = x; });
+    const src = c.createBufferSource(); src.buffer = best[1]; src.playbackRate.value = Math.pow(2, (midi - best[0]) / 12);
+    const g = c.createGain(); src.connect(g); g.connect(master);
+    const rel = o.release == null ? 0.08 : o.release, end = t0 + Math.max(0.06, dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + (o.attack || 0.012));
+    g.gain.setValueAtTime(vol, Math.max(t0 + 0.02, end - rel)); g.gain.linearRampToValueAtTime(0.0001, end + rel);
+    src.start(t0); src.stop(end + rel + 0.05); live.push(src);
+    return true;
   }
 
   function later(fn, secs) { timers.push(setTimeout(fn, Math.max(0, secs * 1000 + 50))); }
@@ -749,7 +785,7 @@ const Sound = (() => {
       line.forEach(n => {
         const len = n.d * beat;
         const sounding = n.stacc ? Math.min(len * 0.35, 0.18) : len * 0.92;
-        if (n.m != null) tone(n.m, t, sounding, { vol: n.vol == null ? 0.42 : n.vol, glideTo: n.glide });
+        if (n.m != null && !(opts.inst && sample(opts.inst, n.m, t, sounding, (n.vol == null ? 0.42 : n.vol) * (opts.instVol || 1.6)))) tone(n.m, t, sounding, { vol: n.vol == null ? 0.42 : n.vol, glideTo: n.glide });
         if (n.chord) n.chord.forEach(m => tone(m, t, sounding, { vol: (n.vol == null ? 0.42 : n.vol) * 0.7 }));
         t += len;
       });
@@ -962,7 +998,7 @@ const Sound = (() => {
   }
 
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum, load, ready, sample, hasSample,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }
@@ -3901,6 +3937,14 @@ const Trails = (() => {
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
   const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band' };
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
+  const SAMPLE_OF = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-tuned': 'glockenspiel' };
+  const FAM_SAMPLE = { woodwind: 'flute', brass: 'trumpet', clarinet: 'clarinet', horn: 'french_horn', low: 'trombone', tuned: 'glockenspiel' };
+  function tuneInst(b) {   // their own instrument if this is their book, otherwise the book's usual instrument
+    const i = A.S.myInst;
+    if (BOOK_OF[i] === b.key) return i === 'my-sax' ? (A.S.saxType === 'tenor' ? 'tenor_sax' : 'alto_sax') : SAMPLE_OF[i];
+    return FAM_SAMPLE[b.key] || 'acoustic_grand_piano';
+  }
+  const BAND_SOUNDS = ['tuba', 'french_horn', 'glockenspiel', 'woodblock'];
   function bookT(b) {   // sounding pitch: their own instrument if this is their book
     const i = A.S.myInst;
     if (BOOK_OF[i] === b.key && i === 'my-sax') return A.S.saxType === 'tenor' ? 14 : 9;
@@ -3909,6 +3953,10 @@ const Trails = (() => {
   /* ---- The backing band: chords worked out from the tune, a bouncy bass, chord "chips", soft drums,
      and a little glockenspiel answer in the bars where the pupil rests. Everything at concert pitch. ---- */
   const BK_CH = { I: [0, 4, 7], IV: [5, 9, 0], V: [7, 11, 2], vi: [9, 0, 4] }, PREF = ['I', 'V', 'IV', 'vi'];
+  // the band's players: recordings if loaded, otherwise the built-in synth sounds
+  const tubaP = (m, t, d, v) => Sound.sample('tuba', m, t, d, v * 1.4, { release: 0.06 }) || Sound.voice(m, t, d, 'lowbrass', v);
+  const hornP = (m, t, d, v) => Sound.sample('french_horn', m, t, d, v * 1.6, { release: 0.05 }) || Sound.voice(m, t, d, 'brass', v);
+  const glockP = (m, t, d, v) => Sound.sample('glockenspiel', m, t, Math.max(d, 0.6), v * 1.4, { release: 0.5 }) || Sound.voice(m, t, d, 'mallet', v);
   function backing(b, e, beat, start, T, bpb = 4) {
     const home = ((N.midi(e.tonic || b.tonic) - T) % 12 + 12) % 12;     // the key (concert pitch)
     const SEG = bpb === 3 ? 3 : 2, per = Math.max(1, Math.round(bpb / SEG));   // a chord every 2 beats (4/4) or every bar (3/4)
@@ -3934,22 +3982,22 @@ const Trails = (() => {
     ch.forEach((c, i) => {
       const s = i * SEG, last = i === n - 1, root = bassOf(c), fifth = root + 7 > 52 ? root - 5 : root + 7;
       if (last) {          // the ending: "PAM!"
-        Sound.voice(root, at(s), beat * 2.2, 'lowbrass', 0.22); triad(c).forEach(m => Sound.voice(m, at(s), beat * 2.2, 'brass', 0.06));
+        tubaP(root, at(s), beat * 2.2, 0.22); triad(c).forEach(m => hornP(m, at(s), beat * 2.2, 0.06));
         Sound.drum('kick', at(s), 0.4); Sound.drum('cymbal', at(s), 0.35); return;
       }
       if (SEG === 3) {     // waltz: OOM – pah – pah
-        Sound.voice(root, at(s), beat * 0.5, 'lowbrass', 0.2);
-        [1, 2].forEach(o => triad(c).forEach(m => Sound.voice(m, at(s + o), beat * 0.25, 'brass', 0.045)));
+        tubaP(root, at(s), beat * 0.5, 0.2);
+        [1, 2].forEach(o => triad(c).forEach(m => hornP(m, at(s + o), beat * 0.3, 0.045)));
         Sound.drum('kick', at(s), 0.32); [0, 1, 2].forEach(o => Sound.drum('hat', at(s + o), o ? 0.1 : 0.15));
       } else {             // oom – chip – oom – chip
-        Sound.voice(root, at(s), beat * 0.45, 'lowbrass', 0.2);
-        Sound.voice(fifth, at(s + 1), beat * 0.45, 'lowbrass', 0.17);
-        [0.5, 1.5].forEach(o => triad(c).forEach(m => Sound.voice(m, at(s + o), beat * 0.2, 'brass', 0.045)));
+        tubaP(root, at(s), beat * 0.45, 0.2);
+        tubaP(fifth, at(s + 1), beat * 0.45, 0.17);
+        [0.5, 1.5].forEach(o => triad(c).forEach(m => hornP(m, at(s + o), beat * 0.25, 0.045)));
         Sound.drum('kick', at(s), 0.32); Sound.drum('snare', at(s + 1), 0.16);
         [0, 0.5, 1, 1.5].forEach(o => Sound.drum('hat', at(s + o), o % 1 ? 0.1 : 0.16));
       }
       // a glockenspiel answer while the pupil rests
-      if (restBar[Math.floor(i / per)]) triad(c).concat(triad(c)[0] + 12).slice(0, SEG + 1).forEach((m, k) => Sound.voice(m + 12, at(s + k * 0.5), beat * 0.5, 'mallet', 0.13));
+      if (restBar[Math.floor(i / per)]) triad(c).concat(triad(c)[0] + 12).slice(0, SEG + 1).forEach((m, k) => glockP(m + 12, at(s + k * 0.5), beat * 0.5, 0.13));
     });
   }
   // Record the pupil playing along with the band (the band plays without the tune – the pupil is the tune!)
@@ -3998,7 +4046,7 @@ const Trails = (() => {
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, T = bookT(b), count = bpb * beat;
     const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
     let len;
-    if (noTune) { Sound.stop(); len = count + e.bars.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count });
+    if (noTune) { Sound.stop(); len = count + e.bars.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);            // count-in: one bar (1 2 3 4, or 1 2 3)
     if (band) backing(b, e, beat, count, T, bpb);
@@ -4065,10 +4113,15 @@ const Trails = (() => {
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
     $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}${tunes ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
-    document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
+    const sounds = [tuneInst(b), ...BAND_SOUNDS].filter(Boolean);
+    sounds.forEach(x => Sound.load(x));       // start fetching the instrument recordings now
+    document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = async () => {
       if (recordEx.stop) { recordEx.stop(); if (btn.dataset.mode === 'rec') return; }
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
+      if (btn.classList.contains('loading')) return;
       const ex = b.ex.find(e => e.id === btn.dataset.bplay);
+      Sound.unlock();
+      if (!sounds.every(Sound.hasSample)) { btn.classList.add('loading'); btn.textContent = '⏳ Loading sounds…'; await Sound.ready(sounds); btn.classList.remove('loading'); btn.textContent = BTN[btn.dataset.mode]; }
       if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
       playEx(b, ex, btn, btn.dataset.mode === 'band');
     });
@@ -4928,6 +4981,7 @@ const Trails = (() => {
         <textarea id="paste" rows="3" placeholder="Paste a progress code here"></textarea>
         <div class="row"><button class="btn" id="load">Load progress code</button></div>
       </div>
+      <p class="small muted credits">🎺 Instrument sounds: FluidR3 sound font by Frank Wen, via gleitz/midi-js-soundfonts – licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
       ${TEACHER ? '<div class="card teacher"><h2>👩‍🏫 For teachers</h2>' : '<details class="card teacher"><summary><h2>👩‍🏫 For teachers <small>(grown-ups only)</small></h2></summary>'}
         <label class="chk" ${TEACHER ? 'hidden' : ''}><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
         <label>Call and response: tuning leeway

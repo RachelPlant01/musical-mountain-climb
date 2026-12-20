@@ -823,6 +823,7 @@
         <textarea id="paste" rows="3" placeholder="Paste a progress code here"></textarea>
         <div class="row"><button class="btn" id="load">Load progress code</button></div>
       </div>
+      <p class="small muted credits">🎺 Instrument sounds: FluidR3 sound font by Frank Wen, via gleitz/midi-js-soundfonts – licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
       ${TEACHER ? '<div class="card teacher"><h2>👩‍🏫 For teachers</h2>' : '<details class="card teacher"><summary><h2>👩‍🏫 For teachers <small>(grown-ups only)</small></h2></summary>'}
         <label class="chk" ${TEACHER ? 'hidden' : ''}><input type="checkbox" id="unlock" ${S.unlockAll ? 'checked' : ''}> Unlock every camp and checkpoint (for demonstrating, or for a pupil starting higher up the mountain)</label>
         <label>Call and response: tuning leeway

@@ -1137,6 +1137,14 @@ const Trails = (() => {
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
   const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band' };
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
+  const SAMPLE_OF = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-tuned': 'glockenspiel' };
+  const FAM_SAMPLE = { woodwind: 'flute', brass: 'trumpet', clarinet: 'clarinet', horn: 'french_horn', low: 'trombone', tuned: 'glockenspiel' };
+  function tuneInst(b) {   // their own instrument if this is their book, otherwise the book's usual instrument
+    const i = A.S.myInst;
+    if (BOOK_OF[i] === b.key) return i === 'my-sax' ? (A.S.saxType === 'tenor' ? 'tenor_sax' : 'alto_sax') : SAMPLE_OF[i];
+    return FAM_SAMPLE[b.key] || 'acoustic_grand_piano';
+  }
+  const BAND_SOUNDS = ['tuba', 'french_horn', 'glockenspiel', 'woodblock'];
   function bookT(b) {   // sounding pitch: their own instrument if this is their book
     const i = A.S.myInst;
     if (BOOK_OF[i] === b.key && i === 'my-sax') return A.S.saxType === 'tenor' ? 14 : 9;
@@ -1145,6 +1153,10 @@ const Trails = (() => {
   /* ---- The backing band: chords worked out from the tune, a bouncy bass, chord "chips", soft drums,
      and a little glockenspiel answer in the bars where the pupil rests. Everything at concert pitch. ---- */
   const BK_CH = { I: [0, 4, 7], IV: [5, 9, 0], V: [7, 11, 2], vi: [9, 0, 4] }, PREF = ['I', 'V', 'IV', 'vi'];
+  // the band's players: recordings if loaded, otherwise the built-in synth sounds
+  const tubaP = (m, t, d, v) => Sound.sample('tuba', m, t, d, v * 1.4, { release: 0.06 }) || Sound.voice(m, t, d, 'lowbrass', v);
+  const hornP = (m, t, d, v) => Sound.sample('french_horn', m, t, d, v * 1.6, { release: 0.05 }) || Sound.voice(m, t, d, 'brass', v);
+  const glockP = (m, t, d, v) => Sound.sample('glockenspiel', m, t, Math.max(d, 0.6), v * 1.4, { release: 0.5 }) || Sound.voice(m, t, d, 'mallet', v);
   function backing(b, e, beat, start, T, bpb = 4) {
     const home = ((N.midi(e.tonic || b.tonic) - T) % 12 + 12) % 12;     // the key (concert pitch)
     const SEG = bpb === 3 ? 3 : 2, per = Math.max(1, Math.round(bpb / SEG));   // a chord every 2 beats (4/4) or every bar (3/4)
@@ -1170,22 +1182,22 @@ const Trails = (() => {
     ch.forEach((c, i) => {
       const s = i * SEG, last = i === n - 1, root = bassOf(c), fifth = root + 7 > 52 ? root - 5 : root + 7;
       if (last) {          // the ending: "PAM!"
-        Sound.voice(root, at(s), beat * 2.2, 'lowbrass', 0.22); triad(c).forEach(m => Sound.voice(m, at(s), beat * 2.2, 'brass', 0.06));
+        tubaP(root, at(s), beat * 2.2, 0.22); triad(c).forEach(m => hornP(m, at(s), beat * 2.2, 0.06));
         Sound.drum('kick', at(s), 0.4); Sound.drum('cymbal', at(s), 0.35); return;
       }
       if (SEG === 3) {     // waltz: OOM – pah – pah
-        Sound.voice(root, at(s), beat * 0.5, 'lowbrass', 0.2);
-        [1, 2].forEach(o => triad(c).forEach(m => Sound.voice(m, at(s + o), beat * 0.25, 'brass', 0.045)));
+        tubaP(root, at(s), beat * 0.5, 0.2);
+        [1, 2].forEach(o => triad(c).forEach(m => hornP(m, at(s + o), beat * 0.3, 0.045)));
         Sound.drum('kick', at(s), 0.32); [0, 1, 2].forEach(o => Sound.drum('hat', at(s + o), o ? 0.1 : 0.15));
       } else {             // oom – chip – oom – chip
-        Sound.voice(root, at(s), beat * 0.45, 'lowbrass', 0.2);
-        Sound.voice(fifth, at(s + 1), beat * 0.45, 'lowbrass', 0.17);
-        [0.5, 1.5].forEach(o => triad(c).forEach(m => Sound.voice(m, at(s + o), beat * 0.2, 'brass', 0.045)));
+        tubaP(root, at(s), beat * 0.45, 0.2);
+        tubaP(fifth, at(s + 1), beat * 0.45, 0.17);
+        [0.5, 1.5].forEach(o => triad(c).forEach(m => hornP(m, at(s + o), beat * 0.25, 0.045)));
         Sound.drum('kick', at(s), 0.32); Sound.drum('snare', at(s + 1), 0.16);
         [0, 0.5, 1, 1.5].forEach(o => Sound.drum('hat', at(s + o), o % 1 ? 0.1 : 0.16));
       }
       // a glockenspiel answer while the pupil rests
-      if (restBar[Math.floor(i / per)]) triad(c).concat(triad(c)[0] + 12).slice(0, SEG + 1).forEach((m, k) => Sound.voice(m + 12, at(s + k * 0.5), beat * 0.5, 'mallet', 0.13));
+      if (restBar[Math.floor(i / per)]) triad(c).concat(triad(c)[0] + 12).slice(0, SEG + 1).forEach((m, k) => glockP(m + 12, at(s + k * 0.5), beat * 0.5, 0.13));
     });
   }
   // Record the pupil playing along with the band (the band plays without the tune – the pupil is the tune!)
@@ -1234,7 +1246,7 @@ const Trails = (() => {
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, T = bookT(b), count = bpb * beat;
     const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
     let len;
-    if (noTune) { Sound.stop(); len = count + e.bars.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count });
+    if (noTune) { Sound.stop(); len = count + e.bars.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);            // count-in: one bar (1 2 3 4, or 1 2 3)
     if (band) backing(b, e, beat, count, T, bpb);
@@ -1301,10 +1313,15 @@ const Trails = (() => {
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
     $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}${tunes ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
-    document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = () => {
+    const sounds = [tuneInst(b), ...BAND_SOUNDS].filter(Boolean);
+    sounds.forEach(x => Sound.load(x));       // start fetching the instrument recordings now
+    document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = async () => {
       if (recordEx.stop) { recordEx.stop(); if (btn.dataset.mode === 'rec') return; }
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
+      if (btn.classList.contains('loading')) return;
       const ex = b.ex.find(e => e.id === btn.dataset.bplay);
+      Sound.unlock();
+      if (!sounds.every(Sound.hasSample)) { btn.classList.add('loading'); btn.textContent = '⏳ Loading sounds…'; await Sound.ready(sounds); btn.classList.remove('loading'); btn.textContent = BTN[btn.dataset.mode]; }
       if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
       playEx(b, ex, btn, btn.dataset.mode === 'band');
     });

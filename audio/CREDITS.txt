@@ -1,0 +1,3 @@
+Instrument recordings: FluidR3_GM sound font by Frank Wen, as prepared by Benjamin Gleitzman
+(github.com/gleitz/midi-js-soundfonts). Licensed under Creative Commons Attribution 3.0
+(https://creativecommons.org/licenses/by/3.0/). A selection of notes is used here.

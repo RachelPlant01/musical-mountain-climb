@@ -58,6 +58,7 @@ const Sound = (() => {
   /* Metronome tick / woodblock. */
   function tick(start, accent = false, vol = 0.35) {
     if (!enabled) return;
+    if (bufs.woodblock && sample('woodblock', accent ? 79 : 72, start, 0.15, vol * 0.9, { release: 0.05 })) return;
     const c = ac();
     const t0 = c.currentTime + 0.05 + start;
     const o = c.createOscillator(); o.type = 'square';
@@ -70,6 +71,41 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
     o.start(t0); o.stop(t0 + 0.08);
     live.push(o);
+  }
+
+  /* ---- Real instrument recordings (FluidR3 sound font, CC BY 3.0 – see audio/CREDITS.txt).
+     A few notes per instrument; the notes in between are made by retuning the nearest recording.
+     Loaded only when needed; if they can't load, the built-in synth sounds are used instead. ---- */
+  const SAMPLE_NOTES = {"trumpet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "clarinet": [52, 55, 58, 61, 64, 67, 70, 73, 76], "french_horn": [46, 49, 52, 55, 58, 61, 64, 67, 70], "flute": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "alto_sax": [52, 55, 58, 61, 64, 67, 70, 73, 76, 79], "tenor_sax": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73], "trombone": [40, 43, 46, 49, 52, 55, 58, 61, 64], "tuba": [37, 40, 43, 46, 49, 52, 55, 58, 61, 64], "glockenspiel": [61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91], "acoustic_grand_piano": [46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88], "woodblock": [72, 79]};
+  const bufs = {}, loading = {};
+  function load(inst) {
+    if (!SAMPLE_NOTES[inst]) return Promise.resolve(false);
+    if (loading[inst]) return loading[inst];
+    const c = ac();
+    loading[inst] = Promise.all(SAMPLE_NOTES[inst].map(m => fetch(`audio/${inst}/${m}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(b => [m, b])))
+      .then(list => { bufs[inst] = list; return true; })
+      .catch(() => { delete loading[inst]; return false; });
+    return loading[inst];
+  }
+  // wait (up to "wait" seconds) for some instruments to load; resolves true if they all did
+  function ready(insts, wait = 6) {
+    return Promise.race([Promise.all(insts.map(load)).then(r => r.every(Boolean)), new Promise(ok => setTimeout(() => ok(false), wait * 1000))]);
+  }
+  const hasSample = inst => !!bufs[inst];
+  // play a recorded note; returns false if that instrument isn't loaded (so the caller can use a synth sound)
+  function sample(inst, midi, start, dur, vol = 0.5, o = {}) {
+    if (!enabled) return true;
+    const list = bufs[inst]; if (!list) return false;
+    const c = ac(), t0 = c.currentTime + 0.05 + start;
+    let best = list[0]; list.forEach(x => { if (Math.abs(x[0] - midi) < Math.abs(best[0] - midi)) best = x; });
+    const src = c.createBufferSource(); src.buffer = best[1]; src.playbackRate.value = Math.pow(2, (midi - best[0]) / 12);
+    const g = c.createGain(); src.connect(g); g.connect(master);
+    const rel = o.release == null ? 0.08 : o.release, end = t0 + Math.max(0.06, dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + (o.attack || 0.012));
+    g.gain.setValueAtTime(vol, Math.max(t0 + 0.02, end - rel)); g.gain.linearRampToValueAtTime(0.0001, end + rel);
+    src.start(t0); src.stop(end + rel + 0.05); live.push(src);
+    return true;
   }
 
   function later(fn, secs) { timers.push(setTimeout(fn, Math.max(0, secs * 1000 + 50))); }
@@ -101,7 +137,7 @@ const Sound = (() => {
       line.forEach(n => {
         const len = n.d * beat;
         const sounding = n.stacc ? Math.min(len * 0.35, 0.18) : len * 0.92;
-        if (n.m != null) tone(n.m, t, sounding, { vol: n.vol == null ? 0.42 : n.vol, glideTo: n.glide });
+        if (n.m != null && !(opts.inst && sample(opts.inst, n.m, t, sounding, (n.vol == null ? 0.42 : n.vol) * (opts.instVol || 1.6)))) tone(n.m, t, sounding, { vol: n.vol == null ? 0.42 : n.vol, glideTo: n.glide });
         if (n.chord) n.chord.forEach(m => tone(m, t, sounding, { vol: (n.vol == null ? 0.42 : n.vol) * 0.7 }));
         t += len;
       });
@@ -314,7 +350,7 @@ const Sound = (() => {
   }
 
   return {
-    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum,
+    stop, tone, tick, seq, parts, chords, rhythm, later, band, bandBpm, bandParts, tuning, meterRhythm, voice, drum, load, ready, sample, hasSample,
     unlock: ac,
     setEnabled(v) { enabled = v; if (!v) stop(); },
     get enabled() { return enabled; }
