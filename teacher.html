@@ -3846,12 +3846,10 @@ const Trails = (() => {
     1: [
       { id: 'ode', title: 'Ode to Joy', by: 'Beethoven (simple version)', key: 'C4', m: 'E4q E4q F4q G4q|G4q F4q E4q D4q|C4q C4q D4q E4q|E4q D4q D4h|E4q E4q F4q G4q|G4q F4q E4q D4q|C4q C4q D4q E4q|D4q C4q C4h' },
       { id: 'lightly', title: 'Lightly Row', by: 'Traditional', key: 'C4', m: 'G4q E4q E4h|F4q D4q D4h|C4q D4q E4q F4q|G4q G4q G4h|G4q E4q E4h|F4q D4q D4h|C4q E4q G4q G4q|C4w|D4q D4q D4q D4q|D4q E4q F4h|E4q E4q E4q E4q|E4q F4q G4h|G4q E4q E4h|F4q D4q D4h|C4q E4q G4q G4q|C4w' },
-      { id: 'jingle', title: 'Jingle Bells', by: 'J. Pierpont – chorus (simple version)', key: 'C4', m: 'E4q E4q E4h|E4q E4q E4h|E4q G4q C4q D4q|E4w|F4q F4q F4q F4q|F4q E4q E4q E4q|E4q D4q D4q E4q|D4h G4h|E4q E4q E4h|E4q E4q E4h|E4q G4q C4q D4q|E4w|F4q F4q F4q F4q|F4q E4q E4q E4q|G4q G4q F4q D4q|C4w' }
+      { id: 'largo', title: 'Largo (“Goin’ Home”)', by: 'Dvořák – from the New World Symphony (simple version)', key: 'C4', m: 'E4q G4q G4h|E4q D4q C4h|D4q E4q G4q E4q|D4w|E4q G4q G4h|E4q D4q C4h|D4q E4q D4q C4q|C4w' }
     ],
     2: [
       { id: 'anthem', title: 'God Save the King', by: 'British national anthem', key: 'C4', time: [3, 4], m: 'C4q C4q D4q|B3q. C4e D4q|E4q E4q F4q|E4q. D4e C4q|D4q C4q B3q|C4h.|G4q G4q G4q|G4q. F4e E4q|F4q F4q F4q|F4q. E4e D4q|E4q F4e E4e D4e C4e|E4q. F4e G4q|A4e F4e E4q D4q|C4h.' },
-      { id: 'twinkle', title: 'Twinkle, Twinkle, Little Star', by: 'Traditional', key: 'C4', m: 'C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h|G4q G4q F4q F4q|E4q E4q D4h|G4q G4q F4q F4q|E4q E4q D4h|C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h' },
-      { id: 'bridge', title: 'London Bridge Is Falling Down', by: 'Traditional', key: 'C4', m: 'G4q. A4e G4q F4q|E4q F4q G4h|D4q E4q F4h|E4q F4q G4h|G4q. A4e G4q F4q|E4q F4q G4h|D4h G4h|E4q C4h.' },
       { id: 'macdonald', title: 'Old MacDonald Had a Farm', by: 'Traditional', key: 'F4', m: 'F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4h. C4q|F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4w' }
     ],
     3: [   // brass range A3–D5
@@ -3863,7 +3861,7 @@ const Trails = (() => {
       { id: 'minuet', title: 'Minuet', by: 'Christian Petzold (once thought to be by Bach)', key: 'C4', time: [3, 4], m: 'G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|B3q C4e D4e E4e C4e|D4h.|G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|D4q E4e D4e C4e B3e|C4h.' },
       { id: 'auld', title: 'Auld Lang Syne', by: 'Traditional Scottish (starts on the 4th beat)', key: 'F4', m: '-h. C4q|F4q. F4e F4q A4q|G4q. F4e G4q A4q|F4q. F4e A4q C5q|D5h. D5q|C5q. A4e A4q F4q|G4q. F4e G4q A4q|F4q. D4e D4q C4q|F4h. -q' },
       { id: 'spring', title: 'Spring', by: 'Vivaldi – from The Four Seasons (theme, simplified; starts on the 4th beat)', key: 'C4', m: '-h. C4q|E4q E4q E4q D4e C4e|G4h. G4e F4e|E4q E4q E4q D4e C4e|G4h. G4e F4e|E4q F4e G4e F4q E4q|D4h. C4q|E4q E4q E4q D4e C4e|G4h. G4e F4e|E4q E4q E4q D4e C4e|G4h. G4e F4e|E4q F4e G4e F4q E4q|D4h C4h' },
-      { id: 'largo', title: 'Largo (“Goin’ Home”)', by: 'Dvořák – from the New World Symphony', key: 'C4', m: 'E4q. G4e G4h|E4q. D4e C4h|D4q E4q G4q E4q|D4w|E4q. G4e G4h|E4q. D4e C4h|D4q E4q D4q C4q|C4w' }
+      { id: 'wenceslas', title: 'Good King Wenceslas', by: 'Traditional carol', key: 'F4', m: 'F4q F4q F4q G4q|F4q F4q C4h|D4q C4q D4q E4q|F4h F4h|F4q F4q F4q G4q|F4q F4q C4h|D4q C4q D4q E4q|F4h F4h|C5q Bb4q A4q G4q|A4q G4q F4h|D4q C4q D4q E4q|F4h F4h|C4q C4q D4q E4q|F4q F4q G4h|C5q Bb4q A4q G4q|F4h Bb4h|F4w' }
     ]
   };
   // How each instrument's copy of a tune is made from the Brass copy
@@ -3876,13 +3874,57 @@ const Trails = (() => {
     tuned: { title: 'Tuned Percussion', who: 'Glockenspiel and xylophone', clef: 'treble', T: 0, shift: 7 }
   };
   const DUR = { w: 4, h: 2, q: 1, e: 0.5 };
-  function parseBars(m, conv) {
-    return m.split('|').map(bar => bar.trim().split(/\s+/).map(t => {
-      const x = /^(-|[A-G](?:#|b)?-?\d)([whqe])(\.?)$/.exec(t); if (!x) throw new Error('Bad note ' + t);
-      const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
-      return x[1] === '-' ? { rest: true, d } : { p: conv(x[1]), d };
-    }));
+  function parseBars(m, conv, fill = x => x) {
+    return m.split('|').map(bar => {
+      let toks = bar.trim().split(/\s+/), rs = false, re = false;
+      if (toks[0] === '{:') { rs = true; toks.shift(); }
+      if (toks[toks.length - 1] === ':}') { re = true; toks.pop(); }
+      const notes = toks.map(t => {
+        const [nt, lab] = t.split('~');
+        const x = /^(-|[A-G](?:#|b)?-?\d)([whqe])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
+        const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
+        const o = x[1] === '-' ? { rest: true, d } : { p: conv(x[1]), d };
+        if (lab) o.label = fill(lab);
+        return o;
+      });
+      if (rs) notes.repStart = true; if (re) notes.repEnd = true;
+      return notes;
+    });
   }
+  // the bars in the order they are played (repeats written out)
+  function playOrder(bars) {
+    const out = []; let from = 0;
+    bars.forEach((b, i) => { if (b.repStart) from = i; out.push(b); if (b.repEnd) { out.push(...bars.slice(from, i + 1)); from = i + 1; } });
+    return out;
+  }
+  /* LEVEL 2 BOOK – from the teacher's "Unit 2 Brass" sheet, written for Brass in C.
+     {A4} in a title/caption/label becomes that note's name for each instrument (e.g. B♭ for trumpet, F for flute). */
+  const BOOK2 = [
+    { id: 'a', name: 'New note', cap: 'The note {A4}', key: 'F4', m: 'A4w~{A4}' },
+    { id: 'ex1', name: 'Ex. 1', title: 'Reaching the higher notes', key: 'C4', m: 'C4h D4h|E4h F4h|G4h G4h|G4h A4h|G4h F4h|E4h D4h|C4w' },
+    { id: 'ex2', name: 'Ex. 2', title: 'Au Clair de la Lune', key: 'F4', m: 'F4q F4q F4q G4q|A4h G4h|F4q A4q G4q G4q|F4w|F4q F4q F4q G4q|A4h G4h|F4q A4q G4q G4q|F4w' },
+    { id: 'ex3', name: 'Ex. 3', title: 'London Bridge Is Falling Down', key: 'C4', m: 'G4q A4q G4q F4q|E4q F4q G4h|D4q E4q F4h|E4q F4q G4h|G4q A4q G4q F4q|E4q F4q G4h|D4h G4h|E4q C4h.' },
+    { id: 'ex4', name: 'Ex. 4', title: 'Twinkle Twinkle (Mozart)', key: 'C4', m: 'C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h|G4q G4q F4q F4q|E4q E4q D4h|G4q G4q F4q F4q|E4q E4q D4h|C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h' },
+    { id: 'ex5', name: 'Ex. 5', title: 'Jingle Bells', key: 'C4', m: 'E4q E4q E4h|E4q E4q E4h|E4q G4q C4q D4q|E4w|F4q F4q F4q F4q|F4q E4q E4q E4q|E4q D4q D4q E4q|D4h G4h|E4q E4q E4h|E4q E4q E4h|E4q G4q C4q D4q|E4w|F4q F4q F4q F4q|F4q E4q E4q E4q|G4q G4q F4q D4q|C4w' },
+    { id: 'ex6', name: 'Ex. 6', title: 'Clap the rhythm, count and tap your foot', cap: 'Clap it first, then play it', key: 'C4', m: 'E4e~1 E4e~& E4e~2 E4e~& E4q~3 E4q~4|E4e~1 E4e~& E4e~2 E4e~& E4q~3 -q~4|E4e~1 E4e~& E4q~2 E4e~3 E4e~& E4q~4|E4e~1 E4e~& E4e~2 E4e~& E4q~3 -q~4' },
+    { id: 'ex7', name: 'Ex. 7', title: 'Clap the rhythm, count and tap your foot', cap: 'Clap it first, then play it', key: 'C4', m: 'C4e~1 C4e~& C4e~2 C4e~& C4q~3 C4q~4|C4e~1 C4e~& C4e~2 C4e~& C4q~3 -q~4|C4e~1 C4e~& C4q~2 C4e~3 C4e~& C4q~4|C4e~1 C4e~& C4e~2 C4e~& C4q~3 -q~4' },
+    { id: 'ex8', name: 'Ex. 8', title: 'Skip to My Lou', key: 'C4', m: 'E4q E4e E4e C4q C4q|E4q E4e E4e G4h|D4q D4e D4e B3q B3q|D4q D4e D4e F4q -q|E4q E4e E4e C4q C4q|E4q E4e E4e G4q -q|D4q E4e F4e E4q D4q|C4h C4q -q' },
+    { id: 'ex9', name: 'Ex. 9', title: 'New rhythm: the dotted crotchet', cap: 'Clap the rhythm, count and tap your foot', key: 'F4', m: 'F4q.~1 F4e~& F4q.~2 F4e~&|F4q~1 F4q~2 F4q~3 F4q~4|F4q.~1 F4e~& F4q.~2 F4e~&|F4q~1 F4q~2 F4q~3 F4q~4|F4q.~1 F4e~& F4q.~2 F4e~&|F4q~1 F4q~2 F4q~3 F4q~4' },
+    { id: 'ex10', name: 'Ex. 10', cap: 'Now play the dotted crotchet', key: 'F4', m: 'F4q. G4e A4q. G4e|F4q G4q A4q G4q|F4q. G4e A4q. G4e|F4w' },
+    { id: 'ex11', name: 'Ex. 11', title: 'Shepherd’s Hey', cap: 'Play each part twice – look for the repeat signs', key: 'C4', m: 'E4e F4e G4e E4e F4q F4q|E4e F4e G4e E4e D4q D4q|E4e F4e G4e E4e F4q E4e F4e|G4q G4q C4h :}|{: E4q C4q F4q. D4e|E4q C4q D4h|E4e F4e G4e E4e F4q E4e F4e|G4q G4q C4h :}' },
+    { id: 'ex12', name: 'Ex. 12', key: 'C4', m: 'C4e C4e C4e C4e D4e D4e D4e D4e|E4e E4e E4e E4e F4h|G4e G4e G4e G4e A4e A4e A4e A4e|G4e G4e G4e F4e E4h|C4e D4e E4e F4e C4h' },
+    { id: 'bb', name: 'New note', cap: 'The note {Bb4}', key: 'Bb4', m: 'Bb4w~{Bb4}' },
+    { id: 'ex13', name: 'Ex. 13', title: '{Bb4} Ready', key: 'F4', m: 'F4q F4q F4q. G4e|A4q A4q Bb4q Bb4q|A4q F4q F4q F4q|G4q C4q C4q C4q|F4q F4q F4q. G4e|A4q Bb4q Bb4q Bb4q|A4q F4q G4q. A4e|F4h F4h' },
+    { id: 'ex14', name: 'Ex. 14', title: 'Exercise on {Bb4}', key: 'Bb4', m: 'Bb4q A4q Bb4q A4q|A4q G4q A4q G4q|G4q F4q G4q F4q|Bb4q. Bb4e Bb4h' }
+  ];
+  function book2For(key) {
+    const f = TUNE_FAM[key]; if (!f) return null;
+    const conv = p => f.shift ? shiftP(p, f.shift) : p;
+    const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
+    const ex = BOOK2.map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    return Object.assign({}, f, { key, ex, set: 'book', store: `book-l2/${key}`, title: `Level 2 ${f.title}`, tonic: 'C4' });
+  }
+  const bookOf = (lid, key) => lid === 'l2' ? book2For(key) : bookFor(key);
   function tunesFor(key, lid) {
     const f = TUNE_FAM[key], list = TUNES[+lid.slice(1)]; if (!f || !list) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
@@ -3892,7 +3934,7 @@ const Trails = (() => {
   const tunesProgress = n => { const k = bookKeyNow() || 'brass', b = tunesFor(k, 'l' + n), d = b ? (A.S.book || {})[b.store] || {} : {}; return { of: (TUNES[n] || []).length, n: b ? b.ex.filter(e => d[e.id]).length : 0 }; };
   const MIDI_NAME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const shiftP = (p, by) => { const m = N.midi(p) + by; return MIDI_NAME[m % 12] + (Math.floor(m / 12) - 1); };
-  const nice = s => s.replace(/Bb/g, 'B♭').replace(/Eb/g, 'E♭');
+  const nice = s => s.replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯');
   // Each instrument's book: which music, its clef, written→concert (T), the title, and whether to show valve numbers
   const BOOKS = {
     woodwind: { base: BOOK_WW, title: 'Level 1 Woodwind', who: 'Flute and E♭ saxophone', clef: 'treble', T: 0 },
@@ -3937,13 +3979,16 @@ const Trails = (() => {
       const add = Math.min(spare / (z - a), Math.max(0, BAR_MAX - 60));   // share the spare room out between the bars
       for (let k = a; k < z; k++) {
         const bar = e.bars[k], bw = barMin(bar) + add - 14;
+        if (bar.repStart) items.push({ repStart: 1 });
         const extra = bw - bar.reduce((s, x) => s + NOTE_MIN[x.d] + (x.rest ? 0 : accOf(x.p) ? 12 : 0), 0);
         bar.forEach((x, j) => {
           const w = NOTE_MIN[x.d] + extra * x.d / (e.time || [4, 4])[0];
-          const label = e.labels && j === 0 ? e.labels[k] : undefined;
-          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w } : { p: x.p, acc: accOf(x.p), d: x.d, w, label });
+          const label = x.label || (e.labels && j === 0 ? e.labels[k] : undefined);
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label });
         });
-        items.push(k === n - 1 ? { fin: 1 } : { bar: 1 });
+        if (bar.repEnd) items.push({ repEnd: 1 });
+        else if (k === n - 1) items.push({ fin: 1 });
+        else if (!(e.bars[k + 1].repStart && k + 1 < z)) items.push({ bar: 1 });   // a repeat sign replaces the barline
       }
       const svg = N.staff({ clef: b.clef, time: li === 0 ? (e.time || [4, 4]) : null, notes: items, aria: `${e.name} ${e.title || ''}` });
       return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
@@ -3988,7 +4033,8 @@ const Trails = (() => {
     const home = ((N.midi(e.tonic || b.tonic) - T) % 12 + 12) % 12;     // the key (concert pitch)
     const SEG = bpb === 3 ? 3 : 2, per = Math.max(1, Math.round(bpb / SEG));   // a chord every 2 beats (4/4) or every bar (3/4)
     const segs = [];
-    e.bars.forEach(bar => {
+    const bars = e.play || e.bars;
+    bars.forEach(bar => {
       const h = Array.from({ length: per }, () => []); let t = 0;
       bar.forEach(n => { if (!n.rest) { const pc = ((N.midi(n.p) - T - home) % 12 + 12) % 12; for (let k = 0; k < per; k++) { const a = Math.max(t, k * SEG), z = Math.min(t + n.d, k * SEG + SEG); if (z > a) h[k].push([pc, z - a]); } } t += n.d; });
       segs.push(...h);
@@ -4005,7 +4051,7 @@ const Trails = (() => {
     const at = beats => start + beats * beat;
     const bassOf = c => { const r = (home + BK_CH[c][0]) % 12; return 40 + ((r - 4 + 12) % 12); };   // E2…D#3
     const triad = c => BK_CH[c].map(x => 55 + ((home + x - 7 + 12) % 12)).sort((x, y) => x - y);  // G3…F#4
-    const restBar = e.bars.map(bar => bar.every(x => x.rest));
+    const restBar = bars.map(bar => bar.every(x => x.rest));
     ch.forEach((c, i) => {
       const s = i * SEG, last = i === n - 1, root = bassOf(c), fifth = root + 7 > 52 ? root - 5 : root + 7;
       if (last) {          // the ending: "PAM!"
@@ -4071,9 +4117,9 @@ const Trails = (() => {
   function playEx(b, e, btn, band, noTune) {
     Sound.unlock();
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, T = bookT(b), count = bpb * beat;
-    const line = [].concat(...e.bars).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
+    const line = [].concat(...(e.play || e.bars)).map(n => ({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }));
     let len;
-    if (noTune) { Sound.stop(); len = count + e.bars.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
+    if (noTune) { Sound.stop(); len = count + (e.play || e.bars).length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);            // count-in: one bar (1 2 3 4, or 1 2 3)
     if (band) backing(b, e, beat, count, T, bpb);
@@ -4084,11 +4130,11 @@ const Trails = (() => {
     return len;
   }
   function bookView(lid, set = 'book') {
-    if (set === 'book' ? lid !== 'l1' : !TUNES[+String(lid).slice(1)]) return A.go('#map');
+    if (set === 'book' ? !['l1', 'l2'].includes(lid) : !TUNES[+String(lid).slice(1)]) return A.go('#map');
     const S = A.S; S.book = S.book || {};
-    const tunes = set === 'tunes', FAMS = tunes ? TUNE_FAM : BOOKS;
+    const tunes = set === 'tunes', FAMS = tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
     const key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
-    const b = key && (tunes ? tunesFor(key, lid) : bookFor(key));
+    const b = key && (tunes ? tunesFor(key, lid) : bookOf(lid, key));
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
@@ -4125,7 +4171,7 @@ const Trails = (() => {
           <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
           <div class="bx-rec"></div>
-        </div>`).join('') + (tunes || !(bookAll || pos === b.ex.length - 1) ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
+        </div>`).join('') + (tunes || !b.keyNote || !(bookAll || pos === b.ex.length - 1) ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
     A.bindGo();
     $('#bk-which').onchange = ev => { bookShow = ev.target.value; Sound.stop(); bookView(lid, set); };
     $('#bk-tempo').onchange = ev => { bookTempo = +ev.target.value; };
@@ -4139,7 +4185,7 @@ const Trails = (() => {
     document.querySelectorAll('.book-ex').forEach(c => { const id = c.querySelector('[data-bplay]').dataset.bplay; showRec(b, b.ex.find(e => e.id === id), c.querySelector('.bx-rec')); });
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
-    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}${tunes ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
+    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}${tunes || !b.keyNote ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
     const sounds = [tuneInst(b), ...BAND_SOUNDS].filter(Boolean);
     sounds.forEach(x => Sound.load(x));       // start fetching the instrument recordings now
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = async () => {
@@ -4159,7 +4205,7 @@ const Trails = (() => {
       else bookView(lid, set);
     });
   }
-  const bookProgress = () => { const k = bookKeyNow(), b = k && bookFor(k); if (!b) return null; const d = (A.S.book || {})[b.store] || {}; return { title: b.title, n: b.ex.filter(e => d[e.id]).length, of: b.ex.length }; };
+  const bookProgress = (n = 1) => { const k = bookKeyNow(), b = k && bookOf('l' + n, k); if (!b) return null; const d = (A.S.book || {})[b.store] || {}; return { title: b.title, n: b.ex.filter(e => d[e.id]).length, of: b.ex.length }; };
 
   /* ---------------- routing for the new screens ---------------- */
   function view(name, arg) {
@@ -4468,8 +4514,8 @@ const Trails = (() => {
         pct: done ? 100 : Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100)), tag: st.kind, tagName: st.kind === 'aural' ? 'Listening' : st.kind === 'mixed' ? 'Mixed' : 'Theory' });
     };
     const theorySt = L.stages.filter(st => st.kind !== 'aural'), auralSt = L.stages.filter(st => st.kind === 'aural');
-    const bp = L.n === 1 ? Trails.bookProgress() : null, tp = Trails.tunesProgress(L.n);
-    const play = (L.n === 1 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l1', icon: '📖', title: bp ? esc(bp.title) : 'Level 1 book', small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
+    const bp = L.n <= 2 ? Trails.bookProgress(L.n) : null, tp = Trails.tunesProgress(L.n);
+    const play = (L.n <= 2 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l' + L.n, icon: '📖', title: bp ? esc(bp.title) : `Level ${L.n} book`, small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
 ;
     const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
