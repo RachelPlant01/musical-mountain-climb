@@ -501,3 +501,23 @@ svg.stave{max-width:100%;height:auto}
 .rec-acts{display:flex;gap:10px;flex-wrap:wrap}
 
 .cr-tag.tunes{background:#fff0f6;color:#a61e4d}
+
+/* Mountain page: What's next first, one level at a time, Learn / Play / Show / Extras */
+.map-layout{grid-template-areas:"next" "map" "route"}
+.next-card{grid-area:next}.map-card{grid-area:map}.route{grid-area:route}
+@media(min-width:900px){.map-layout{grid-template-areas:"map next" "map route";grid-template-rows:auto 1fr}}
+.next-card h2{margin:0 0 8px}
+.next-card .btn.big{width:100%;font-size:1.15rem;padding:16px}
+.next-card .stats{margin-top:10px}
+@media(max-width:899px){.map-card svg{max-height:48vh;width:100%}}
+.level-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.lt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:14px;border:2px solid #dde2ea;background:#fff;font:inherit;cursor:pointer;color:#1d2a4d}
+.lt small{font-size:.7rem;color:#667;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lt.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 12%,#fff);box-shadow:0 2px 0 var(--lc)}
+.lbox{border-radius:16px;padding:10px 10px 4px;margin:10px 0;background:#f8f9fb}
+.lbox h4{margin:2px 4px 8px;font-size:1.05rem}.lbox h4 small{font-weight:600;color:#667;font-size:.8rem;margin-left:4px}
+.lbox.learn{background:#f1f7ff}.lbox.play{background:#fff6ec}.lbox.show{background:#f3fbf3}.lbox.extras{background:#f4f1ea}
+.lbox.extras summary{cursor:pointer;list-style:none}.lbox.extras summary::-webkit-details-marker{display:none}
+.lbox.extras summary h4::after{content:' ▾';color:#889}.lbox.extras[open] summary h4::after{content:' ▴'}
+.lbox .st-bonus{margin:0 4px 8px;font-size:.88rem}
+.locked-msg{padding:6px 4px}
