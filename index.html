@@ -609,6 +609,9 @@ nav button[hidden]{display:none!important}
 .check-box .key{font-weight:700;margin-right:8px}.key.ok{color:#2f9e44}.key.el{color:#e67700}.key.mi{color:#e03131}
 .check-box ul{margin:4px 0;padding-left:20px}
 
+.coin-msg{font-weight:800;color:#8a5a00;margin:6px 0}
+.rm-got{font-size:.85rem}
+
 </style>
 </head>
 <body>
@@ -4173,6 +4176,7 @@ const Trails = (() => {
     };
     checkRhythm.stop = () => finish(true);
   }
+  const RM_COINS = { star: 10, bonus: 20 };   // Rhythm Master: three stars on an exercise (first time), all of a level's exercises
   function showCheck(b, e, card, slot, expect, hits, beat) {
     const tol = Math.min(0.17, beat * 0.28);
     // allow for the small delay of speakers and microphone: shift everything by the typical difference
@@ -4193,6 +4197,17 @@ const Trails = (() => {
     expect.forEach(x => { x.n.col = COL[x.res]; });
     const el = card.querySelector('.bx-music'); el.innerHTML = bookStave(b, e, { W: el.clientWidth - 22 });
     expect.forEach(x => { delete x.n.col; });
+    // coins: 10 the first time each exercise gets three stars, and a 20-coin bonus when the whole level has three stars
+    // (saved per level, not per instrument, so switching books can't earn them twice)
+    let coinMsg = '';
+    if (stars === 3 && hits.length) {
+      const S = A.S, lv = b.store.split('/')[0]; S.rmStars = S.rmStars || {}; const got = S.rmStars[lv] = S.rmStars[lv] || {};
+      if (!got[e.id]) {
+        got[e.id] = 1; A.earn(RM_COINS.star); coinMsg = `🪙 +${RM_COINS.star} coins for three stars!`;
+        if (b.ex.every(x => got[x.id]) && !got._bonus) { got._bonus = 1; A.earn(RM_COINS.bonus); coinMsg += ` And +${RM_COINS.bonus} bonus coins – you're a <b>Rhythm Master</b>! 🥁`; A.celebrate(); }
+      }
+      A.save();
+    }
     const bad = {}; expect.forEach(x => { if (x.res !== 'ok') (bad[x.bar + 1] = bad[x.bar + 1] || []).push(x.res); });
     const words = { early: 'early', late: 'late', miss: 'missed' };
     const tips = Object.entries(bad).slice(0, 3).map(([bar, r]) => `<li>Bar ${bar}: ${[...new Set(r)].map(x => words[x]).join(' and ')} – clap it slowly while you count.</li>`).join('');
@@ -4201,6 +4216,7 @@ const Trails = (() => {
       <b>${hits.length === 0 ? 'I didn’t hear anything – is the microphone on? Play or clap nice and clearly.' : stars === 3 ? `Brilliant! ${ok} of ${n} notes right in time.` : `${ok} of ${n} notes in time.`}</b>
       ${hits.length ? `<p class="small"><span class="key ok">● in time</span> <span class="key el">● a bit early or late</span> <span class="key mi">● missed</span>${extra > 1 ? ` · I also heard ${extra} extra notes` : ''}</p>` : ''}
       ${tips && hits.length ? `<ul class="small">${tips}</ul>` : ''}
+      ${coinMsg ? `<p class="coin-msg">${coinMsg}</p>` : ''}
       ${stars === 3 ? '<p class="small">You’ve got it! Tick <b>I can play this</b>, or try a quicker speed.</p>' : '<p class="small">Try again – press <b>👂 Check my rhythm</b>.</p>'}</div>`;
   }
   async function recordEx(b, e, btn) {
@@ -4296,7 +4312,7 @@ const Trails = (() => {
         <p class="bk-all"><button class="linkish" id="bk-all">${bookAll ? '◻ Show one at a time' : '☰ Show them all'}</button></p>` : ''}
       ${b ? b.ex.filter((e, i) => bookAll || i === pos).map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
-          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : tunes ? '🎵' : esc(e.name)}</span>${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : tunes ? '🎵' : esc(e.name)}</span>${rhythm && ((S.rmStars || {})['rhythm-' + lid] || {})[e.id] ? '<span class="rm-got" title="Three stars – coins earned">⭐⭐⭐</span>' : ''}${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
           <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button>${rhythm ? `<button class="btn check" data-bplay="${e.id}" data-mode="check">${BTN.check}</button>` : ''}<button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
