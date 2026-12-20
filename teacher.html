@@ -3735,8 +3735,16 @@ const Trails = (() => {
       { id: 'bridge', title: 'London Bridge Is Falling Down', by: 'Traditional', key: 'C4', m: 'G4q. A4e G4q F4q|E4q F4q G4h|D4q E4q F4h|E4q F4q G4h|G4q. A4e G4q F4q|E4q F4q G4h|D4h G4h|E4q C4h.' },
       { id: 'macdonald', title: 'Old MacDonald Had a Farm', by: 'Traditional', key: 'F4', m: 'F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4h. C4q|F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4w' }
     ],
-    3: [],
-    4: []
+    3: [   // brass range A3–D5
+      { id: 'frere', title: 'Frère Jacques', by: 'Traditional French round', key: 'F4', m: 'F4q G4q A4q F4q|F4q G4q A4q F4q|A4q Bb4q C5h|A4q Bb4q C5h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h' },
+      { id: 'yankee', title: 'Yankee Doodle', by: 'Traditional', key: 'F4', m: 'F4q F4q G4q A4q|F4q A4q G4q C4q|F4q F4q G4q A4q|F4h E4h|F4q F4q G4q A4q|Bb4q A4q G4q F4q|E4q C4q D4q E4q|F4h F4h' },
+      { id: 'birthday', title: 'Happy Birthday', by: 'Traditional (starts on the 3rd beat)', key: 'F4', time: [3, 4], m: '-h C4e C4e|D4q C4q F4q|E4h C4e C4e|D4q C4q G4q|F4h C4e C4e|C5q A4q F4q|E4q D4q Bb4e Bb4e|A4q F4q G4q|F4h.' }
+    ],
+    4: [   // brass range G3–E5
+      { id: 'minuet', title: 'Minuet', by: 'Christian Petzold (once thought to be by Bach)', key: 'C4', time: [3, 4], m: 'G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|B3q C4e D4e E4e C4e|D4h.|G4q C4e D4e E4e F4e|G4q C4q C4q|A4q F4e G4e A4e B4e|C5q C4q C4q|F4q G4e F4e E4e D4e|E4q F4e E4e D4e C4e|D4q E4e D4e C4e B3e|C4h.' },
+      { id: 'auld', title: 'Auld Lang Syne', by: 'Traditional Scottish (starts on the 4th beat)', key: 'F4', m: '-h. C4q|F4q. F4e F4q A4q|G4q. F4e G4q A4q|F4q. F4e A4q C5q|D5h. D5q|C5q. A4e A4q F4q|G4q. F4e G4q A4q|F4q. D4e D4q C4q|F4h. -q' },
+      { id: 'largo', title: 'Largo (“Goin’ Home”)', by: 'Dvořák – from the New World Symphony', key: 'C4', m: 'E4q. G4e G4h|E4q. D4e C4h|D4q E4q G4q E4q|D4w|E4q. G4e G4h|E4q. D4e C4h|D4q E4q D4q C4q|C4w' }
+    ]
   };
   // How each instrument's copy of a tune is made from the Brass copy
   const TUNE_FAM = {
