@@ -499,3 +499,5 @@ svg.stave{max-width:100%;height:auto}
 .rec-box{margin-top:10px;background:#f3f0ff;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
 .rec-box audio{width:100%;max-width:520px}
 .rec-acts{display:flex;gap:10px;flex-wrap:wrap}
+
+.cr-tag.tunes{background:#fff0f6;color:#a61e4d}

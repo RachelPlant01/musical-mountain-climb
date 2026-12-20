@@ -310,7 +310,11 @@
                 ${Trails.list(L.n).map(t => `<button class="camp-row side ${t.done ? 'done' : ''}" ${levelOpen(L.n) ? `data-go="${t.href}"` : 'disabled'}>
                     <span class="cr-icon">${t.done ? t.gear.e : levelOpen(L.n) ? KIND_ICON[t.kind] : '🔒'}</span>
                     <span class="cr-main"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small></span>
-                    <span class="cr-tag ${t.kind}">${KIND_NAME[t.kind]}</span></button>`).join('')}</div>
+                    <span class="cr-tag ${t.kind}">${KIND_NAME[t.kind]}</span></button>`).join('')}
+                ${(() => { const tp = Trails.tunesProgress(L.n); return `<button class="camp-row side tunes ${tp.of && tp.n === tp.of ? 'done' : ''}" ${levelOpen(L.n) ? `data-go="#tunes/l${L.n}"` : 'disabled'}>
+                    <span class="cr-icon">${levelOpen(L.n) ? '🎵' : '🔒'}</span>
+                    <span class="cr-main"><b>Popular tunes you should know</b><small>${tp.of ? `${tp.of} famous tunes to learn on your instrument – hear them, play along with the band, and record yourself. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!'}</small>${tp.of ? `<span class="mini-rope"><i style="width:${Math.round(tp.n / tp.of * 100)}%"></i></span>` : ''}</span>
+                    <span class="cr-tag tunes">Tunes</span></button>`; })()}</div>
               </div>
             </div>`).join('')}
         </section>
