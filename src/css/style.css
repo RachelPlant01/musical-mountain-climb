@@ -593,3 +593,9 @@ nav button[hidden]{display:none!important}
 
 .coin-msg{font-weight:800;color:#8a5a00;margin:6px 0}
 .rm-got{font-size:.85rem}
+
+/* Draw notes and rests */
+.stem-rule{background:#e7f5ff;border-left:6px solid #1c7ed6}
+.stem-rule p{margin:6px 0 0}
+.draw-pick{flex-wrap:wrap}
+.draw-how{font-size:1.02rem;margin:6px 0}

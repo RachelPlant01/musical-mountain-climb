@@ -612,6 +612,12 @@ nav button[hidden]{display:none!important}
 .coin-msg{font-weight:800;color:#8a5a00;margin:6px 0}
 .rm-got{font-size:.85rem}
 
+/* Draw notes and rests */
+.stem-rule{background:#e7f5ff;border-left:6px solid #1c7ed6}
+.stem-rule p{margin:6px 0 0}
+.draw-pick{flex-wrap:wrap}
+.draw-how{font-size:1.02rem;margin:6px 0}
+
 </style>
 </head>
 <body>
@@ -2874,7 +2880,7 @@ const Trails = (() => {
 
   /* ---------------- the side trails ---------------- */
   const TRAILS = [
-    { id: 'l1-clef', level: 1, title: 'Draw a clef', kind: 'theory', gear: { e: '✏️', n: 'Pencil case' }, desc: 'Trace, then draw a treble or bass clef on your own.', book: 'Theory: I can draw a treble or bass clef', href: '#trail/l1-clef' },
+    { id: 'l1-clef', level: 1, title: 'Draw clefs, notes and rests', kind: 'theory', gear: { e: '✏️', n: 'Pencil case' }, desc: 'Trace, then draw a clef, crotchets, minims and rests – and learn which way the stems go.', book: 'Theory: I can draw a treble or bass clef, and crotchets, minims and rests with stems the right way', href: '#trail/l1-clef' },
     { id: 'l1-call', level: 1, title: 'Call and response: 3 notes', kind: 'aural', gear: { e: '🐚', n: 'Echo shell' }, desc: 'Hear a call on your first three notes – then play it back. The app listens and checks your notes!', book: 'Aural: I can sing (or play) back a short pattern', href: '#trail/l1-call' },
     { id: 'l2-call', level: 2, title: 'Call and response: 5 notes', kind: 'aural', gear: { e: '🦜', n: 'Parrot pal' }, desc: 'Longer calls on your first five notes – play them back by ear.', book: 'Aural: play back a short pattern by ear', href: '#trail/l2-call' },
     { id: 'l3-call', level: 3, title: 'Call and response: 6 notes', kind: 'aural', gear: { e: '📯', n: 'Alpine horn' }, desc: 'Calls on six notes – listen, then play them straight back.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l3-call' },
@@ -3161,9 +3167,10 @@ const Trails = (() => {
     const rounds = ['Trace over the clef', 'Trace the faint clef', 'Now draw it on your own!'];
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level 1 · Base Camp · Side trail</div></div>
-      <div class="stage-head card"><div><h2>✏️ Draw a clef <span class="cr-tag theory">Theory</span></h2><p class="muted">${esc(t.desc)} Use your finger, a stylus or the mouse.</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
-        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : 'Draw 3 clefs to earn the'}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="stage-head card"><div><h2>✏️ Draw clefs, notes and rests <span class="cr-tag theory">Theory</span></h2><p class="muted">${esc(t.desc)} Use your finger, a stylus or the mouse.</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : `Draw all 8 (${8 - drawLeft()}/8) to earn the`}</small><b>${esc(t.gear.n)}</b></div></div>
       <div class="card clef-card">
+        ${drawPicker()}
         <div class="pal-row"><button class="chip ${clefKind === 'treble' ? 'on' : ''}" data-clef="treble">𝄞 Treble clef</button><button class="chip ${clefKind === 'bass' ? 'on' : ''}" data-clef="bass">𝄢 Bass clef</button></div>
         <div class="clef-steps">${rounds.map((r, i) => `<span class="${i < clefRound ? 'done' : i === clefRound ? 'now' : ''}">${i < clefRound ? '✅' : i + 1 + '.'} ${r}</span>`).join('')}</div>
         <div class="clef-wrap"><canvas id="clef-c" width="300" height="360"></canvas></div>
@@ -3201,6 +3208,7 @@ const Trails = (() => {
     const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     $('#clef-clear').onclick = () => { ig.clearRect(0, 0, 300, 360); paint(); $('#clef-fb').innerHTML = ''; };
     document.querySelectorAll('[data-clef]').forEach(b => b.onclick = () => { clefKind = b.dataset.clef; clefRound = 0; clefView(); });
+    bindPicker();
     $('#clef-check').onclick = () => {
       // compare the drawing with the guide: how much of the clef is covered, and how much ink is near it
       const gd = gg.getImageData(0, 0, 300, 360).data, id = ig.getImageData(0, 0, 300, 360).data;
@@ -3223,13 +3231,160 @@ const Trails = (() => {
       const cover = gHit / gCount, tidy = iNear / iCount, need = clefRound === 2 ? [0.4, 0.5] : [0.55, 0.6];
       if (cover >= need[0] && tidy >= need[1]) {
         clefRound++;
-        if (clefRound >= 3) { clefRound = 0; complete('l1-clef', 50, `<p>You can draw a <b>${clefKind} clef</b>! Tick it off in your paper logbook too.</p>`); return; }
+        if (clefRound >= 3) { clefRound = 0; drawGot().clef = 1; drawNext($('#clef-fb'), clefKind + ' clef'); return; }
         A.celebrate(); fb.innerHTML = `<p class="good">Lovely ${clefKind} clef! ${clefRound === 1 ? 'Now trace the faint one.' : 'Now try it on your own – no outline this time!'}</p>`;
         setTimeout(() => clefView(), 1200);
       } else fb.innerHTML = `<p class="bad">${cover < need[0] ? 'Nearly – try to go over <b>more of the clef shape</b>.' : 'Nearly – try to keep your line <b>closer to the clef shape</b>.'} Rub out and have another go!</p>`;
     };
   }
 
+
+  /* =================================================================
+     DRAW NOTES AND RESTS (Level 1)
+     Seven shapes, each traced and then drawn alone. Stems: below the middle line they go UP on the right;
+     from the middle line (B treble, D bass) upwards they go DOWN on the left.
+     Shapes are in the stave's own units (lines at y = 40 … 80, 10 apart) and drawn 3.4× bigger on the canvas.
+     ================================================================= */
+  const DRAW = [
+    { id: 'cu', name: 'Crotchet – stem up', note: 1, y: 70, up: true, where: ['the 2nd line', 'G', 'B'] },
+    { id: 'mu', name: 'Minim – stem up', note: 2, y: 65, up: true, where: ['the 2nd space', 'A', 'C'] },
+    { id: 'cd', name: 'Crotchet – stem down', note: 1, y: 50, up: false, where: ['the 4th line', 'D', 'F'] },
+    { id: 'md', name: 'Minim on the middle line', note: 2, y: 60, up: false, where: ['the middle line', 'B', 'D'] },
+    { id: 'cr', name: 'Crotchet rest', rest: 1, tip: 'A zig-zag, then a little curl at the bottom – right in the middle of the stave.' },
+    { id: 'mr', name: 'Minim rest', rest: 2, line: 60, tip: 'A little block <b>sitting on</b> the middle line – like a hat.' },
+    { id: 'sr', name: 'Semibreve rest', rest: 4, line: 50, tip: 'A little block <b>hanging down from</b> the 4th line – it’s heavier, so it hangs.' }
+  ];
+  let drawSym = null, drawRound = 0;
+  const drawGot = () => { const st = A.S.trails['l1-clef'] = A.S.trails['l1-clef'] || {}; st.got = st.got || {}; if (st.done && !st.got.clef) st.got.clef = 1; return st.got; };   // pupils who finished 'Draw a clef' before keep their clef
+  const drawLeft = () => { const g = drawGot(); return (g.clef ? 0 : 1) + DRAW.filter(x => !g[x.id]).length; };
+  function drawPicker() {
+    const g = drawGot();
+    return `<div class="pal-row draw-pick"><button class="chip ${drawSym === 'clef' ? 'on' : ''}" data-sym="clef">${g.clef ? '✅ ' : ''}Clef</button>${DRAW.map(x => `<button class="chip ${x.id === drawSym ? 'on' : ''}" data-sym="${x.id}">${g[x.id] ? '✅ ' : ''}${esc(x.name)}</button>`).join('')}</div>`;
+  }
+  function bindPicker() { document.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => { drawSym = b.dataset.sym; drawRound = 0; clefRound = 0; drawRoute(); }); }
+  function drawRoute() {
+    const g = drawGot();
+    if (!drawSym) drawSym = !g.clef ? 'clef' : (DRAW.find(x => !g[x.id]) || { id: 'clef' }).id;
+    drawSym === 'clef' ? clefView() : drawView();
+  }
+  // after each one is drawn on its own: finished everything? otherwise on to the next
+  function drawNext(fb, what) {
+    const g = drawGot(); A.save();
+    if (drawLeft() === 0 && !trailDone('l1-clef')) { drawSym = null; complete('l1-clef', 50, '<p>You can draw a clef, crotchets, minims and rests – and you know which way the stems go! Tick it off in your paper logbook too.</p>'); return; }
+    const next = !g.clef ? 'clef' : (DRAW.find(x => !g[x.id]) || {}).id;
+    A.celebrate();
+    if (!next) { fb.innerHTML = `<p class="good">Brilliant ${esc(what)}! You’ve drawn them all – try any of them again whenever you like.</p>`; return; }
+    fb.innerHTML = `<p class="good">Brilliant ${esc(what)}! Next: ${next === 'clef' ? 'the clef' : esc(DRAW.find(x => x.id === next).name.toLowerCase())}.</p>`;
+    drawSym = next; setTimeout(drawRoute, 1300);
+  }
+  function drawView() {
+    const L = A.LEVELS[0], t = TRAILS.find(x => x.id === 'l1-clef'), S = A.S;
+    const st = { got: drawGot() };
+    const clef = instNotes().clef === 'bass' ? 'bass' : 'treble', bass = clef === 'bass', mid = bass ? 'D' : 'B';
+    const d = DRAW.find(x => x.id === drawSym);
+    const nm = d.where ? d.where[bass ? 2 : 1] : '';
+    const how = d.where
+      ? `Draw a ${d.note === 1 ? '<b>crotchet</b> (coloured-in head)' : '<b>minim</b> (hollow head – leave the middle empty)'} on <b>${d.where[0]}</b> – that’s <b>${nm}</b> in the ${clef} clef. ${d.up ? `It’s <b>below the middle line</b>, so the stem goes <b>up on the right</b>.` : `It’s ${d.y === 60 ? '<b>on the middle line</b>' : '<b>above the middle line</b>'}, so the stem goes <b>down on the left</b>.`}`
+      : d.tip;
+    const done = 8 - drawLeft();
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level 1 · Base Camp · Side trail</div></div>
+      <div class="stage-head card"><div><h2>✏️ Draw clefs, notes and rests <span class="cr-tag theory">Theory</span></h2><p class="muted">${esc(t.desc)} Use your finger, a stylus or the mouse.</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : `Draw all 8 (${done}/8) to earn the`}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="card stem-rule"><b>⬆⬇ Which way does the stem go?</b>
+        <p>Below the middle line → stem goes <b>UP</b> on the <b>right</b> of the head.<br>On or above the middle line (<b>${mid}</b> in the ${clef} clef) → stem goes <b>DOWN</b> on the <b>left</b>.</p></div>
+      <div class="card clef-card">
+        ${drawPicker()}
+        <div class="clef-steps"><span class="${drawRound > 0 ? 'done' : 'now'}">${drawRound > 0 ? '✅' : '1.'} Trace over it</span><span class="${drawRound === 1 ? 'now' : ''}">2. Now draw it on your own!</span></div>
+        <p class="draw-how">${how}</p>
+        <div class="clef-wrap"><canvas id="draw-c" width="300" height="360"></canvas></div>
+        <div class="pal-row"><button class="btn primary" id="draw-check">✔ Check my drawing</button><button class="btn ghost" id="draw-clear">🧽 Rub out</button></div>
+        <div id="draw-fb"></div>
+      </div>`;
+    A.bindGo();
+    const cv = $('#draw-c'), g = cv.getContext('2d');
+    const K = 3.4, toC = (x, y) => [x * K, 110 + (y - 40) * K];          // stave units → canvas
+    const shape = (ctx, fill) => {     // the shape, in stave units
+      ctx.save(); ctx.setTransform(K, 0, 0, K, 0, 110 - 40 * K); ctx.fillStyle = fill; ctx.strokeStyle = fill;
+      const x = 50;
+      if (d.where) {
+        const y = d.y;
+        if (d.note === 1) { ctx.beginPath(); ctx.ellipse(x, y, 6.4, 4.5, -20 * Math.PI / 180, 0, 7); ctx.fill(); }
+        else { const ring = (rx, ry, deg) => { const r = deg * Math.PI / 180; for (let i = 0; i <= 28; i++) { const a = i / 28 * 2 * Math.PI, ex = rx * Math.cos(a), ey = ry * Math.sin(a); const px = x + ex * Math.cos(r) - ey * Math.sin(r), py = y + ex * Math.sin(r) + ey * Math.cos(r); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } };
+          ctx.beginPath(); ring(7.2, 5.4, -15); ring(6.0, 4.2, -15); ctx.fill('evenodd'); }
+        const sx = d.up ? x + (d.note === 1 ? 6 : 6.8) : x - (d.note === 1 ? 6 : 6.8);
+        ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(sx, d.up ? y - 1 : y + 1); ctx.lineTo(sx, d.up ? y - 35 : y + 35); ctx.stroke();
+      } else if (d.rest === 1) ctx.fill(new Path2D(`M${x - 3} 44 l7 8 l-5.5 6.5 l6.5 7.5 c-5 -2 -8.5 0.5 -5 5.5 c-7 -4 -6 -11 0.5 -9.5 l-6.5 -7 l5.5 -6 z`));
+      else ctx.fillRect(x - 7, d.rest === 2 ? 54.5 : 50, 14, 5.5);
+      ctx.restore();
+    };
+    const guide = document.createElement('canvas'); guide.width = 300; guide.height = 360; const gg = guide.getContext('2d'); shape(gg, '#000');
+    const ink = document.createElement('canvas'); ink.width = 300; ink.height = 360;
+    const ig = ink.getContext('2d'); ig.lineCap = 'round'; ig.lineJoin = 'round'; ig.lineWidth = 10; ig.strokeStyle = '#1c3d5a';
+    // the target line or space is highlighted when drawing on your own
+    const target = d.where ? d.y : d.line;
+    const FONT = '"Noto Music","Segoe UI Symbol","Apple Symbols","Bravura",serif';
+    const paint = () => {
+      g.clearRect(0, 0, 300, 360); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 360);
+      if (drawRound === 1 && target) { const [, ty] = toC(0, target); g.fillStyle = 'rgba(250,176,5,.28)'; g.fillRect(70, ty - 9, 220, 18); }
+      g.strokeStyle = '#adb5bd'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = 110 + i * 34; g.beginPath(); g.moveTo(10, y); g.lineTo(290, y); g.stroke(); }
+      g.strokeStyle = '#74c0fc'; g.lineWidth = 3; g.beginPath(); g.moveTo(70, 178); g.lineTo(290, 178); g.stroke();     // the middle line, in blue
+      g.fillStyle = '#868e96'; g.font = `${bass ? 92 : 150}px ${FONT}`; g.textAlign = 'center'; g.fillText(bass ? '𝄢' : '𝄞', 40, bass ? 205 : 250);
+      g.font = 'bold 13px sans-serif'; g.fillStyle = '#1c7ed6'; g.textAlign = 'right'; g.fillText(`middle line (${mid})`, 290, 172);
+      if (drawRound === 0) { const tmp = document.createElement('canvas'); tmp.width = 300; tmp.height = 360; shape(tmp.getContext('2d'), 'rgba(28,126,214,.35)'); g.drawImage(tmp, 0, 0); }
+      g.drawImage(ink, 0, 0);
+    };
+    paint();
+    let down = false, last = null;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 360 / r.height]; };
+    cv.addEventListener('pointerdown', e => { down = true; last = pos(e); cv.setPointerCapture(e.pointerId); ig.beginPath(); ig.arc(last[0], last[1], 5, 0, 7); ig.fillStyle = '#1c3d5a'; ig.fill(); paint(); e.preventDefault(); });
+    cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); ig.beginPath(); ig.moveTo(last[0], last[1]); ig.lineTo(p[0], p[1]); ig.stroke(); last = p; paint(); e.preventDefault(); });
+    const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    $('#draw-clear').onclick = () => { ig.clearRect(0, 0, 300, 360); paint(); $('#draw-fb').innerHTML = ''; };
+    bindPicker();
+    $('#draw-check').onclick = () => {
+      const fb = $('#draw-fb');
+      const gd = gg.getImageData(0, 0, 300, 360).data, id = ig.getImageData(0, 0, 300, 360).data;
+      const wide = document.createElement('canvas'); wide.width = 300; wide.height = 360; const wg = wide.getContext('2d');
+      for (let dx = -12; dx <= 12; dx += 6) for (let dy = -12; dy <= 12; dy += 6) wg.drawImage(guide, dx, dy);
+      const wd = wg.getImageData(0, 0, 300, 360).data;
+      const fat = document.createElement('canvas'); fat.width = 300; fat.height = 360; const fg = fat.getContext('2d');
+      for (let dx = -8; dx <= 8; dx += 4) for (let dy = -8; dy <= 8; dy += 4) fg.drawImage(ink, dx, dy);
+      const fd = fg.getImageData(0, 0, 300, 360).data;
+      let gCount = 0, gHit = 0, iCount = 0, iNear = 0, sy = 0, above = 0, below = 0, left = 0, right = 0;
+      const [hx, hy] = d.where ? toC(50, d.y) : [0, 0];
+      for (let i = 3, p = 0; i < gd.length; i += 4, p++) {
+        if (p % 2) continue;
+        const x = p % 300, y = (p - x) / 300;
+        if (gd[i] > 100) { gCount++; if (fd[i] > 40) gHit++; }
+        if (id[i] > 40) { iCount++; sy += y; if (wd[i] > 40) iNear++;
+          if (d.where && Math.abs(x - hx) > 14) { if (y < hy - 30) above++; if (y > hy + 30) below++; if (x > hx) right++; else left++; } }
+      }
+      if (iCount < 15) { fb.innerHTML = '<p class="bad">Draw it first – use your finger or the mouse.</p>'; return; }
+      // the most useful advice first
+      if (d.where && above + below > 20) {
+        if (d.up && below > above) { fb.innerHTML = `<p class="bad">Check the stem! This note is <b>below the middle line</b>, so its stem goes <b>UP on the right</b>.</p>`; return; }
+        if (!d.up && above > below) { fb.innerHTML = `<p class="bad">Check the stem! This note is ${d.y === 60 ? '<b>on the middle line</b>' : '<b>above the middle line</b>'}, so its stem goes <b>DOWN on the left</b>.</p>`; return; }
+        if (d.up && left > right * 1.5) { fb.innerHTML = '<p class="bad">Nearly – an up stem goes on the <b>right</b> side of the head.</p>'; return; }
+        if (!d.up && right > left * 1.5) { fb.innerHTML = '<p class="bad">Nearly – a down stem goes on the <b>left</b> side of the head.</p>'; return; }
+      }
+      if (d.where) {   // filled or hollow head?
+        let c = 0, inked = 0; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { if (x * x + y * y > 36) continue; c++; if (id[((hy + y | 0) * 300 + (hx + x | 0)) * 4 + 3] > 40) inked++; }
+        const full = inked / c;
+        if (d.note === 1 && full < 0.5 && drawRound === 1) { fb.innerHTML = '<p class="bad">A crotchet’s head is <b>coloured in</b> – fill it in!</p>'; return; }
+        if (d.note === 2 && full > 0.8) { fb.innerHTML = '<p class="bad">A minim’s head is <b>hollow</b> – draw an oval and leave the middle empty.</p>'; return; }
+      }
+      if (d.rest >= 2) {   // sitting on the middle line, or hanging from the 4th line?
+        const cy = sy / iCount, want = toC(0, d.rest === 2 ? 57.25 : 52.75)[1];
+        if (Math.abs(cy - want) > 9) { fb.innerHTML = `<p class="bad">${d.rest === 2 ? 'A minim rest <b>sits on</b> the middle line.' : 'A semibreve rest <b>hangs down from</b> the 4th line.'} Rub out and try again!</p>`; return; }
+      }
+      const cover = gHit / Math.max(1, gCount), tidy = iNear / iCount, need = drawRound === 1 ? [0.45, 0.5] : [0.55, 0.6];
+      if (cover >= need[0] && tidy >= need[1]) {
+        if (drawRound === 0) { drawRound = 1; A.celebrate(); fb.innerHTML = '<p class="good">Lovely! Now draw it on your own – no outline this time.</p>'; setTimeout(drawView, 1100); return; }
+        st.got[d.id] = 1; drawRound = 0; drawNext(fb, d.name.toLowerCase());
+      } else fb.innerHTML = `<p class="bad">${cover < need[0] ? 'Nearly – try to go over <b>more of the shape</b>.' : 'Nearly – keep your drawing <b>closer to the shape</b>' + (drawRound === 1 && target ? ', on the <b>highlighted</b> line' : '') + '.'} Rub out and have another go!</p>`;
+    };
+  }
 
   /* =================================================================
      CALL AND RESPONSE (Level 1 aural)
@@ -4363,7 +4518,7 @@ const Trails = (() => {
     if (name === 'practice') { practiceView(); return true; }
     if (name === 'book' || name === 'tunes' || name === 'rhythm') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
     if (name === 'trail') {
-      if (arg === 'l1-clef') { clefView(); return true; }
+      if (arg === 'l1-clef') { drawRoute(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
       const m = /^l([1-4])-call$/.exec(arg || '');
       if (m) { callView(+m[1]); cleanup.push(() => { clearTimeout(cc.wait); (cc.timers || []).forEach(clearTimeout); cc.timers = []; ccStop(); }); return true; }
