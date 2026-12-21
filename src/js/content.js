@@ -307,10 +307,10 @@ const Content = (() => {
   /* ================= LEVEL 1: BASE CAMP ================= */
   const L1 = [
     {
-      id: 'l1-values', title: 'Note values', kind: 'theory', gear: { e: '🥾', n: 'Walking boots' },
-      desc: 'Name semibreves, minims and crotchets and say how many beats they last.',
-      sqa: 'N3 literacy: crotchet, minim, dotted minim, semibreve',
-      gen: () => qNoteValues([4, 3, 2, 1])
+      id: 'l1-values', title: 'Note values, rests & bar lines', kind: 'theory', gear: { e: '🥾', n: 'Walking boots' },
+      desc: 'How long notes and rests last, and what single and double bar lines mean.',
+      sqa: 'N3 literacy: crotchet, minim, dotted minim, semibreve; rests; bar lines',
+      gen: () => { const r = Math.random(); return r < 0.5 ? qNoteValues([4, 3, 2, 1]) : r < 0.75 ? qRestOnly() : qBarLines(); }
     },
     {
       id: 'l1-stave', title: 'Reading the stave', kind: 'theory', gear: { e: '🗺️', n: 'Trail map' },
@@ -383,6 +383,9 @@ const Content = (() => {
       q.prompt = 'Your first six notes: what is the name of this note?';
       return q;
     }
+    return qRestOnly();
+  }
+  function qRestOnly() {
     const v = R.pick([4, 2, 1]);
     const t = R.int(0, 2);
     const pic = N.staff({ clef: 'treble', notes: [{ d: v, rest: true }], minWidth: 110, scale: 1.4 });
@@ -399,6 +402,45 @@ const Content = (() => {
       options: opts.map((x, i) => ({ key: ABC[i], html: N.staff({ clef: 'treble', notes: [{ d: x, rest: true }], minWidth: 80, scale: 0.8 }) })),
       answer: ABC[opts.indexOf(v)], cols: 3, hints,
       explain: `A ${NAMES[v]} lasts ${beatsWord(v)}, so it matches the <b>${NAMES[v]} rest</b>.`
+    };
+  }
+  // ---- single and double bar lines (Level 1) ----
+  function qBarLines() {
+    const clef = clefNow(), bass = clef === 'bass';
+    const P = (t, b) => bass ? b : t;
+    const bar1 = [{ p: P('E4', 'G2'), d: 2 }, { p: P('G4', 'B2'), d: 2 }], bar2 = [{ p: P('F4', 'A2'), d: 1 }, { p: P('E4', 'G2'), d: 1 }, { p: P('D4', 'F2'), d: 2 }], bar3 = [{ p: P('C4', 'E2'), d: 4 }];
+    const hints = [
+      'A <b>single bar line</b> is one thin line. It divides the music into <b>bars</b> – in 4/4 each bar has 4 beats.',
+      'A <b>double bar line</b> is two lines. It shows the <b>end of a section</b> – or, with one thick line, the <b>end of the piece</b>.'
+    ];
+    const t = R.int(0, 4);
+    if (t === 0) return {
+      prompt: 'What is the line <b>in the middle</b> of this music called?', visual: N.staff({ clef, time: [4, 4], notes: [...bar1, { bar: 1 }, ...bar3], minWidth: 220, scale: 1.2 }),
+      options: R.shuffle(['single bar line', 'double bar line', 'time signature', 'stem']), answer: 'single bar line', hints,
+      explain: 'It is a <b>single bar line</b>. It divides the music into bars of 4 beats.'
+    };
+    if (t === 1) { const thick = R.chance(0.5); return {
+      prompt: 'What is the line <b>at the end</b> of this music called?', visual: N.staff({ clef, time: [4, 4], notes: [...bar1, { bar: 1 }, ...bar3, thick ? { fin: 1 } : { dbl: 1 }], minWidth: 220, scale: 1.2 }),
+      options: R.shuffle(['double bar line', 'single bar line', 'time signature', 'rest']), answer: 'double bar line', hints,
+      explain: thick ? 'It is a <b>double bar line</b>. This one has a thick line, so it shows the <b>end of the piece</b>.' : 'It is a <b>double bar line</b> – two thin lines. It shows the <b>end of a section</b>.'
+    }; }
+    if (t === 2) return {
+      prompt: 'What does a <b>single bar line</b> do?',
+      options: R.shuffle(['It divides the music into bars', 'It shows the end of the piece', 'It tells you to play louder', 'It tells you to stop and rest']), answer: 'It divides the music into bars', hints,
+      explain: 'A single bar line <b>divides the music into bars</b>. In 4/4 time, each bar has 4 beats.'
+    };
+    if (t === 3) return {
+      prompt: 'What does a <b>double bar line</b> show?',
+      options: R.shuffle(['The end of a section or piece', 'The start of every bar', 'That the music gets faster', 'A long note']), answer: 'The end of a section or piece', hints,
+      explain: 'A double bar line shows <b>the end of a section</b> – or, with one thick line, <b>the end of the piece</b>.'
+    };
+    const nb = R.int(2, 4), bars = [bar1, bar2, bar3, bar1].slice(0, nb), notes = [];
+    bars.forEach((b, i) => { notes.push(...b); notes.push(i === nb - 1 ? { fin: 1 } : { bar: 1 }); });
+    return {
+      prompt: 'How many <b>bars</b> are in this music?', visual: N.staff({ clef, time: [4, 4], notes, minWidth: 260, scale: 1.05 }),
+      options: ['1', '2', '3', '4'], answer: String(nb), cols: 4,
+      hints: ['A bar is the space <b>between two bar lines</b>. The last bar ends at the <b>double bar line</b>. Count the bars, not the lines!'],
+      explain: `There are <b>${nb} bars</b>. Each one ends with a bar line – the last one with a double bar line.`
     };
   }
   const SIGNS = [
