@@ -333,6 +333,69 @@ const Content = (() => {
   ];
 
   /* ================= LEVEL 2: FOREST PATH ================= */
+  // ---- dotted minims and dotted crotchets (Level 2) ----
+  function qDotted() {
+    const VALS = [4, 3, 2, 1.5, 1, 0.5];
+    const hints = [
+      'A <b>dot</b> after a note makes it longer: it adds on <b>half</b> of the note again.',
+      { html: 'Minim 2 + 1 = <b>dotted minim 3</b>. Crotchet 1 + ½ = <b>dotted crotchet 1½</b>.' + beatTable([3, 2, 1.5, 1, 0.5]) }
+    ];
+    const pic = d => N.staff({ clef: 'perc', notes: [{ d }], minWidth: 90, scale: 1.5 });
+    const t = R.int(0, 5);
+    if (t === 0) { const d = R.pick([3, 1.5]); return {
+      prompt: 'What is this note called?', visual: pic(d),
+      options: R.shuffle(d === 3 ? ['dotted minim', 'minim', 'dotted crotchet', 'semibreve'] : ['dotted crotchet', 'crotchet', 'dotted minim', 'quaver']), answer: NAMES[d], hints,
+      explain: `This is a <b>${NAMES[d]}</b>. It lasts ${beatsWord(d)}.`
+    }; }
+    if (t === 1) { const d = R.pick([3, 1.5]); return {
+      prompt: 'How many beats does this note last?', visual: pic(d),
+      options: ['1', '1½', '2', '3'], answer: d === 3 ? '3' : '1½', cols: 4, hints,
+      explain: d === 3 ? 'A <b>dotted minim</b>: minim 2 + half of 2 (1) = <b>3 beats</b>.' : 'A <b>dotted crotchet</b>: crotchet 1 + half of 1 (½) = <b>1½ beats</b>.'
+    }; }
+    if (t === 2) return {
+      prompt: 'What does a <b>dot</b> after a note do?',
+      options: R.shuffle(['Adds half of the note\'s length again', 'Makes the note twice as long', 'Makes the note short and detached', 'Makes the note louder']),
+      answer: 'Adds half of the note\'s length again', hints: [hints[1]],
+      explain: 'A dot <b>adds half of the note again</b>: a minim (2) becomes 3 beats, a crotchet (1) becomes 1½ beats. (A dot <i>above or below</i> the note head is different – that is staccato.)'
+    };
+    if (t === 3) { const it = R.pick([
+        { bar: [1.5, 0.5], a: '2 beats', ex: 'Dotted crotchet 1½ + quaver ½ = <b>2 beats</b>.' },
+        { bar: [3, 1], a: '4 beats', ex: 'Dotted minim 3 + crotchet 1 = <b>4 beats</b> – a whole bar of 4/4.' },
+        { bar: [1, 3], a: '4 beats', ex: 'Crotchet 1 + dotted minim 3 = <b>4 beats</b> – a whole bar of 4/4.' },
+        { bar: [1.5, 0.5, 1], a: '3 beats', ex: '1½ + ½ + 1 = <b>3 beats</b>.' },
+        { bar: [3], a: '3 beats', ex: 'A dotted minim on its own = <b>3 beats</b> – a whole bar of 3/4.' }]);
+      return {
+        prompt: 'Add up the beats. How many beats is this altogether?', visual: rStaff(it.bar, { scale: 1.05 }),
+        options: ['2 beats', '3 beats', '4 beats', '5 beats'], answer: it.a, cols: 2, hints, explain: it.ex
+      };
+    }
+    if (t === 4) {
+      const GOOD = [[3, 1], [1, 3], [1.5, 0.5, 2], [2, 1.5, 0.5], [1.5, 0.5, 1.5, 0.5], [1, 1, 1.5, 0.5], [1.5, 0.5, 1, 1]];
+      const BAD = [[3, 2], [3, 1, 1], [1.5, 2], [1.5, 0.5, 1.5], [2, 1.5], [1, 1.5, 0.5], [3, 0.5], [1.5, 1.5, 2]];
+      const good = R.pick(GOOD), bad = R.sample(BAD, 2), all = R.shuffle([good, ...bad]);
+      const answer = ABC[all.indexOf(good)];
+      const lab = b => b.map(v => ({ p: 'B4', d: v, label: String(v).replace('1.5', '1½').replace('0.5', '½') }));
+      return {
+        prompt: 'In <b>4/4</b> every bar has 4 beats. Which bar is correct?',
+        options: all.map((b, i) => ({ key: ABC[i], html: rStaff(b, { time: [4, 4], end: true, scale: 0.85 }), helpHtml: N.staff({ clef: 'perc', time: [4, 4], notes: [...lab(b), { fin: 1 }], scale: 0.85 }) })),
+        answer, cols: 3, showHelpHtml: true,
+        hints: [{ html: 'Add up the beats in each bar – the beats are now written under every note. Remember: dotted minim = 3, dotted crotchet = 1½.' + beatTable([3, 2, 1.5, 1, 0.5]) }],
+        explain: `Bar <b>${answer}</b> adds up to exactly 4 beats.`
+      };
+    }
+    const it = R.pick([
+      { bar: [1.5, null, 2], a: 'quaver', ex: '1½ + <b>½</b> + 2 = 4. A quaver lasts ½ a beat.' },
+      { bar: [null, 1], a: 'dotted minim', ex: '<b>3</b> + 1 = 4. A dotted minim lasts 3 beats.' },
+      { bar: [1, null], a: 'dotted minim', ex: '1 + <b>3</b> = 4. A dotted minim lasts 3 beats.' },
+      { bar: [null, 0.5, 2], a: 'dotted crotchet', ex: '<b>1½</b> + ½ + 2 = 4. A dotted crotchet lasts 1½ beats.' },
+      { bar: [2, null, 0.5], a: 'dotted crotchet', ex: '2 + <b>1½</b> + ½ = 4. A dotted crotchet lasts 1½ beats.' }]);
+    const miss = { quaver: 0.5, 'dotted minim': 3, 'dotted crotchet': 1.5 }[it.a];
+    return {
+      prompt: 'This bar of <b>4/4</b> has a note missing (?). Which note fills the gap?',
+      visual: N.staff({ clef: 'perc', time: [4, 4], notes: [...it.bar.map(v => v === null ? { missing: 1, d: miss } : { p: 'B4', d: v }), { fin: 1 }], scale: 1.05 }),
+      options: R.shuffle(['dotted minim', 'dotted crotchet', 'minim', 'quaver']), answer: it.a, hints, explain: it.ex
+    };
+  }
   function qBars44() {
     if (R.chance(0.35)) {
       // which bar is correct?
@@ -583,7 +646,7 @@ const Content = (() => {
     };
   }
   const L2 = [
-    { id: 'l2-bars', title: 'Beats in a bar (4/4)', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time: complete bars and spot bars with the right number of beats.', sqa: 'N3 literacy: barlines; N4: simple time 4/4', gen: qBars44 },
+    { id: 'l2-bars', title: 'Beats in a bar & dotted notes', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time, and how long dotted minims and dotted crotchets last.', sqa: 'N3 literacy: barlines, dotted minim; N4: simple time 4/4, dotted crotchet', gen: () => R.chance(0.45) ? qDotted() : qBars44() },
     { id: 'l2-rests', title: 'Rests & six notes', kind: 'theory', gear: { e: '🧥', n: 'Waterproof jacket' }, desc: 'Match rests to notes and read your first six notes.', sqa: 'Logbook theory: first 6 notes and matching rests', gen: qRests },
     { id: 'l2-signs', title: 'Dynamics & signs', kind: 'theory', gear: { e: '🥽', n: 'Snow goggles' }, desc: 'piano, forte, mezzo, hairpins, repeat signs and more.', sqa: 'N3 literacy: f, p, cresc., dim.; N4: mf, mp, repeat signs', gen: qSigns },
     { id: 'l2-stepleap', title: 'Step or leap?', kind: 'aural', gear: { e: '🔭', n: 'Telescope' }, desc: 'Hear whether a tune moves by step or leap, up or down.', sqa: 'N3 concepts: ascending, descending, step, leap, repetition', gen: qStepLeap },
