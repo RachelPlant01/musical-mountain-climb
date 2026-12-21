@@ -706,7 +706,7 @@
         <p class="small muted">Changing your look is always free.</p>`;
     } else {
       const slot = Avatar.SLOTS.find(x => x.id === shopTab);
-      const list = Avatar.ITEMS.filter(x => x.slot === slot.id && (!x.mine || x.id === S.myInst) && !(x.dup && x.dup === S.myInst)).sort((a, b) => !!b.mine - !!a.mine);
+      const list = Avatar.ITEMS.filter(x => x.slot === slot.id && !x.gear && (!x.mine || x.id === S.myInst) && !(x.dup && x.dup === S.myInst)).sort((a, b) => !!b.mine - !!a.mine);
       const instNote = slot.id === 'hand' ? `<p class="small">🎒 ${Avatar.BY[S.myInst] ? `Your own instrument is free. <a href="#instrument">Change my instrument</a>` : `<a href="#instrument">Choose your own instrument</a> – it’s free!`}</p>` : '';
       grid = `${instNote}<div class="items">${slot.opt ? `<button class="item ${!S.avatar[slot.id] ? 'wearing' : ''}" data-none="${slot.id}"><span class="ie">🚫</span><b>None</b><small>${!S.avatar[slot.id] ? 'Wearing ✓' : 'Take off'}</small></button>` : ''}
         ${list.map(x => {
@@ -757,19 +757,53 @@
 
   /* ================= KIT BAG ================= */
   function kitView() {
-    $('#view').innerHTML = `<div class="card"><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item${' '}and band milestones.</p></div>
+    $('#view').innerHTML = `<div class="card kit-dress"><div class="kd-pic" id="kd-pic">${Avatar.svg(S.avatar, { w: 130 })}</div>
+        <div><h2>🎒 My kit bag</h2><p class="muted">Every camp you master adds a piece of gear. Every checkpoint adds a level item and band milestones.</p>
+        <p><b>👕 Tap any gear you’ve earned to put it on your climber – tap again to take it off.</b></p>
+        <button class="btn ghost small" id="kd-off">Take all my gear off</button></div></div>
       <div class="card kit-level" style="--lc:var(--navy)"><h3>First piece of equipment</h3><div class="kit-grid">
         ${Avatar.BY[S.myInst] ? `<a class="kit big got" href="#instrument"><span>${Avatar.icon(Avatar.BY[S.myInst], 56)}</span><b>${esc(Avatar.BY[S.myInst].name)}</b><small>My instrument · tap to change</small></a>`
           : `<a class="kit big" href="#instrument" style="filter:none;opacity:1"><span>🎒</span><b>My instrument</b><small>Tap to choose yours</small></a>`}
         <a class="kit ${Trails.trailDone('pack') ? 'got' : ''}" href="#trail/pack"><span>${Trails.trailDone('pack') ? '🧳' : '❔'}</span><b>${Trails.trailDone('pack') ? 'Packed &amp; ready' : '???'}</b><small>Pack for the concert</small></a></div></div>
       ${LEVELS.map(L => `<div class="card kit-level" style="--lc:${L.colour}"><h3>Level ${L.n}: ${L.name}</h3>
-        <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}"><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
-        <div class="kit big ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
+        <div class="kit-grid">${L.stages.map(s => `<div class="kit ${mastered(s.id) ? 'got' : ''}" ${wearAttr(s.gear, mastered(s.id))}><span>${mastered(s.id) ? s.gear.e : '❔'}</span><b>${mastered(s.id) ? esc(s.gear.n) : '???'}</b><small>${esc(s.title)}${mastered(s.id) && S.stages[s.id].date ? ' · ' + S.stages[s.id].date : ''}</small></div>`).join('')}
+        <div class="kit big ${levelPassed(L.n) ? 'got' : ''}" ${wearAttr(L.gear, levelPassed(L.n))}><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
-        <div class="kit-grid side-kit"><div class="kit ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? '🏅' : '❔'}</span><b>${S.bonus[L.id] ? 'Trailblazer' : '???'}</b><small>Everything on this level${S.bonus[L.id] ? ' · ' + S.bonus[L.id] : ''}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}"><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
+        <div class="kit-grid side-kit"><div class="kit ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? '🏅' : '❔'}</span><b>${S.bonus[L.id] ? 'Trailblazer' : '???'}</b><small>Everything on this level${S.bonus[L.id] ? ' · ' + S.bonus[L.id] : ''}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}" ${wearAttr(t.gear, t.done)}><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
         ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
     bindBand($('#view'));
+    bindWear();
+  }
+  // ---- wearing earned gear ----
+  function wearAttr(gear, got) {
+    const it = (got || TEACHER) && Avatar.gearItem(gear.n, gear.e);
+    return it ? `data-wear="${it.id}" role="button" tabindex="0" title="Tap to wear or take off"` : '';
+  }
+  function bindWear() {
+    const refresh = () => {
+      document.querySelectorAll('[data-wear]').forEach(el => {
+        const it = Avatar.BY[el.dataset.wear], on = S.avatar[it.slot] === it.id;
+        el.classList.toggle('wearing', on);
+        let tag = el.querySelector('.wear-tag'); if (!tag) { tag = document.createElement('em'); tag.className = 'wear-tag'; el.appendChild(tag); }
+        tag.textContent = on ? '✅ Wearing' : '👕 Tap to wear';
+      });
+      $('#kd-pic').innerHTML = Avatar.svg(S.avatar, { w: 130 });
+    };
+    const toggle = el => {
+      const it = Avatar.BY[el.dataset.wear], on = S.avatar[it.slot] === it.id;
+      if (it.slot === 'top') {   // a jacket swaps with the one you had on
+        if (on) S.avatar.top = S.avatar.topBefore && Avatar.BY[S.avatar.topBefore] ? S.avatar.topBefore : 'top-red';
+        else { if (!(Avatar.BY[S.avatar.top] || {}).gear) S.avatar.topBefore = S.avatar.top; S.avatar.top = it.id; }
+      } else S.avatar[it.slot] = on ? null : it.id;
+      save(); refresh();
+    };
+    document.querySelectorAll('[data-wear]').forEach(el => { el.onclick = () => toggle(el); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(el); } }; });
+    $('#kd-off').onclick = () => {
+      Object.keys(S.avatar).forEach(k => { const it = Avatar.BY[S.avatar[k]]; if (it && it.gear) S.avatar[k] = k === 'top' ? (S.avatar.topBefore && Avatar.BY[S.avatar.topBefore] ? S.avatar.topBefore : 'top-red') : null; });
+      save(); refresh();
+    };
+    refresh();
   }
 
   /* ================= LOGBOOK ================= */

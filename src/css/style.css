@@ -599,3 +599,13 @@ nav button[hidden]{display:none!important}
 .stem-rule p{margin:6px 0 0}
 .draw-pick{flex-wrap:wrap}
 .draw-how{font-size:1.02rem;margin:6px 0}
+
+/* Kit bag: wear earned gear */
+.kit-dress{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.kd-pic svg{display:block;border-radius:14px}
+@media(max-width:560px){.kit-dress{grid-template-columns:1fr}.kd-pic{position:fixed;right:10px;bottom:10px;z-index:30;background:#fff;border-radius:16px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.25)}.kd-pic svg{width:84px;height:auto}.kit-dress .muted{display:none}}
+.kit[data-wear]{cursor:pointer;position:relative}
+.kit[data-wear]:hover{transform:translateY(-1px)}
+.kit.wearing{outline:3px solid #2f9e44;outline-offset:-3px;background:#ebfbee}
+.kit .wear-tag{display:block;font-style:normal;font-size:.72rem;font-weight:800;color:#1c7ed6;margin-top:3px}
+.kit.wearing .wear-tag{color:#2f9e44}

@@ -9,7 +9,7 @@ const Avatar = (() => {
   const SKIN = ['#fde0c5', '#f3c79e', '#e0ac69', '#c68642', '#8d5524', '#5c3a1e'];
   const HAIR_COL = ['#2b1d14', '#6b4226', '#b5651d', '#e8c07a', '#d9480f', '#868e96', '#4263eb', '#e64980'];
   const HAIR = [{ id: 'short', n: 'Short' }, { id: 'long', n: 'Long' }, { id: 'curly', n: 'Curly' }, { id: 'bun', n: 'Bun' }, { id: 'spiky', n: 'Spiky' }, { id: 'buzz', n: 'Buzz cut' }];
-  const DEFAULT = () => ({ skin: 1, hair: 'short', hairCol: 1, top: 'top-red', hat: null, face: null, neck: null, back: null, hand: null, pet: null, bg: 'bg-sky' });
+  const DEFAULT = () => ({ skin: 1, hair: 'short', hairCol: 1, top: 'top-red', hat: null, face: null, neck: null, back: null, hand: null, pet: null, bg: 'bg-sky', feet: null, carry: null });
 
   const SLOTS = [
     { id: 'hat', n: 'Hats', e: '🎩', opt: true },
@@ -114,6 +114,44 @@ const Avatar = (() => {
   ITEMS.forEach(i => { i.price = i.price || 0; i.need = i.need || 0; });
   // A small picture of just the instrument (for buttons and the kit bag).
   const icon = (x, w = 48) => `<svg class="inst-icon" viewBox="62 74 60 64" width="${w}" height="${Math.round(w * 64 / 60)}" aria-hidden="true">${x.draw('ic' + (++uid))}</svg>`;
+  /* ---------- GEAR earned on the climb (camps, checkpoints, side trails) ----------
+     Worn from the kit bag, free. Keyed by the gear's name. Slots: hat, face, neck, top, back, pet, plus
+     feet (boots) and carry (held in the left hand – the right hand holds the pupil's instrument). */
+  const SHOP = id => ITEMS.find(i => i.id === id);
+  const emo = (e, x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+  const held = e => ({ slot: 'carry', draw: () => emo(e, 25, 113, 17) });
+  const onBack = e => ({ slot: 'back', behind: () => emo(e, 93, 90, 26) });
+  const GEAR_LOOK = {
+    'Walking boots': { slot: 'feet', draw: () => `<rect x="41" y="122" width="19" height="15" rx="4" fill="#6b3f1d"/><rect x="60" y="122" width="19" height="15" rx="4" fill="#6b3f1d"/><path d="M45 126 h9 M45 130 h9 M64 126 h9 M64 130 h9" stroke="#f1c27d" stroke-width="1.4"/><rect x="40" y="134" width="21" height="4" rx="2" fill="#343a40"/><rect x="59" y="134" width="21" height="4" rx="2" fill="#343a40"/>` },
+    'Crampons': { slot: 'feet', draw: () => `<rect x="41" y="124" width="19" height="13" rx="4" fill="#6b3f1d"/><rect x="60" y="124" width="19" height="13" rx="4" fill="#6b3f1d"/><path d="M41 137 l2.5 5 l2.5 -5 l2.5 5 l2.5 -5 l2.5 5 l2.5 -5 l2.5 5 M60 137 l2.5 5 l2.5 -5 l2.5 5 l2.5 -5 l2.5 5 l2.5 -5 l2.5 5" stroke="#868e96" stroke-width="1.6" fill="none"/>` },
+    'Head torch': { slot: 'hat', draw: () => `<path d="M60 36 L46 10 L74 10Z" fill="#fff3bf" opacity=".6"/><path d="M39 44 Q60 34 81 44" stroke="#343a40" stroke-width="4" fill="none"/><rect x="54" y="33" width="12" height="9" rx="2" fill="#495057"/><circle cx="60" cy="37.5" r="3.2" fill="#ffe066"/>` },
+    'Climbing helmet': { slot: 'hat', like: 'hat-helmet' },
+    'Headphones': { slot: 'hat', like: 'hat-phones' },
+    'Snow goggles': { slot: 'face', like: 'face-goggles' },
+    'Sunglasses': { slot: 'face', like: 'face-shades' },
+    'Woolly scarf': { slot: 'neck', like: 'neck-scarf' },
+    'Composer’s medal': { slot: 'neck', like: 'neck-medal' },
+    'Waterproof jacket': { slot: 'top', col: '#0b7285', dark: '#e3fafc', sw: '#0b7285', extra: () => `<path d="M45 78 Q60 70 75 78" stroke="#095c6b" stroke-width="4" fill="none"/><rect x="44" y="94" width="10" height="7" rx="2" fill="#095c6b"/><rect x="66" y="94" width="10" height="7" rx="2" fill="#095c6b"/>` },
+    'Backpack': { slot: 'back', like: 'back-pack' },
+    'Climbing rope': { slot: 'back', like: 'back-rope' },
+    'Summit flag': { slot: 'back', behind: () => `<line x1="90" y1="34" x2="84" y2="104" stroke="#495057" stroke-width="2.5" stroke-linecap="round"/><path d="M90 35 L112 41 L89 49Z" fill="#e03131"/>` },
+    'Tent': onBack('⛺'), 'Ice ladder': onBack('🪜'), 'Rescue sledge': onBack('🛷'),
+    'Parrot pal': { slot: 'pet', draw: () => emo('🦜', 0, -6, 24) },
+    'Warm gloves': { slot: 'carry', over: true, draw: () => `<g fill="#c92a2a"><circle cx="31" cy="112" r="6.3"/><circle cx="89" cy="112" r="6.3"/><rect x="25.5" y="104" width="11" height="4" rx="2" fill="#f8f9fa"/><rect x="83.5" y="104" width="11" height="4" rx="2" fill="#f8f9fa"/></g>` },
+    'Altimeter watch': { slot: 'carry', over: true, draw: () => `<rect x="26" y="102.5" width="11" height="6" rx="2" fill="#212529" transform="rotate(8 31 105)"/><circle cx="31.5" cy="105.5" r="2.2" fill="#74c0fc"/>` }
+  };
+  ['Trail map', 'Pickaxe', 'Telescope', 'Energy bar', 'Carabiner', 'Lantern', 'Stopwatch', 'Ice hook', 'Two-way radio', 'Summit camera', 'Flask of cocoa',
+   'Band folder', 'Tuning fork', 'Signal drum', 'Pencil case', 'Echo shell', 'Alpine horn', 'Summit bell', 'Composer’s notebook', 'Song scroll', 'Fountain pen', 'Compass'].forEach(n => { GEAR_LOOK[n] = { slot: 'carry', held: true }; });
+  // make a wearable item for a piece of gear (e = its emoji)
+  function gearItem(name, e) {
+    const L = GEAR_LOOK[name]; if (!L) return null;
+    const id = 'gear-' + name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '');
+    if (BY[id]) return BY[id];
+    const like = L.like && SHOP(L.like);
+    const it = Object.assign({ id, name, e, gear: true, price: 0, need: 0 }, like ? { draw: like.draw, behind: like.behind, front: like.front, col: like.col, dark: like.dark } : {}, L.held ? held(e) : {}, L, { slot: L.slot });
+    delete it.like; delete it.held;
+    ITEMS.push(it); BY[id] = it; return it;
+  }
   const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
   function hairFront(style, c) {
@@ -154,7 +192,7 @@ const Avatar = (() => {
     const part = slot => { const x = av[slot] && BY[av[slot]]; return x && x.slot === slot ? x : null; };
     const skin = SKIN[av.skin] || SKIN[1], hc = HAIR_COL[av.hairCol] || HAIR_COL[1];
     const top = part('top') || BY['top-red'];
-    const back = part('back'), hat = part('hat'), face = part('face'), neck = part('neck'), hand = part('hand');
+    const back = part('back'), hat = part('hat'), face = part('face'), neck = part('neck'), hand = part('hand'), feet = part('feet'), carry = part('carry');
     const pet = o.pet === false ? null : part('pet');
     const P = o.play && hand && PLAY[hand.id];   // drawn playing their instrument (band picture)
     const fill = top.grad ? `url(#${u}t)` : top.col;
@@ -167,6 +205,7 @@ const Avatar = (() => {
       ${o.conduct || P ? '' : `<rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>`}
       <rect x="55" y="66" width="10" height="14" rx="3" fill="${skin}"/><rect x="39" y="76" width="42" height="38" rx="12" fill="${fill}"/>
       <line x1="60" y1="80" x2="60" y2="112" stroke="${top.dark || 'rgba(0,0,0,.25)'}" stroke-width="2"/>`;
+    if (feet && !P) s += feet.draw(u);
     if (top.extra) s += top.extra(u);
     if (back && back.front) s += back.front(u);
     if (neck) s += neck.draw(u);
@@ -177,7 +216,9 @@ const Avatar = (() => {
       s += `<g class="arm arm-l"><rect x="29" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(8 35 80)"/><circle cx="31" cy="112" r="5" fill="${skin}"/></g><g class="arm arm-r"><rect x="79" y="80" width="12" height="31" rx="6" fill="${fill}" transform="rotate(-8 85 80)"/>${hand && !hand.floor ? hand.draw(u) : ''}<circle cx="89" cy="112" r="5" fill="${skin}"/></g>`;
     } else {
       if (hand) s += hand.draw(u);
+      if (carry && !carry.over) s += carry.draw(u);
       s += `<circle cx="31" cy="112" r="5" fill="${skin}"/><circle cx="89" cy="112" r="5" fill="${skin}"/>`;
+      if (carry && carry.over) s += carry.draw(u);
     }
     s += `
       <circle cx="39.5" cy="52" r="4.5" fill="${skin}"/><circle cx="80.5" cy="52" r="4.5" fill="${skin}"/><circle cx="60" cy="50" r="21" fill="${skin}"/>
@@ -297,5 +338,5 @@ const Avatar = (() => {
     return s + label + '</svg>';
   }
 
-  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, MINE, BANDS, DEFAULT, inner, svg, icon, ensemble };
+  return { SKIN, HAIR_COL, HAIR, SLOTS, ITEMS, BY, MINE, BANDS, DEFAULT, inner, svg, icon, ensemble, gearItem };
 })();
