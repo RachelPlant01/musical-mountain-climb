@@ -2394,7 +2394,7 @@ const Content = (() => {
     };
   }
   const L2 = [
-    { id: 'l2-bars', title: 'Beats in a bar & dotted notes', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time, and how long dotted minims and dotted crotchets last.', sqa: 'N3 literacy: barlines, dotted minim; N4: simple time 4/4, dotted crotchet', gen: () => R.chance(0.45) ? qDotted() : qBars44() },
+    { id: 'l2-bars', title: 'Dotted notes, bars & time', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time, and how long dotted minims and dotted crotchets last.', sqa: 'N3 literacy: barlines, dotted minim; N4: simple time 4/4, dotted crotchet', gen: () => R.chance(0.45) ? qDotted() : qBars44() },
     { id: 'l2-rests', title: 'Rests & six notes', kind: 'theory', gear: { e: '🧥', n: 'Waterproof jacket' }, desc: 'Match rests to notes and read your first six notes.', sqa: 'Logbook theory: first 6 notes and matching rests', gen: qRests },
     { id: 'l2-signs', title: 'Dynamics & signs', kind: 'theory', gear: { e: '🥽', n: 'Snow goggles' }, desc: 'piano, forte, mezzo, hairpins, repeat signs and more.', sqa: 'N3 literacy: f, p, cresc., dim.; N4: mf, mp, repeat signs', gen: qSigns },
     { id: 'l2-stepleap', title: 'Step or leap?', kind: 'aural', gear: { e: '🔭', n: 'Telescope' }, desc: 'Hear whether a tune moves by step or leap, up or down.', sqa: 'N3 concepts: ascending, descending, step, leap, repetition', gen: qStepLeap },
