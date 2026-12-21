@@ -4091,7 +4091,8 @@ const Trails = (() => {
       { id: 'ex13', name: 'Ex. 13', cap: 'The note D', m: 'D5w', labels: ['D'] },
       { id: 'ex14', name: 'Ex. 14', m: 'B4q A4q G4q A4q|B4q B4q B4h|A4q A4q A4h|B4q D5q D5h|B4q A4q G4q A4q|B4q B4q B4h|A4q A4q B4q A4q|G4w' },
       { id: 'ex15', name: 'Ex. 15', m: 'B4q D5q D5q D5q|B4q C5q C5q C5q|A4q B4q B4q B4q|A4q G4h G4q|C5q C5q C5q G4q|A4q A4q G4h' },
-      { id: 'ex16', name: 'Ex. 16', m: 'G4h D5h|G4h D5h|G4h D5h|G4w' }
+      { id: 'ex16', name: 'Ex. 16', m: 'G4h D5h|G4h D5h|G4h D5h|G4w' },
+      { id: 'ex17', name: 'Ex. 17', title: 'Mountain Waltz', cap: 'New: the dotted minim lasts 3 beats – count 1 2 3', time: [3, 4], m: 'G4q B4q D5q|D5h.|C5q B4q A4q|B4h.|B4q C5q D5q|C5h B4q|A4q B4q A4q|G4h.' }
     ], key: 'F4', tonic: 'G4'
   };
   const BOOK_BR = {
@@ -4111,7 +4112,8 @@ const Trails = (() => {
       { id: 'ex13', name: 'Ex. 13', cap: 'The note G', v: 'no valves', m: 'G4w' },
       { id: 'ex14', name: 'Ex. 14', m: 'E4q D4q C4q D4q|E4q E4q E4h|D4q D4q D4h|E4q G4q G4h|E4q D4q C4q D4q|E4q E4q E4h|D4q D4q E4q D4q|C4w' },
       { id: 'ex15', name: 'Ex. 15', m: 'C4q G4q G4q G4q|E4q F4q F4q F4q|D4q E4q E4q E4q|D4q C4h C4q|F4q F4q F4q C4q|D4q D4q C4h' },
-      { id: 'ex16', name: 'Ex. 16', m: 'C4h G4h|C4h G4h|C4h G4h|C4w' }
+      { id: 'ex16', name: 'Ex. 16', m: 'C4h G4h|C4h G4h|C4h G4h|C4w' },
+      { id: 'ex17', name: 'Ex. 17', title: 'Mountain Waltz', cap: 'New: the dotted minim lasts 3 beats – count 1 2 3', time: [3, 4], m: 'C4q E4q G4q|G4h.|F4q E4q D4q|E4h.|E4q F4q G4q|F4h E4q|D4q E4q D4q|C4h.' }
     ], key: 'C4', tonic: 'C4'
   };
   /* ---- POPULAR TUNES YOU SHOULD KNOW (side trail on every level). Written once, for Brass (trumpet) in C;
@@ -4254,13 +4256,14 @@ const Trails = (() => {
     const b = BOOKS[key]; if (!b) return null;
     const conv = p => b.shift ? shiftP(p, b.shift) : p;
     const ex = b.base.notes.map(e => {
-      let cap = e.cap ? (b.shift ? 'The note' + (e.cap.includes('notes') ? 's ' : ' ') + nice([...new Set(e.m.split(/[|\s]+/).filter(t => t[0] !== '-').map(t => conv(t.slice(0, -1)).replace(/-?\d+$/, '')))].join(' and ')) : e.cap) : '';
+      let cap = e.cap ? (b.shift && /^The note/.test(e.cap) ? 'The note' + (e.cap.includes('notes') ? 's ' : ' ') + nice([...new Set(e.m.split(/[|\s]+/).filter(t => t[0] !== '-').map(t => conv(t.slice(0, -1)).replace(/-?\d+$/, '')))].join(' and ')) : e.cap) : '';
       if (cap && b.valves && e.v) cap += ' – ' + e.v;
       const bars = e.m.split('|').map(bar => bar.trim().split(/\s+/).map(t => {
-        const d = { w: 4, h: 2, q: 1 }[t.slice(-1)], p = t.slice(0, -1);
+        const dot = t.endsWith('.'), tt = dot ? t.slice(0, -1) : t;
+        const d = { w: 4, h: 2, q: 1 }[tt.slice(-1)] * (dot ? 1.5 : 1), p = tt.slice(0, -1);
         return p === '-' ? { rest: true, d } : { p: conv(p), d };
       }));
-      return { id: e.id, name: e.name, title: e.title, cap, bars, labels: e.labels && b.shift ? null : e.labels };
+      return { id: e.id, name: e.name, title: e.title, cap, bars, time: e.time, labels: e.labels && b.shift ? null : e.labels };
     });
     return Object.assign({ key, ex, keyNote: conv(b.base.key), tonic: conv(b.base.tonic), set: 'book', store: key }, b);
   }
@@ -4306,7 +4309,7 @@ const Trails = (() => {
   function valuesKey(b) {
     const n = b.keyNote, rp = b.clef === 'bass' ? 'D3' : 'B4';
     const one = (it, name, cnt) => `<div class="nv"><div>${N.staff({ clef: b.clef, notes: [it], minWidth: 70, scale: 0.75 })}</div><b>${name}</b><small>${cnt}</small></div>`;
-    return `<div class="nv-grid">${one({ p: n, d: 4 }, 'semibreve', '4 counts')}${one({ p: n, d: 2 }, 'minim', '2 counts')}${one({ p: n, d: 1 }, 'crotchet', '1 count')}
+    return `<div class="nv-grid">${one({ p: n, d: 4 }, 'semibreve', '4 counts')}${one({ p: n, d: 3 }, 'dotted minim', '3 counts')}${one({ p: n, d: 2 }, 'minim', '2 counts')}${one({ p: n, d: 1 }, 'crotchet', '1 count')}
       ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
   }
   let bookTempo = 70, bookShow = null, bookAll = false;
