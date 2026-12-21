@@ -1484,7 +1484,7 @@ const Avatar = (() => {
     { id: 'pet-husky', slot: 'pet', name: 'Husky dog', e: '🐺', price: 85, need: 1, draw: () => `<path d="M11 -1 q9 -5 4 -13 q-5 2 -2 8" fill="#868e96"/><ellipse cx="2" cy="2" rx="11" ry="7" fill="#868e96"/><ellipse cx="1" cy="5" rx="7" ry="3" fill="#f8f9fa"/><rect x="-6" y="5" width="4" height="7" rx="2" fill="#868e96"/><rect x="6" y="5" width="4" height="7" rx="2" fill="#868e96"/><rect x="-6" y="9" width="4" height="3" rx="1.5" fill="#f8f9fa"/><rect x="6" y="9" width="4" height="3" rx="1.5" fill="#f8f9fa"/><polygon points="-13,-9 -11.5,-19 -7,-12" fill="#868e96"/><polygon points="-5,-12 -0.5,-19 1,-9" fill="#868e96"/><polygon points="-11.5,-11 -11,-16 -8.5,-12" fill="#ffc9c9"/><polygon points="-3.5,-12 -1,-16 -0.5,-11" fill="#ffc9c9"/><circle cx="-6" cy="-7" r="7" fill="#868e96"/><ellipse cx="-6" cy="-4.5" rx="5" ry="4.5" fill="#f8f9fa"/><circle cx="-8.5" cy="-8" r="1.4" fill="#339af0"/><circle cx="-3.5" cy="-8" r="1.4" fill="#339af0"/><circle cx="-6" cy="-4" r="1.6" fill="#212529"/>` },
     { id: 'pet-penguin', slot: 'pet', name: 'Penguin', e: '🐧', price: 90, need: 2, draw: () => `<ellipse cx="-9" cy="-1" rx="3" ry="7" fill="#212529" transform="rotate(15 -9 -1)"/><ellipse cx="9" cy="-1" rx="3" ry="7" fill="#212529" transform="rotate(-15 9 -1)"/><ellipse cx="0" cy="-3" rx="9" ry="13" fill="#212529"/><ellipse cx="0" cy="0" rx="6" ry="9" fill="#fff"/><circle cx="-3" cy="-10" r="2" fill="#fff"/><circle cx="3" cy="-10" r="2" fill="#fff"/><circle cx="-3" cy="-10" r="1"/><circle cx="3" cy="-10" r="1"/><polygon points="-2,-7 2,-7 0,-4" fill="#f08c00"/><ellipse cx="-4" cy="10" rx="3" ry="1.5" fill="#f08c00"/><ellipse cx="4" cy="10" rx="3" ry="1.5" fill="#f08c00"/>` },
     { id: 'pet-reindeer', slot: 'pet', name: 'Reindeer', e: '🦌', price: 100, need: 2, draw: () => `<path d="M-6 4 v8 M-1 5 v7 M5 5 v7 M9 4 v8" stroke="#7a4a24" stroke-width="2.6"/><ellipse cx="2" cy="0" rx="12" ry="7" fill="#a0522d"/><circle cx="13" cy="-3" r="2.3" fill="#f8f9fa"/><path d="M-4 -3 L-6 -10" stroke="#a0522d" stroke-width="6" stroke-linecap="round"/><path d="M-5 -13 Q-3 -19 -1 -23 M-3.5 -17 L1 -19 M-9 -13 Q-11 -19 -13 -23 M-10.5 -17 L-15 -19" stroke="#7a4a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="-3" cy="-12" rx="2.4" ry="1.3" fill="#7a4a24" transform="rotate(-30 -3 -12)"/><circle cx="-7" cy="-9" r="5.5" fill="#a0522d"/><ellipse cx="-11" cy="-7" rx="3.4" ry="2.7" fill="#c68642"/><circle cx="-13.6" cy="-7.4" r="2.1" fill="#e03131"/><circle cx="-7" cy="-10.5" r="1.1" fill="#212529"/>` },
-    { id: 'pet-yeti', slot: 'pet', name: 'Baby yeti', e: '❄️', price: 200, need: 4, draw: () => `<g transform="translate(5 11) scale(1.7) translate(0 -11)"><g fill="#f8f9fa" stroke="#ced4da"><ellipse cx="-11" cy="-1" rx="3.5" ry="7"/><ellipse cx="11" cy="-1" rx="3.5" ry="7"/><ellipse cx="0" cy="-4" rx="12" ry="15"/><circle cx="-5" cy="-18" r="3.5"/><circle cx="0" cy="-19.5" r="3.5"/><circle cx="5" cy="-18" r="3.5"/></g><ellipse cx="0" cy="-9" rx="7" ry="6" fill="#74c0fc"/><circle cx="-3" cy="-10" r="1.3"/><circle cx="3" cy="-10" r="1.3"/><path d="M-3 -6 q3 2.5 6 0" stroke="#212529" stroke-width="1.3" fill="none"/></g>` },
+    { id: 'pet-yeti', slot: 'pet', name: 'Baby yeti', e: '❄️', price: 200, need: 4, draw: () => `<g transform="translate(1 11) scale(1.2) translate(0 -11)"><g fill="#f8f9fa" stroke="#ced4da"><ellipse cx="-11" cy="-1" rx="3.5" ry="7"/><ellipse cx="11" cy="-1" rx="3.5" ry="7"/><ellipse cx="0" cy="-4" rx="12" ry="15"/><circle cx="-5" cy="-18" r="3.5"/><circle cx="0" cy="-19.5" r="3.5"/><circle cx="5" cy="-18" r="3.5"/></g><ellipse cx="0" cy="-9" rx="7" ry="6" fill="#74c0fc"/><circle cx="-3" cy="-10" r="1.3"/><circle cx="3" cy="-10" r="1.3"/><path d="M-3 -6 q3 2.5 6 0" stroke="#212529" stroke-width="1.3" fill="none"/></g>` },
 
     /* ---------- scenes ---------- */
     { id: 'bg-sky', slot: 'bg', name: 'Blue sky', e: '☀️', price: 0, draw: u => `<defs>${vgrad(u + 'b', [[0, '#a5d8ff'], [1, '#e7f5ff']])}</defs><rect width="120" height="150" fill="url(#${u}b)"/><circle cx="99" cy="20" r="9" fill="#ffd43b"/><g fill="#fff"><ellipse cx="24" cy="24" rx="12" ry="5"/><ellipse cx="32" cy="20" rx="8" ry="5"/></g><path d="M0 132 Q60 122 120 132 V150 H0Z" fill="#8ce99a"/>` },
@@ -1520,7 +1520,7 @@ const Avatar = (() => {
      feet (boots) and carry (held in the left hand – the right hand holds the pupil's instrument). */
   const SHOP = id => ITEMS.find(i => i.id === id);
   const emo = (e, x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
-  const held = e => ({ slot: 'carry', draw: () => emo(e, 25, 113, 17) });
+  const held = e => ({ slot: 'carry', draw: () => emo(e, 37, 117, 15) });
   const onBack = e => ({ slot: 'back', behind: () => emo(e, 93, 90, 26) });
   const GEAR_LOOK = {
     'Walking boots': { slot: 'feet', draw: () => `<rect x="41" y="122" width="19" height="15" rx="4" fill="#6b3f1d"/><rect x="60" y="122" width="19" height="15" rx="4" fill="#6b3f1d"/><path d="M45 126 h9 M45 130 h9 M64 126 h9 M64 130 h9" stroke="#f1c27d" stroke-width="1.4"/><rect x="40" y="134" width="21" height="4" rx="2" fill="#343a40"/><rect x="59" y="134" width="21" height="4" rx="2" fill="#343a40"/>` },
@@ -1610,6 +1610,7 @@ const Avatar = (() => {
     if (top.extra) s += top.extra(u);
     if (back && back.front) s += back.front(u);
     if (neck) s += neck.draw(u);
+    if (pet && !P && !o.conduct) s += `<g transform="translate(17 127)">${pet.draw(u)}</g>`;
     if (P) {
       // arms and instrument are drawn last, in front of the face
     } else if (o.conduct) {
@@ -1634,7 +1635,7 @@ const Avatar = (() => {
       const st = P.sticks || [];
       s += armTo(35, 80, P.L, fill, skin, P.sticks ? 'arm-l hit' : 'arm-l', st[0] ? stick(...st[0]) : '') + armTo(85, 80, P.R, fill, skin, P.sticks ? 'arm-r hit' : 'arm-r', st[1] ? stick(...st[1]) : '');
     }
-    if (pet) s += `<g transform="translate(17 127)">${pet.draw(u)}</g>`;
+    if (pet && (P || o.conduct)) s += `<g transform="translate(17 127)">${pet.draw(u)}</g>`;
     return s;
   }
   function svg(av, o = {}) {
