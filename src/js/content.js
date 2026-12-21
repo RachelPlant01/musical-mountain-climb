@@ -396,6 +396,58 @@ const Content = (() => {
       options: R.shuffle(['dotted minim', 'dotted crotchet', 'minim', 'quaver']), answer: it.a, hints, explain: it.ex
     };
   }
+  // ---- repeat signs (Level 2) ----
+  function qRepeats() {
+    const clef = clefNow(), PIT = clef === 'bass' ? ['C3', 'D3', 'E3', 'F3', 'G3'] : ['C4', 'D4', 'E4', 'F4', 'G4'];
+    const BARS = [[4], [2, 2], [2, 1, 1], [1, 1, 2], [1, 1, 1, 1], [3, 1], [1, 3]];
+    const bar = () => R.pick(BARS).map(d => ({ p: R.pick(PIT), d }));
+    const hints = [
+      'A <b>repeat sign</b> is a double bar line with <b>two dots</b>. The dots face the music that you play <b>twice</b>.',
+      'When you reach the end repeat sign, go back to the start repeat sign (the dots facing the other way). If there isn\'t one, go back to the <b>very beginning</b>.'
+    ];
+    const t = R.int(0, 3);
+    if (t === 0) return {
+      prompt: 'What does the sign at the end of this music tell you to do?',
+      visual: N.staff({ clef, time: [4, 4], notes: [...bar(), { bar: 1 }, ...bar(), { repEnd: 1 }], minWidth: 220, scale: 1.1 }),
+      options: R.shuffle(['Go back and play the music again', 'Stop – this is the end', 'Hold the last note longer', 'Play the music louder']),
+      answer: 'Go back and play the music again', hints,
+      explain: 'This is a <b>repeat sign</b>: two dots before a double bar line. Go back and play the music <b>again</b>.'
+    };
+    if (t === 1) {
+      const kinds = R.shuffle([{ k: 'rep', it: { repEnd: 1 }, n: 'repeat sign' }, { k: 'fin', it: { fin: 1 }, n: 'double bar line (the end)' }, { k: 'bar', it: { bar: 1 }, n: 'single bar line' }]);
+      return {
+        prompt: 'Which one shows a <b>repeat sign</b>?',
+        options: kinds.map((x, i) => ({ key: ABC[i], html: N.staff({ clef, notes: [{ p: R.pick(PIT), d: 2 }, { p: R.pick(PIT), d: 2 }, x.it], minWidth: 120, scale: 0.85 }) })),
+        answer: ABC[kinds.findIndex(x => x.k === 'rep')], cols: 3, hints,
+        explain: kinds.map((x, i) => `${ABC[i]} is a ${x.k === 'rep' ? '<b>' + x.n + '</b> – it has two dots' : x.n}.`).join(' ')
+      };
+    }
+    if (t === 2) {
+      const n = R.pick([2, 3, 4]), notes = [];
+      for (let i = 0; i < n; i++) { notes.push(...bar()); notes.push(i < n - 1 ? { bar: 1 } : { repEnd: 1 }); }
+      const ans = 2 * n;
+      return {
+        prompt: `This music has <b>${n} bars</b> and a repeat sign at the end. How many bars do you play <b>altogether</b>?`,
+        visual: N.staff({ clef, time: [4, 4], notes, minWidth: 260, scale: n === 4 ? 0.9 : 1 }),
+        options: [String(n), String(n + 1), String(2 * n), String(2 * n + 2)], answer: String(ans), cols: 4, hints,
+        explain: `You play the ${n} bars, then the repeat sign sends you back to play them again: ${n} + ${n} = <b>${ans} bars</b>.`
+      };
+    }
+    // start and end repeat around the last two bars
+    const notes = [...bar(), { bar: 1 }, ...bar(), { repStart: 1 }, ...bar(), { bar: 1 }, ...bar(), { repEnd: 1 }];
+    const ask = R.chance(0.5);
+    return ask ? {
+      prompt: 'When you reach the repeat sign at the end, where do you go back to?',
+      visual: N.staff({ clef, time: [4, 4], notes, minWidth: 320, scale: 0.85 }),
+      options: R.shuffle(['Bar 3 – the start repeat sign', 'Bar 1 – the very beginning', 'Bar 2', 'You don\'t go back']), answer: 'Bar 3 – the start repeat sign', hints,
+      explain: 'There is a <b>start repeat sign</b> (dots facing right) at the beginning of bar 3, so you go back to <b>bar 3</b> and play bars 3 and 4 again.'
+    } : {
+      prompt: 'This music has 4 bars. How many bars do you play <b>altogether</b>?',
+      visual: N.staff({ clef, time: [4, 4], notes, minWidth: 320, scale: 0.85 }),
+      options: ['4', '6', '8', '10'], answer: '6', cols: 4, hints,
+      explain: 'Bars 1 and 2 are played once. Bars 3 and 4 are inside the repeat signs, so they are played twice: 2 + 2 + 2 = <b>6 bars</b>.'
+    };
+  }
   function qBars44() {
     if (R.chance(0.35)) {
       // which bar is correct?
@@ -646,7 +698,7 @@ const Content = (() => {
     };
   }
   const L2 = [
-    { id: 'l2-bars', title: 'Dotted notes, bars & time', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Understand 4/4 time, and how long dotted minims and dotted crotchets last.', sqa: 'N3 literacy: barlines, dotted minim; N4: simple time 4/4, dotted crotchet', gen: () => R.chance(0.45) ? qDotted() : qBars44() },
+    { id: 'l2-bars', title: 'Dotted notes, bars & time', kind: 'theory', gear: { e: '🧤', n: 'Warm gloves' }, desc: 'Dotted minims and dotted crotchets, repeat signs, and bars in 4/4 time.', sqa: 'N3 literacy: barlines, dotted minim; N4: simple time 4/4, dotted crotchet, repeat signs', gen: () => { const r = Math.random(); return r < 0.4 ? qDotted() : r < 0.6 ? qRepeats() : qBars44(); } },
     { id: 'l2-rests', title: 'Rests & six notes', kind: 'theory', gear: { e: '🧥', n: 'Waterproof jacket' }, desc: 'Match rests to notes and read your first six notes.', sqa: 'Logbook theory: first 6 notes and matching rests', gen: qRests },
     { id: 'l2-signs', title: 'Dynamics & signs', kind: 'theory', gear: { e: '🥽', n: 'Snow goggles' }, desc: 'piano, forte, mezzo, hairpins, repeat signs and more.', sqa: 'N3 literacy: f, p, cresc., dim.; N4: mf, mp, repeat signs', gen: qSigns },
     { id: 'l2-stepleap', title: 'Step or leap?', kind: 'aural', gear: { e: '🔭', n: 'Telescope' }, desc: 'Hear whether a tune moves by step or leap, up or down.', sqa: 'N3 concepts: ascending, descending, step, leap, repetition', gen: qStepLeap },
