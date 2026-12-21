@@ -609,3 +609,5 @@ nav button[hidden]{display:none!important}
 .kit.wearing{outline:3px solid #2f9e44;outline-offset:-3px;background:#ebfbee}
 .kit .wear-tag{display:block;font-style:normal;font-size:.72rem;font-weight:800;color:#1c7ed6;margin-top:3px}
 .kit.wearing .wear-tag{color:#2f9e44}
+
+.tsig{display:inline-flex;flex-direction:column;line-height:.9;font-family:Georgia,serif;font-size:1.35rem;font-weight:900;vertical-align:middle;margin-right:6px}

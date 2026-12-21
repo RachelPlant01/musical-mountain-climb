@@ -628,6 +628,8 @@ nav button[hidden]{display:none!important}
 .kit .wear-tag{display:block;font-style:normal;font-size:.72rem;font-weight:800;color:#1c7ed6;margin-top:3px}
 .kit.wearing .wear-tag{color:#2f9e44}
 
+.tsig{display:inline-flex;flex-direction:column;line-height:.9;font-family:Georgia,serif;font-size:1.35rem;font-weight:900;vertical-align:middle;margin-right:6px}
+
 </style>
 </head>
 <body>
@@ -2053,10 +2055,10 @@ const Content = (() => {
   /* ================= LEVEL 1: BASE CAMP ================= */
   const L1 = [
     {
-      id: 'l1-values', title: 'Note values, rests & bar lines', kind: 'theory', gear: { e: '🥾', n: 'Walking boots' },
-      desc: 'How long notes and rests last, and what single and double bar lines mean.',
-      sqa: 'N3 literacy: crotchet, minim, dotted minim, semibreve; rests; bar lines',
-      gen: () => { const r = Math.random(); return r < 0.5 ? qNoteValues([4, 3, 2, 1]) : r < 0.75 ? qRestOnly() : qBarLines(); }
+      id: 'l1-values', title: 'Notes, rests, bars & time', kind: 'theory', gear: { e: '🥾', n: 'Walking boots' },
+      desc: 'How long notes and rests last, single and double bar lines, and 3/4 and 4/4 time.',
+      sqa: 'N3 literacy: crotchet, minim, dotted minim, semibreve; rests; bar lines; 3/4 and 4/4',
+      gen: () => { const r = Math.random(); return r < 0.4 ? qNoteValues([4, 3, 2, 1]) : r < 0.6 ? qRestOnly() : r < 0.8 ? qBarLines() : qTimeSig(); }
     },
     {
       id: 'l1-stave', title: 'Reading the stave', kind: 'theory', gear: { e: '🗺️', n: 'Trail map' },
@@ -2187,6 +2189,48 @@ const Content = (() => {
       options: ['1', '2', '3', '4'], answer: String(nb), cols: 4,
       hints: ['A bar is the space <b>between two bar lines</b>. The last bar ends at the <b>double bar line</b>. Count the bars, not the lines!'],
       explain: `There are <b>${nb} bars</b>. Each one ends with a bar line – the last one with a double bar line.`
+    };
+  }
+  // ---- time signatures 3/4 and 4/4 (Level 1) ----
+  function qTimeSig() {
+    const clef = clefNow(), bass = clef === 'bass';
+    const PIT = bass ? ['G2', 'A2', 'B2', 'C3', 'D3'] : ['E4', 'F4', 'G4', 'A4', 'B4'];
+    const BARS = { 3: [[3], [2, 1], [1, 2], [1, 1, 1]], 4: [[4], [2, 2], [2, 1, 1], [1, 1, 2], [1, 1, 1, 1], [3, 1], [1, 3]] };
+    const notesOf = ds => ds.map(d => ({ p: R.pick(PIT), d }));
+    const hints = [
+      'The <b>top number</b> tells you <b>how many beats</b> are in each bar. The bottom number 4 means the beats are <b>crotchets</b>.',
+      '<b>4/4</b>: 4 crotchet beats in a bar – count 1 2 3 4. <b>3/4</b>: 3 crotchet beats in a bar – count 1 2 3, like a waltz.'
+    ];
+    const t = R.int(0, 4);
+    if (t === 0) { const top = R.pick([3, 4]); return {
+      prompt: 'How many crotchet beats are in <b>each bar</b> of this music?', visual: N.staff({ clef, time: [top, 4], notes: [...notesOf(R.pick(BARS[top])), { bar: 1 }, ...notesOf(R.pick(BARS[top])), { fin: 1 }], minWidth: 220, scale: 1.15 }),
+      options: ['2', '3', '4'], answer: String(top), cols: 3, hints,
+      explain: `The time signature is <b>${top}/4</b>, so there are <b>${top} crotchet beats</b> in each bar.`
+    }; }
+    if (t === 1) return {
+      prompt: 'In a time signature, what does the <b>top number</b> tell you?',
+      options: R.shuffle(['How many beats are in each bar', 'How loud to play', 'How many bars are in the piece', 'Which note to start on']), answer: 'How many beats are in each bar', hints,
+      explain: 'The top number tells you <b>how many beats are in each bar</b>: 3 in 3/4, 4 in 4/4.'
+    };
+    if (t === 2) { const top = R.pick([3, 4]); return {
+      prompt: 'Count the beats in each bar. Which <b>time signature</b> fits this music?', visual: N.staff({ clef, notes: [...notesOf(R.pick(BARS[top])), { bar: 1 }, ...notesOf(R.pick(BARS[top])), { fin: 1 }], minWidth: 220, scale: 1.15 }),
+      options: [{ key: '3/4', html: '<span class="tsig"><b>3</b><b>4</b></span> three-four' }, { key: '4/4', html: '<span class="tsig"><b>4</b><b>4</b></span> four-four' }], answer: `${top}/4`, cols: 2, hints,
+      explain: `Each bar has <b>${top} crotchet beats</b>, so it is in <b>${top}/4</b>.`
+    }; }
+    if (t === 3) { const top = R.pick([3, 4]), other = top === 3 ? 4 : 3;
+      const right = R.pick(BARS[top]), wrong = R.sample(BARS[other].concat(top === 3 ? [[2], [1, 1]] : [[2, 1], [1, 1, 1]]), 2);
+      const opts = R.shuffle([right, ...wrong]);
+      return {
+        prompt: `This music is in <b>${top}/4</b>. Which bar has the <b>right number of beats</b>?`,
+        options: opts.map((ds, i) => ({ key: ABC[i], html: N.staff({ clef, time: [top, 4], notes: [...notesOf(ds), { fin: 1 }], minWidth: 120, scale: 0.85 }) })),
+        answer: ABC[opts.indexOf(right)], cols: 3, hints: hints.concat([{ html: beatTable([4, 3, 2, 1]) }]),
+        explain: `In ${top}/4 every bar needs <b>${top} beats</b>. Bar ${ABC[opts.indexOf(right)]} adds up to ${top}.`
+      };
+    }
+    return {
+      prompt: 'In <b>3/4</b> time, which <b>one note</b> fills a whole bar?',
+      options: R.shuffle(['dotted minim', 'semibreve', 'minim', 'crotchet']), answer: 'dotted minim', hints: hints.concat([{ html: beatTable([4, 3, 2, 1]) }]),
+      explain: 'A <b>dotted minim</b> lasts 3 beats – exactly one bar of 3/4. (A semibreve would fill a bar of 4/4.)'
     };
   }
   const SIGNS = [
