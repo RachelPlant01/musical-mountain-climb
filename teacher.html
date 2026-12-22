@@ -4436,6 +4436,20 @@ const Trails = (() => {
       { id: 'r2', title: 'Quavers and rests', m: 'C4e C4e C4e C4e C4q -q|-q C4e C4e C4e C4e C4q|C4e C4e C4q C4e C4e C4q|C4h -h' },
       { id: 'r3', title: 'The dotted crotchet', m: 'C4q. C4e C4h|C4q. C4e C4q C4q|C4q. C4e C4q. C4e|C4w' },
       { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
+    ],
+    3: [   // Level 3's new rhythms (from the Level 3 book and pieces), mixed with Levels 1 and 2
+      { id: 'r1', title: 'Dotted quaver and semiquaver', tip: 'Long-short, like a bouncing ball: count 1 (e &) a.',
+        m: 'C4e. C4s C4e. C4s C4q C4q|C4e. C4s C4q C4h|C4q C4e. C4s C4q C4e. C4s|C4w' },
+      { id: 'r2', title: 'Starting on an upbeat', tip: 'The first note comes on beat 4: count 1 2 3, then play.', dc: false,
+        m: 'C4q|C4q C4q C4h|C4q. C4e C4q C4q|C4e. C4s C4q C4h|C4h.' },
+      { id: 'r3', title: 'Three beats in a bar', tip: '3/4 time – count 1 2 3, like a waltz.', time: [3, 4],
+        m: 'C4q C4e C4e C4q|C4h.|C4q. C4e C4q|C4e. C4s C4q C4q|C4h C4q|C4h.' },
+      { id: 'r4', title: 'Two beats and quaver rests', tip: '2/4 time – count 1 & 2 &. Keep counting through the quaver rests.', time: [2, 4],
+        m: 'C4e -e C4e C4e|C4e -e C4e C4e|C4e C4e C4e C4e|C4q -q|C4e. C4s C4e. C4s|C4q C4q|C4h' },
+      { id: 'r5', title: 'Ties and off-beats', tip: 'A tie joins two notes into one long note – don\'t play the second one.', time: [2, 4],
+        m: 'C4q C4q|C4e C4q.|C4h_|C4h|C4e C4e C4e C4e|C4e C4q.|C4q C4q|C4h' },
+      { id: 'r6', title: 'Rhythm Master challenge', tip: 'Everything together!',
+        m: 'C4e. C4s C4e C4e C4q. C4e|C4q -q C4e. C4s C4q|C4q C4h C4q_|C4e C4e C4e. C4s C4h|C4w' }
     ]
   };
   /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families.
@@ -4451,14 +4465,29 @@ const Trails = (() => {
     ]
   };
   const G1_FAMS = Object.keys(TUNE_FAM);
-  function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
-    bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
+  function addCounts(bars, time = [4, 4]) {   // 1 e & a 2 … under every note and rest, from where it falls in the bar
+    const len = time[0] * 4 / time[1];
+    bars.forEach((bar, bi) => {
+      const sum = bar.reduce((s, n) => s + n.d, 0);
+      let t = bi === 0 && sum < len - 1e-6 ? len - sum : 0;          // an upbeat starts part-way through the bar
+      bar.forEach(n => { const f = t - Math.floor(t + 1e-6), b = Math.floor(t + 1e-6) + 1; n.label = f < 1e-6 ? String(b) : Math.abs(f - 0.5) < 1e-6 ? '&' : Math.abs(f - 0.25) < 1e-6 ? 'e' : 'a'; t += n.d; });
+    });
     return bars;
+  }
+  /* The bars as they sound in time: an upbeat goes at the end of a silent first bar, so the count-in,
+     the beat, the band and the rhythm checker all line up with it. Bars are re-cut so every bar is full. */
+  function timeBars(e) {
+    const bars = e.play || e.bars, time = e.time || [4, 4], len = time[0] * 4 / time[1];
+    const first = bars[0].reduce((s, n) => s + n.d, 0);
+    if (first >= len - 1e-6) return bars;
+    const out = [[{ rest: true, d: len - first, lead: true }]]; let t = len - first;
+    [].concat(...bars).forEach(n => { if (t >= len - 1e-6) { out.push([]); t = 0; } out[out.length - 1].push(n); t += n.d; });
+    return out;
   }
   function rhythmFor(key, lid) {
     const f = TUNE_FAM[key], list = RHYTHMS[+lid.slice(1)]; if (!f || !list) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p, home = nice(conv('C4').replace(/-?\d+$/, ''));
-    const ex = list.map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: `Clap it, count it, then play it on ${home}`, time: [4, 4], bars: addCounts(parseBars(t.m, conv)), tonic: conv('C4') }));
+    const ex = list.map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: (t.tip ? t.tip + ' ' : '') + `Clap it, count it, then play it on ${home}`, time: t.time || [4, 4], bars: addCounts(parseBars(t.m, conv), t.time), tonic: conv('C4') }));
     return Object.assign({}, f, { key, ex, set: 'rhythm', store: `rhythm-${lid}/${key}`, title: `Rhythm Master – Level ${lid.slice(1)} ${f.title}`, tonic: conv('C4') });
   }
   const rhythmProgress = n => { const list = RHYTHMS[n]; if (!list) return null; const k = bookKeyNow() || 'brass', b = rhythmFor(k, 'l' + n), d = (A.S.book || {})[b.store] || {}; return { of: list.length, n: b.ex.filter(e => d[e.id]).length }; };
@@ -4625,7 +4654,8 @@ const Trails = (() => {
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, count = bpb * beat;
     // when each note should start (in seconds after the first click); rests and tied-on notes have no new start
     const expect = []; let t = 0;
-    (e.play || e.bars).forEach((bar, bi) => bar.forEach((n, ni) => { const prev = expect.prevNote; if (!n.rest && !(prev && prev.tie)) expect.push({ at: count + t * beat, bar: bi, n }); expect.prevNote = n.rest ? null : n; t += n.d; }));
+    const printed = new Map(); e.bars.forEach((bar, bi) => bar.forEach(n => printed.set(n, bi)));   // the bar number as printed on screen
+    timeBars(e).forEach((bar, bi) => bar.forEach((n, ni) => { const prev = expect.prevNote; if (!n.rest && !(prev && prev.tie)) expect.push({ at: count + t * beat, bar: printed.has(n) ? printed.get(n) : bi, n }); expect.prevNote = n.rest ? null : n; t += n.d; }));
     const total = count + t * beat;
     // listen
     const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -4677,12 +4707,11 @@ const Trails = (() => {
     const diffs = expect.map(x => { let best = null; hits.forEach(h => { if (best == null || Math.abs(h - x.at) < Math.abs(best)) best = h - x.at; }); return best; }).filter(d => d != null && Math.abs(d) < beat * 0.45).sort((a, b) => a - b);
     const shift = diffs.length ? Math.max(-0.2, Math.min(0.2, diffs[Math.floor(diffs.length / 2)])) : 0;
     const used = new Set();
-    expect.forEach(x => {
-      let bi = -1, bd = 1e9; hits.forEach((h, i) => { if (used.has(i)) return; const d = h - shift - x.at; if (Math.abs(d) < Math.abs(bd)) { bd = d; bi = i; } });
-      if (bi >= 0 && Math.abs(bd) <= tol) { x.res = 'ok'; used.add(bi); }
-      else if (bi >= 0 && Math.abs(bd) <= tol * 2.2) { x.res = bd < 0 ? 'early' : 'late'; used.add(bi); }
-      else x.res = 'miss';
-    });
+    // how far a clap may be from its note: never so far that it could belong to the next or previous note (semiquavers are close together)
+    expect.forEach((x, i) => { const gap = Math.min(i ? x.at - expect[i - 1].at : 9, expect[i + 1] ? expect[i + 1].at - x.at : 9); x.tolOk = Math.min(tol, gap * 0.45); x.tolNear = Math.min(tol * 2.2, gap * 0.85); });
+    const nearest = (x, lim) => { let bi = -1, bd = 1e9; hits.forEach((h, i) => { if (used.has(i)) return; const d = h - shift - x.at; if (Math.abs(d) < Math.abs(bd)) { bd = d; bi = i; } }); return Math.abs(bd) <= lim ? [bi, bd] : [-1, bd]; };
+    expect.forEach(x => { const [bi] = nearest(x, x.tolOk); if (bi >= 0) { x.res = 'ok'; used.add(bi); } });           // first: the notes played in time
+    expect.forEach(x => { if (x.res) return; const [bi, bd] = nearest(x, x.tolNear); if (bi >= 0) { x.res = bd < 0 ? 'early' : 'late'; used.add(bi); } else x.res = 'miss'; });   // then: a bit early or late
     // the notes themselves (book exercises): which note was heard in each note's time?
     let heardNotes = true;
     if (frames) {
@@ -4777,12 +4806,13 @@ const Trails = (() => {
     Sound.unlock();
     const bpb = (e.time || [4, 4])[0], beat = 60 / bookTempo, T = bookT(b), count = bpb * beat;
     const line = [];
-    [].concat(...(e.play || e.bars)).forEach((n, i, all) => { const prev = all[i - 1]; if (prev && prev.tie && !n.rest && line.length) line[line.length - 1].d += n.d; else line.push({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }); });
+    const tb = timeBars(e), et = Object.assign({}, e, { play: tb });
+    [].concat(...tb).forEach((n, i, all) => { const prev = all[i - 1]; if (prev && prev.tie && !n.rest && line.length) line[line.length - 1].d += n.d; else line.push({ m: n.rest ? null : N.midi(n.p) - T, d: n.d }); });
     let len;
-    if (noTune) { Sound.stop(); len = count + (e.play || e.bars).length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
+    if (noTune) { Sound.stop(); len = count + tb.length * bpb * beat + 0.5; } else len = Sound.parts([line], bookTempo, { delay: count, inst: tuneInst(b) });
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);            // count-in: one bar (1 2 3 4, or 1 2 3)
-    if (band) backing(b, e, beat, count, T, bpb);
+    if (band) backing(b, et, beat, count, T, bpb);
     else for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % bpb === 0, 0.12);   // quiet beat to play along with
     resetBtns();
     btn.classList.add('on'); btn.textContent = '■ Stop';
