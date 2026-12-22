@@ -611,3 +611,18 @@ nav button[hidden]{display:none!important}
 .kit.wearing .wear-tag{color:#2f9e44}
 
 .tsig{display:inline-flex;flex-direction:column;line-height:.9;font-family:Georgia,serif;font-size:1.35rem;font-weight:900;vertical-align:middle;margin-right:6px}
+
+.speed-card{text-align:center}
+.speed-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:1.15rem}
+.speed-time.low{color:#e03131}
+.speed-bar{height:12px;background:#e9ecef;border-radius:99px;overflow:hidden;margin:10px 0}
+.speed-bar>div{height:100%;background:linear-gradient(90deg,#fab005,#f76707);transition:width .2s}
+.speed-note{min-height:190px;display:flex;align-items:center;justify-content:center}
+.speed-count{font-size:4.5rem;font-weight:900;color:#f76707}
+.speed-done .speed-big{font-size:4rem;font-weight:900;color:#2b8a3e;line-height:1}
+.speed-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:6px 0 14px}
+.speed-key{font-size:1.6rem;font-weight:900;padding:16px 0;min-width:0}
+.speed-key.right{background:#d3f9d8;border-color:#2b8a3e}
+.speed-key.wrong{background:#ffe3e3;border-color:#e03131}
+.speed-tricky{margin-top:6px}
+@media (max-width:520px){.speed-keys{grid-template-columns:repeat(4,1fr)}.speed-key{font-size:1.4rem;padding:14px 0}}

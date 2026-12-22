@@ -143,7 +143,7 @@ const Avatar = (() => {
     'Altimeter watch': { slot: 'carry', over: true, draw: () => `<rect x="26" y="102.5" width="11" height="6" rx="2" fill="#212529" transform="rotate(8 31 105)"/><circle cx="31.5" cy="105.5" r="2.2" fill="#74c0fc"/>` }
   };
   ['Trail map', 'Pickaxe', 'Telescope', 'Energy bar', 'Carabiner', 'Lantern', 'Stopwatch', 'Ice hook', 'Two-way radio', 'Summit camera', 'Flask of cocoa',
-   'Band folder', 'Tuning fork', 'Signal drum', 'Pencil case', 'Echo shell', 'Alpine horn', 'Summit bell', 'Composer’s notebook', 'Song scroll', 'Fountain pen', 'Compass'].forEach(n => { GEAR_LOOK[n] = { slot: 'carry', held: true }; });
+   'Band folder', 'Tuning fork', 'Signal drum', 'Pencil case', 'Echo shell', 'Alpine horn', 'Summit bell', 'Composer’s notebook', 'Song scroll', 'Fountain pen', 'Compass', 'Lightning badge'].forEach(n => { GEAR_LOOK[n] = { slot: 'carry', held: true }; });
   // make a wearable item for a piece of gear (e = its emoji)
   function gearItem(name, e) {
     const L = GEAR_LOOK[name]; if (!L) return null;

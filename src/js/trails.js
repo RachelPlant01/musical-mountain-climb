@@ -24,6 +24,7 @@ const Trails = (() => {
   const TRAILS = [
     { id: 'l1-clef', level: 1, title: 'Draw clefs, notes and rests', kind: 'theory', gear: { e: '✏️', n: 'Pencil case' }, desc: 'Trace, then draw a clef, crotchets, minims and rests – and learn which way the stems go.', book: 'Theory: I can draw a treble or bass clef, and crotchets, minims and rests with stems the right way', href: '#trail/l1-clef' },
     { id: 'l1-call', level: 1, title: 'Call and response: 3 notes', kind: 'aural', gear: { e: '🐚', n: 'Echo shell' }, desc: 'Hear a call on your first three notes – then play it back. The app listens and checks your notes!', book: 'Aural: I can sing (or play) back a short pattern', href: '#trail/l1-call' },
+    { id: 'l2-speed', level: 2, title: 'Name 30 notes in a minute', kind: 'theory', gear: { e: '⚡', n: 'Lightning badge' }, desc: 'How fast can you read? Name 30 notes in 60 seconds to earn the Lightning badge.', book: 'Theory: I can name the notes I play quickly and accurately', href: '#trail/l2-speed' },
     { id: 'l2-call', level: 2, title: 'Call and response: 5 notes', kind: 'aural', gear: { e: '🦜', n: 'Parrot pal' }, desc: 'Longer calls on your first five notes – play them back by ear.', book: 'Aural: play back a short pattern by ear', href: '#trail/l2-call' },
     { id: 'l3-call', level: 3, title: 'Call and response: 6 notes', kind: 'aural', gear: { e: '📯', n: 'Alpine horn' }, desc: 'Calls on six notes – listen, then play them straight back.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l3-call' },
     { id: 'l4-call', level: 4, title: 'Call and response: the octave', kind: 'aural', gear: { e: '🔔', n: 'Summit bell' }, desc: 'Calls using the whole octave of your first scale – the ultimate echo challenge.', book: 'Aural: play back a melodic pattern by ear', href: '#trail/l4-call' },
@@ -1684,6 +1685,96 @@ const Trails = (() => {
   }
   const bookProgress = (n = 1) => { const k = bookKeyNow(), b = k && bookOf('l' + n, k); if (!b) return null; const d = (A.S.book || {})[b.store] || {}; return { title: b.title, n: b.ex.filter(e => d[e.id]).length, of: b.ex.length }; };
 
+  /* ---------------- NAME 30 NOTES IN A MINUTE (Level 2 side trail) ----------------
+     The notes come from the pupil's own Level 1 and Level 2 books (letter names only – no sharps or flats). */
+  const SPEED_GOAL = 30, SPEED_TIME = 60;
+  const spd = { on: false };
+  function speedPool() {
+    const key = bookKeyNow(), out = new Set();
+    if (key) ['l1', 'l2'].forEach(l => { const b = bookOf(l, key); if (b) b.ex.forEach(e => e.bars.forEach(bar => bar.forEach(n => { if (n.p && /^[A-G]-?\d$/.test(n.p)) out.add(n.p); }))); });
+    const clef = key ? (TUNE_FAM[key] || {}).clef || 'treble' : clefNow();
+    let pool = [...out];
+    if (pool.length < 5) pool = clef === 'bass' ? ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'] : ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+    return { pool: pool.sort((a, b) => N.midi(a) - N.midi(b)), clef };
+  }
+  function speedStop() { spd.on = false; clearInterval(spd.tick); clearTimeout(spd.wait); if (spd.key) document.removeEventListener('keydown', spd.key); spd.key = null; }
+  function speedView() {
+    speedStop();
+    const L = A.LEVELS[1], t = TRAILS.find(x => x.id === 'l2-speed'), st = A.S.trails['l2-speed'] || {};
+    const { pool, clef } = speedPool();
+    const best = st.best || 0;
+    $('#view').innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button><div class="crumb" style="--lc:${L.colour}">Level 2 · Side trail</div></div>
+      <div class="stage-head card"><div><h2>⚡ Name 30 notes in a minute <span class="cr-tag theory">Theory</span></h2><p class="muted">${esc(t.desc)}</p><p class="sqa">📓 Logbook – ${esc(t.book)}</p></div>
+        <div class="reward ${trailDone(t.id) ? 'got' : ''}"><span class="gear-big">${t.gear.e}</span><small>${trailDone(t.id) ? 'You have the' : `Get ${SPEED_GOAL} right to earn the`}</small><b>${esc(t.gear.n)}</b></div></div>
+      <div class="card speed-card">
+        <div class="speed-top"><span class="speed-time" id="sp-time">⏱ ${SPEED_TIME}</span><span class="speed-score" id="sp-score">✅ 0 / ${SPEED_GOAL}</span><span class="speed-best">🏆 Best: <b>${best}</b></span></div>
+        <div class="speed-bar"><div id="sp-fill" style="width:0%"></div></div>
+        <div class="speed-note" id="sp-note"><p class="muted">Your notes: <b>${pool.map(p => p.replace(/-?\d+$/, '')).join(' ')}</b> in the ${clef} clef.<br>A note appears – tap its letter name as fast as you can. You can also type the letter on a keyboard.</p></div>
+        <div class="speed-keys" id="sp-keys">${'CDEFGAB'.split('').map(l => `<button class="btn speed-key" data-l="${l}" disabled>${l}</button>`).join('')}</div>
+        <div class="pal-row" style="justify-content:center"><button class="btn primary big" id="sp-go">▶ Start – 60 seconds</button></div>
+        <div id="sp-fb"></div>
+      </div>`;
+    A.bindGo();
+    $('#sp-go').onclick = () => { Sound.unlock(); speedRun(pool, clef); };
+  }
+  function speedRun(pool, clef) {
+    speedStop();
+    const go = $('#sp-go'), keys = [...document.querySelectorAll('.speed-key')], fb = $('#sp-fb');
+    go.hidden = true; fb.innerHTML = '';
+    let right = 0, wrong = 0, left = SPEED_TIME, cur = null, busy = false;
+    const miss = {};
+    const show = () => {
+      let p; do p = pool[Math.floor(Math.random() * pool.length)]; while (pool.length > 1 && p === cur);
+      cur = p; busy = false;
+      $('#sp-note').innerHTML = N.staff({ clef, notes: [{ p, d: 4 }], minWidth: 150, scale: 1.7 });
+      keys.forEach(k => { k.classList.remove('right', 'wrong'); k.disabled = false; });
+    };
+    const answer = l => {
+      if (!spd.on || busy) return;
+      const ok = l === cur[0], btn = keys.find(k => k.dataset.l === l);
+      busy = true;
+      if (ok) { right++; btn.classList.add('right'); try { Sound.tone(N.midi(cur) - instT(), 0, 0.3, { vol: 0.45 }); } catch (e) {} spd.wait = setTimeout(show, 150); }
+      else { wrong++; miss[cur] = (miss[cur] || 0) + 1; btn.classList.add('wrong'); keys.find(k => k.dataset.l === cur[0]).classList.add('right'); spd.wait = setTimeout(show, 700); }
+      $('#sp-score').innerHTML = `✅ ${right} / ${SPEED_GOAL}`;
+      $('#sp-fill').style.width = Math.min(100, right / SPEED_GOAL * 100) + '%';
+    };
+    keys.forEach(k => k.onclick = () => answer(k.dataset.l));
+    spd.key = e => { const l = (e.key || '').toUpperCase(); if (/^[A-G]$/.test(l)) { e.preventDefault(); answer(l); } };
+    document.addEventListener('keydown', spd.key);
+    // 3-2-1 then go
+    let n = 3;
+    keys.forEach(k => k.disabled = true);
+    $('#sp-note').innerHTML = `<div class="speed-count">${n}</div>`;
+    spd.tick = setInterval(() => {
+      n--;
+      if (n > 0) { $('#sp-note').innerHTML = `<div class="speed-count">${n}</div>`; return; }
+      clearInterval(spd.tick);
+      spd.on = true; show();
+      spd.tick = setInterval(() => {
+        left--; const tm = $('#sp-time'); if (!tm) { speedStop(); return; }
+        tm.textContent = '⏱ ' + left; tm.classList.toggle('low', left <= 10);
+        if (left <= 0) finish();
+      }, 1000);
+    }, 800);
+    const finish = () => {
+      speedStop();
+      keys.forEach(k => { k.disabled = true; k.classList.remove('right', 'wrong'); });
+      const st = A.S.trails['l2-speed'] = A.S.trails['l2-speed'] || {};
+      const newBest = right > (st.best || 0); if (newBest) st.best = right;
+      st.tries = (st.tries || 0) + 1; A.save();
+      const tricky = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 3);
+      $('#sp-note').innerHTML = `<div class="speed-done"><div class="speed-big">${right}</div><div>notes named correctly${wrong ? ` · ${wrong} wrong` : ''}</div></div>`;
+      fb.innerHTML = `${newBest && st.tries > 1 ? '<p class="good">🏆 A new personal best!</p>' : ''}
+        ${right >= SPEED_GOAL ? '<p class="good">⚡ Lightning fast – 30 or more in a minute!</p>' : `<p>${right >= 20 ? 'So close!' : right >= 10 ? 'Good going!' : 'Keep practising!'} Only <b>${SPEED_GOAL - right}</b> more to reach ${SPEED_GOAL}.</p>`}
+        ${tricky.length ? `<div class="speed-tricky"><p>Notes to practise:</p>${N.staff({ clef, notes: tricky.map(p => ({ p, d: 4, label: p.replace(/-?\d+$/, '') })), minWidth: 80 + tricky.length * 60, scale: 1.1 })}</div>` : ''}`;
+      document.querySelector('.speed-best b').textContent = st.best;
+      go.hidden = false; go.textContent = '↻ Have another go';
+      if (right >= SPEED_GOAL && !trailDone('l2-speed')) complete('l2-speed', 50, `<p>You named <b>${right}</b> notes in a minute – that's speedy reading! Tick it off in your paper logbook too.</p>`);
+      else if (right >= SPEED_GOAL) A.celebrate();
+    };
+  }
+
   /* ---------------- routing for the new screens ---------------- */
   function view(name, arg) {
     leave();
@@ -1693,6 +1784,7 @@ const Trails = (() => {
     if (name === 'trail') {
       if (arg === 'l1-clef') { drawRoute(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
+      if (arg === 'l2-speed') { speedView(); cleanup.push(speedStop); return true; }
       const m = /^l([1-4])-call$/.exec(arg || '');
       if (m) { callView(+m[1]); cleanup.push(() => { clearTimeout(cc.wait); (cc.timers || []).forEach(clearTimeout); cc.timers = []; ccStop(); }); return true; }
       if (arg === 'pack') { packView(); return true; }
