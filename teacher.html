@@ -4342,7 +4342,7 @@ const Trails = (() => {
     low: { title: 'Trombone & Tuba', who: 'Trombone and tuba (bass clef, concert pitch)', clef: 'bass', T: 0, shift: -14 },
     tuned: { title: 'Tuned Percussion', who: 'Glockenspiel and xylophone', clef: 'treble', T: 0, shift: 7 }
   };
-  const DUR = { w: 4, h: 2, q: 1, e: 0.5 };
+  const DUR = { w: 4, h: 2, q: 1, e: 0.5, s: 0.25 };
   function parseBars(m, conv, fill = x => x) {
     return m.split('|').map(bar => {
       let toks = bar.trim().split(/\s+/), rs = false, re = false;
@@ -4351,7 +4351,7 @@ const Trails = (() => {
       const notes = toks.map(t => {
         let [nt, lab] = t.split('~'); const slurE = nt.endsWith(')'); if (slurE) nt = nt.slice(0, -1); const slurS = nt.endsWith('('); if (slurS) nt = nt.slice(0, -1);
         const tie = nt.endsWith('_'); if (tie) nt = nt.slice(0, -1);
-        const x = /^(-|[A-G](?:#|b)?-?\d)([whqe])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
+        const x = /^(-|[A-G](?:#|b)?-?\d)([whqes])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
         const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
         const o = x[1] === '-' ? { rest: true, d } : { p: conv(x[1]), d };
         if (lab) o.label = fill(lab);
@@ -4425,14 +4425,19 @@ const Trails = (() => {
       { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
     ]
   };
-  /* ABRSM GRADE 1 PIECES – brass only for now (only: […] as in the books). Written for Brass in C like the books. */
+  /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families.
+     Aura Lee and It's Me, O Lord are our own simple versions of the public-domain melodies. */
   const GRADE1 = {
     3: [
       { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – quiet (p) at the start, loud (f) after each big jump up, then quiet again', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
-        m: 'G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4e -e G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4q' }
+        m: 'G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4e -e G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4q' },
+      { id: 'aura', title: 'Aura Lee (Love Me Tender)', by: 'George R. Poulton, 1861 · Moderato – smooth and singing', key: 'F4',
+        m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
+      { id: 'itsme', title: 'It’s Me, O Lord', by: 'Spiritual · Lively – bounce the dotted rhythms: long-short, long-short', key: 'C4',
+        m: 'E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h' }
     ]
   };
-  const G1_FAMS = ['brass', 'horn', 'low'];
+  const G1_FAMS = Object.keys(TUNE_FAM);
   function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
     bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
     return bars;
@@ -4482,7 +4487,7 @@ const Trails = (() => {
   }
   const bookKeyNow = () => BOOK_OF[A.S.myInst] || null;
   // Lay an exercise out to fill the width it has (W, in pixels): as few lines as possible, bars stretched to fill each line.
-  const NOTE_MIN = { 4: 36, 3: 34, 2: 30, 1.5: 28, 1: 24, 0.5: 20 }, BAR_MAX = 260;
+  const NOTE_MIN = { 4: 36, 3: 34, 2: 30, 1.5: 28, 1: 24, 0.75: 22, 0.5: 20, 0.25: 25 }, BAR_MAX = 260;
   function bookStave(b, e, o = {}) {
     const W = (o.W || 700) * 1.12;                  // a little squeeze is fine – the stave shrinks to fit the screen
     const head = t => (t ? 94 : 76) + 10;           // clef (+ 4/4) at the start of a line, and the end
@@ -4791,7 +4796,7 @@ const Trails = (() => {
       <div class="card book-head">
         <h2>${rhythm ? '🥁 Rhythm Master' : g1 ? '🎓 ABRSM Grade 1 pieces' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>New tunes for this level are on their way – your teacher will add them soon! 🎶</p>` : ''}
-        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>${g1 && !G1_FAMS.includes(bookKeyNow()) && !A.TEACHER ? '<p class="muted">These pieces are for brass players for now.</p>' : ''}
+        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
           <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
           ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
@@ -5256,7 +5261,7 @@ const Trails = (() => {
     const play = (L.n <= 3 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l' + L.n, icon: '📖', title: bp ? esc(bp.title) : `Level ${L.n} book`, small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
       + (rp ? row({ cls: 'rhythm', done: rp.n === rp.of, href: open && '#rhythm/l' + L.n, icon: open ? '🥁' : '🔒', title: 'Rhythm Master', small: `Clap, count and play this level's new rhythms. ${rp.n}/${rp.of} ticked.`, pct: Math.round(rp.n / rp.of * 100), tag: 'rhythm', tagName: 'Rhythm' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
-      + (g1p ? row({ cls: 'side tunes', done: g1p.of && g1p.n === g1p.of, href: open && '#grade1/l' + L.n, icon: open ? '🎓' : '🔒', title: 'ABRSM Grade 1 pieces', small: `Exam pieces for brass. ${g1p.n}/${g1p.of} ticked.`, pct: g1p.of ? Math.round(g1p.n / g1p.of * 100) : null, tag: 'tunes', tagName: 'Exam' }) : '')
+      + (g1p ? row({ cls: 'side tunes', done: g1p.of && g1p.n === g1p.of, href: open && '#grade1/l' + L.n, icon: open ? '🎓' : '🔒', title: 'ABRSM Grade 1 pieces', small: `Exam pieces for your instrument. ${g1p.n}/${g1p.of} ticked.`, pct: g1p.of ? Math.round(g1p.n / g1p.of * 100) : null, tag: 'tunes', tagName: 'Exam' }) : '')
 ;
     const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
     // a fold-away section: heading (with progress) always shown, the activities only when tapped
