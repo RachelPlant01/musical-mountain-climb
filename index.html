@@ -4390,14 +4390,14 @@ const Trails = (() => {
   /* LEVEL 3 BOOK – written like Level 2 (Brass in C) and converted for each family.
      only: […] limits an item to some families. ( and ) after a note mark the start and end of a slur. */
   const BOOK3 = [
-    { id: 'wu1', name: 'Warm up 1', title: 'Our first warm up', cap: 'Lip slurs – change note without tonguing', key: 'C4', only: ['brass', 'horn', 'low'],
+    { id: 'wu1', name: 'Warm up 1', title: 'Long notes', cap: 'Big breath in the rest – keep each note steady for all 4 beats', key: 'C4',
+      m: 'C4w|-w|B3w|-w|Bb3w|-w|A3w|-w' },
+    { id: 'wu2', name: 'Warm up 2', title: 'Lip slurs', cap: 'Change note without tonguing', key: 'C4', only: ['brass', 'horn', 'low'],
       m: 'C4h( G4h)|C4h( G4h)|C4h( G4h)|C4h( G4h|C5w)' },
-    { id: 'wu1', name: 'Warm up 1', title: 'Our first warm up', cap: 'Octaves – slur up to the high note: G, then F♯, F and E', key: 'C4', only: ['woodwind'],
+    { id: 'wu2', name: 'Warm up 2', title: 'Octaves', cap: 'Slur up to the high note: G, then F♯, F and E', key: 'C4', only: ['woodwind'],
       m: 'C4h( C5h)|C4h( C5h)|C4h( C5h)|B3h( B4h)|Bb3h( Bb4h)|A3h( A4h)|C4w' },
     { id: 'ex1', name: 'Ex. 1', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
-      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' },
-    { id: 'wu2', name: 'Warm up 2', title: 'Long notes', cap: 'Big breath in the rest – keep each note steady for all 4 beats', key: 'C4',
-      m: 'C4w|-w|B3w|-w|Bb3w|-w|A3w|-w' }
+      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' }
   ];
   function book2For(key, lv = 2) {
     const f = TUNE_FAM[key]; if (!f) return null;
