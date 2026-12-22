@@ -1257,9 +1257,7 @@ const Trails = (() => {
     { id: 'wu2', name: 'Warm up 2', title: 'Octaves', cap: 'Slur up to the high note: G, then F♯, F and E', key: 'C4', only: ['woodwind'],
       m: 'C4h( C5h)|C4h( C5h)|C4h( C5h)|B3h( B4h)|Bb3h( Bb4h)|A3h( A4h)|C4w' },
     { id: 'ex1', name: 'Ex. 1', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
-      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' },
-    { id: 'ex2', name: 'Ex. 2', title: 'A Musical Joke (Mozart)', cap: 'Mozart made this sound clumsy on purpose – keep it bouncy!', key: 'G4', only: ['brass', 'horn', 'low'],
-      m: 'G4q G4q G4q -q|A4q A4q A4q -q|B4e C5e D5e C5e B4q A4q|G4q G4q G4q -q|A4q A4q A4q -q|B4e C5e D5e C5e B4q A4q|D5e C5e B4e A4e G4e A4e B4e A4e|G4q G4q G4q -q' }
+      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' }
   ];
   function book2For(key, lv = 2) {
     const f = TUNE_FAM[key]; if (!f) return null;
@@ -1285,6 +1283,14 @@ const Trails = (() => {
       { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
     ]
   };
+  /* ABRSM GRADE 1 PIECES – brass only for now (only: […] as in the books). Written for Brass in C like the books. */
+  const GRADE1 = {
+    3: [
+      { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – quiet (p) at the start, loud (f) after each big jump up, then quiet again', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
+        m: 'G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4e -e G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4q' }
+    ]
+  };
+  const G1_FAMS = ['brass', 'horn', 'low'];
   function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
     bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
     return bars;
@@ -1296,12 +1302,13 @@ const Trails = (() => {
     return Object.assign({}, f, { key, ex, set: 'rhythm', store: `rhythm-${lid}/${key}`, title: `Rhythm Master – Level ${lid.slice(1)} ${f.title}`, tonic: conv('C4') });
   }
   const rhythmProgress = n => { const list = RHYTHMS[n]; if (!list) return null; const k = bookKeyNow() || 'brass', b = rhythmFor(k, 'l' + n), d = (A.S.book || {})[b.store] || {}; return { of: list.length, n: b.ex.filter(e => d[e.id]).length }; };
-  function tunesFor(key, lid) {
-    const f = TUNE_FAM[key], list = TUNES[+lid.slice(1)]; if (!f || !list) return null;
+  function tunesFor(key, lid, set = 'tunes') {
+    const g1 = set === 'grade1', f = TUNE_FAM[key], list = (g1 ? GRADE1 : TUNES)[+lid.slice(1)]; if (!f || !list) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
-    const ex = list.map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: t.by, time: t.time || [4, 4], bars: parseBars(t.m, conv), tonic: conv(t.key) }));
-    return Object.assign({}, f, { key, ex, set: 'tunes', store: `tunes-${lid}/${key}`, title: `Popular tunes – Level ${lid.slice(1)} ${f.title}`, tonic: ex[0] && ex[0].tonic });
+    const ex = list.filter(t => !t.only || t.only.includes(key)).map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: t.by, time: t.time || [4, 4], bars: parseBars(t.m, conv), tonic: conv(t.key) }));
+    return Object.assign({}, f, { key, ex, set, store: `${set}-${lid}/${key}`, title: `${g1 ? 'ABRSM Grade 1 pieces' : 'Popular tunes'} – Level ${lid.slice(1)} ${f.title}`, tonic: ex[0] && ex[0].tonic });
   }
+  const grade1Progress = n => { if (!GRADE1[n]) return null; const k = G1_FAMS.includes(bookKeyNow()) ? bookKeyNow() : 'brass', b = tunesFor(k, 'l' + n, 'grade1'), d = (A.S.book || {})[b.store] || {}; return { of: b.ex.length, n: b.ex.filter(e => d[e.id]).length, brass: G1_FAMS.includes(bookKeyNow()) }; };
   const tunesProgress = n => { const k = bookKeyNow() || 'brass', b = tunesFor(k, 'l' + n), d = b ? (A.S.book || {})[b.store] || {} : {}; return { of: (TUNES[n] || []).length, n: b ? b.ex.filter(e => d[e.id]).length : 0 }; };
   const MIDI_NAME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const shiftP = (p, by) => { const m = N.midi(p) + by; return MIDI_NAME[m % 12] + (Math.floor(m / 12) - 1); };
@@ -1623,11 +1630,13 @@ const Trails = (() => {
     return len;
   }
   function bookView(lid, set = 'book') {
-    if (set === 'book' ? !['l1', 'l2', 'l3'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : TUNES)[+String(lid).slice(1)]) return A.go('#map');
+    if (set === 'book' ? !['l1', 'l2', 'l3'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : set === 'grade1' ? GRADE1 : TUNES)[+String(lid).slice(1)]) return A.go('#map');
     const S = A.S; S.book = S.book || {};
-    const rhythm = set === 'rhythm', tunes = set === 'tunes' || rhythm, FAMS = tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
-    const key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
-    const b = key && (rhythm ? rhythmFor(key, lid) : tunes ? tunesFor(key, lid) : bookOf(lid, key));
+    const rhythm = set === 'rhythm', g1 = set === 'grade1', tunes = set === 'tunes' || rhythm || g1;
+    const FAMS = g1 ? Object.fromEntries(G1_FAMS.map(k => [k, TUNE_FAM[k]])) : tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
+    let key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
+    if (g1 && !FAMS[key]) key = 'brass';
+    const b = key && (rhythm ? rhythmFor(key, lid) : tunes ? tunesFor(key, lid, set) : bookOf(lid, key));
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
@@ -1638,9 +1647,9 @@ const Trails = (() => {
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
       <div class="card book-head">
-        <h2>${rhythm ? '🥁 Rhythm Master' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
+        <h2>${rhythm ? '🥁 Rhythm Master' : g1 ? '🎓 ABRSM Grade 1 pieces' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>New tunes for this level are on their way – your teacher will add them soon! 🎶</p>` : ''}
-        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : tunes ? 'famous tunes' : 'exercises'}</p>
+        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>${g1 && !G1_FAMS.includes(bookKeyNow()) && !A.TEACHER ? '<p class="muted">These pieces are for brass players for now.</p>' : ''}
           <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
           ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
@@ -1659,7 +1668,7 @@ const Trails = (() => {
         <p class="bk-all"><button class="linkish" id="bk-all">${bookAll ? '◻ Show one at a time' : '☰ Show them all'}</button></p>` : ''}
       ${b ? b.ex.filter((e, i) => bookAll || i === pos).map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
-          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : tunes ? '🎵' : esc(e.name)}</span>${rhythm && ((S.rmStars || {})['rhythm-' + lid] || {})[e.id] ? '<span class="rm-got" title="Three stars – coins earned">⭐⭐⭐</span>' : ''}${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : g1 ? '🎓' : tunes ? '🎵' : esc(e.name)}</span>${rhythm && ((S.rmStars || {})['rhythm-' + lid] || {})[e.id] ? '<span class="rm-got" title="Three stars – coins earned">⭐⭐⭐</span>' : ''}${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
           <div class="bx-music" data-ex="${e.id}"></div>
           <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button>${rhythm ? `<button class="btn check" data-bplay="${e.id}" data-mode="check">${BTN.check}</button>` : `<button class="btn check" data-bplay="${e.id}" data-mode="judge">${BTN.judge}</button>`}<button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
@@ -1798,7 +1807,7 @@ const Trails = (() => {
     leave();
     if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
     if (name === 'practice') { practiceView(); return true; }
-    if (name === 'book' || name === 'tunes' || name === 'rhythm') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
+    if (name === 'book' || name === 'tunes' || name === 'rhythm' || name === 'grade1') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
     if (name === 'trail') {
       if (arg === 'l1-clef') { drawRoute(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
@@ -1811,5 +1820,5 @@ const Trails = (() => {
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress, rhythmProgress };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), grade1Progress, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress, rhythmProgress };
 })();
