@@ -208,7 +208,7 @@ const Notation = (() => {
       const col = it.col || INK;
       if (it.bar) { body += `<line x1="${it.x - 6}" y1="40" x2="${it.x - 6}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
       if (it.dbl) { body += `<line x1="${it.x - 8}" y1="40" x2="${it.x - 8}" y2="80" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="40" x2="${it.x - 4}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
+      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; if (it.dc) body += `<text x="${it.x - 2}" y="30" font-size="14" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" text-anchor="end" fill="${INK}" class="dc">D.C.</text>`; return; }
       if (it.repEnd) { body += `<circle cx="${it.x - 16}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x - 16}" cy="65" r="2.4" fill="${INK}"/><line x1="${it.x - 11}" y1="40" x2="${it.x - 11}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 8}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repStart) { body += `<rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/><line x1="${it.x + 1}" y1="40" x2="${it.x + 1}" y2="80" stroke="${INK}" stroke-width="1.3"/><circle cx="${it.x + 6}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x + 6}" cy="65" r="2.4" fill="${INK}"/>`; return; }
       if (it.gap) return;

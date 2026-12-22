@@ -1293,7 +1293,7 @@ const Notation = (() => {
       const col = it.col || INK;
       if (it.bar) { body += `<line x1="${it.x - 6}" y1="40" x2="${it.x - 6}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
       if (it.dbl) { body += `<line x1="${it.x - 8}" y1="40" x2="${it.x - 8}" y2="80" stroke="${INK}" stroke-width="1.3"/><line x1="${it.x - 4}" y1="40" x2="${it.x - 4}" y2="80" stroke="${INK}" stroke-width="1.3"/>`; return; }
-      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
+      if (it.fin) { body += `<line x1="${it.x - 9}" y1="40" x2="${it.x - 9}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/>`; if (it.dc) body += `<text x="${it.x - 2}" y="30" font-size="14" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" text-anchor="end" fill="${INK}" class="dc">D.C.</text>`; return; }
       if (it.repEnd) { body += `<circle cx="${it.x - 16}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x - 16}" cy="65" r="2.4" fill="${INK}"/><line x1="${it.x - 11}" y1="40" x2="${it.x - 11}" y2="80" stroke="${INK}" stroke-width="1.3"/><rect x="${it.x - 8}" y="40" width="4.5" height="40" fill="${INK}"/>`; return; }
       if (it.repStart) { body += `<rect x="${it.x - 6}" y="40" width="4.5" height="40" fill="${INK}"/><line x1="${it.x + 1}" y1="40" x2="${it.x + 1}" y2="80" stroke="${INK}" stroke-width="1.3"/><circle cx="${it.x + 6}" cy="55" r="2.4" fill="${INK}"/><circle cx="${it.x + 6}" cy="65" r="2.4" fill="${INK}"/>`; return; }
       if (it.gap) return;
@@ -4405,7 +4405,7 @@ const Trails = (() => {
       m: '{: F4h!f F4h|G4e F4e E4e D4e E4q C4q|D4q D4q C4q F4q|F4q E4q F4q -q :}|G4e F4e E4e D4e E4q C4q|G4e F4e E4e D4e E4q C4q|C4q -q C4q -q|C4q -q -h|F4h F4h|G4e F4e E4e D4e E4q C4q|D4q D4q C4q F4q|F4q E4q F4h' },
     { id: 'aura', name: 'Ex. 2', title: 'Aura Lee (Love Me Tender)', cap: 'George R. Poulton, 1861 – smooth and singing', key: 'F4',
       m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
-    { id: 'itsme', name: 'Ex. 3', title: 'It’s Me, O Lord', cap: 'Spiritual – starts on an upbeat (count 1 2 3, play on 4). Bounce the dotted rhythms: long-short, long-short', key: 'C4',
+    { id: 'itsme', name: 'Ex. 3', title: 'It’s Me, O Lord', cap: 'Spiritual – starts on an upbeat (count 1 2 3, play on 4). Bounce the dotted rhythms: long-short, long-short. D.C. = go back to the start and play it again', key: 'C4', dc: true,
       m: 'E4q!mf|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s D4q C4q D4e. E4s|E4q E4h.|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s D4q C4q D4e. D4s|C4q C4h C4e. D4s|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s D4q C4q D4e. E4s|E4q E4h C4e. D4s|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s D4q C4q D4e. D4s|C4q C4h' },
     { id: 'wishyou', name: 'Ex. 5', title: 'We Wish You a Merry Christmas', cap: 'Traditional English carol – start on the upbeat: count 1 2 then play on 3', key: 'F4', time: [3, 4],
       m: 'C4q!mf|F4q F4e G4e F4e E4e|D4q D4q D4q|G4q G4e A4e G4e F4e|E4q C4q C4q|A4q A4e Bb4e A4e G4e|F4q D4q C4e C4e|D4q G4q E4q|F4h C4q|F4q!f F4q F4q|E4h E4q|F4q E4q D4q|C4h G4q|A4q G4q F4q|C5q C4q C4e C4e|D4q G4q E4q|F4h.' },
@@ -4417,7 +4417,7 @@ const Trails = (() => {
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
     const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
     let exNo = 0;   // in Level 3 some exercises are only for some instruments, so number the ones each instrument has
-    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => (lv === 3 && /^Ex\. /.test(t.name) ? Object.assign({}, t, { name: 'Ex. ' + (++exNo) }) : t)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: t.time || [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => (lv === 3 && /^Ex\. /.test(t.name) ? Object.assign({}, t, { name: 'Ex. ' + (++exNo) }) : t)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: t.time || [4, 4], bars, play: t.dc ? playOrder(bars).concat(playOrder(bars)) : playOrder(bars), dc: t.dc, tonic: conv(t.key) }; });   // dc: D.C. – back to the start and play it all again
     return Object.assign({}, f, { key, ex, set: 'book', store: `book-l${lv}/${key}`, title: `Level ${lv} ${f.title}`, tonic: 'C4' });
   }
   const bookOf = (lid, key) => lid === 'l3' ? book2For(key, 3) : lid === 'l2' ? book2For(key) : bookFor(key);
@@ -4527,7 +4527,7 @@ const Trails = (() => {
           items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accHere(x.p), d: x.d, w, label, tie: x.tie, slurS: x.slurS, slurE: x.slurE, dyn: x.dyn, col: x.col });
         });
         if (bar.repEnd) items.push({ repEnd: 1 });
-        else if (k === n - 1) items.push({ fin: 1 });
+        else if (k === n - 1) items.push({ fin: 1, dc: e.dc });
         else if (!(e.bars[k + 1].repStart && k + 1 < z)) items.push({ bar: 1 });   // a repeat sign replaces the barline
       }
       const svg = N.staff({ clef: b.clef, time: li === 0 ? (e.time || [4, 4]) : null, notes: items, aria: `${e.name} ${e.title || ''}` });
