@@ -1264,14 +1264,18 @@ const Trails = (() => {
     { id: 'aura', name: 'Ex. 2', title: 'Aura Lee (Love Me Tender)', cap: 'George R. Poulton, 1861 – smooth and singing', key: 'F4',
       m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
     { id: 'itsme', name: 'Ex. 3', title: 'It’s Me, O Lord', cap: 'Spiritual – bounce the dotted rhythms: long-short, long-short', key: 'C4',
-      m: 'E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h' }
+      m: 'E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h' },
+    { id: 'wishyou', name: 'Ex. 5', title: 'We Wish You a Merry Christmas', cap: 'Traditional English carol – start on the upbeat: count 1 2 then play on 3', key: 'F4', time: [3, 4],
+      m: 'C4q!mf|F4q F4e G4e F4e E4e|D4q D4q D4q|G4q G4e A4e G4e F4e|E4q C4q C4q|A4q A4e Bb4e A4e G4e|F4q D4q C4e C4e|D4q G4q E4q|F4h C4q|F4q!f F4q F4q|E4h E4q|F4q E4q D4q|C4h G4q|A4q G4q F4q|C5q C4q C4e C4e|D4q G4q E4q|F4h.' },
+    { id: 'housetop', name: 'Ex. 6', title: 'Up on the Housetop', cap: 'Benjamin Hanby, 1864 – loud and jolly for the “Ho, ho, ho!”', key: 'C4',
+      m: 'G4q!mf G4q A4q G4q|E4q C4q E4q G4q|A4q A4q G4q E4q|D4q E4q D4h|G4q G4q A4q G4q|E4q C4q E4q G4q|A4q A4q G4q E4q|D4q E4q C4h|F4q!f F4q A4h|E4q E4q G4h|D4q D4q G4h|E4q E4q C4h|G4q!mf G4q A4q G4q|E4q C4q E4q G4q|A4q A4q G4q E4q|D4q E4q C4h' }
   ];
   function book2For(key, lv = 2) {
     const f = TUNE_FAM[key]; if (!f) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
     const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
     let exNo = 0;   // in Level 3 some exercises are only for some instruments, so number the ones each instrument has
-    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => (lv === 3 && /^Ex\. /.test(t.name) ? Object.assign({}, t, { name: 'Ex. ' + (++exNo) }) : t)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => (lv === 3 && /^Ex\. /.test(t.name) ? Object.assign({}, t, { name: 'Ex. ' + (++exNo) }) : t)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: t.time || [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
     return Object.assign({}, f, { key, ex, set: 'book', store: `book-l${lv}/${key}`, title: `Level ${lv} ${f.title}`, tonic: 'C4' });
   }
   const bookOf = (lid, key) => lid === 'l3' ? book2For(key, 3) : lid === 'l2' ? book2For(key) : bookFor(key);
