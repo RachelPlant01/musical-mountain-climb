@@ -4401,13 +4401,18 @@ const Trails = (() => {
     { id: 'wu2', name: 'Warm up 2', title: 'Octaves', cap: 'Slur up to the high note: G, then F♯, F and E', key: 'C4', only: ['woodwind'],
       m: 'C4h( C5h)|C4h( C5h)|C4h( C5h)|B3h( B4h)|Bb3h( Bb4h)|A3h( A4h)|C4w' },
     { id: 'ex1', name: 'Ex. 1', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
-      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' }
+      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' },
+    { id: 'aura', name: 'Ex. 2', title: 'Aura Lee (Love Me Tender)', cap: 'George R. Poulton, 1861 – smooth and singing', key: 'F4',
+      m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
+    { id: 'itsme', name: 'Ex. 3', title: 'It’s Me, O Lord', cap: 'Spiritual – bounce the dotted rhythms: long-short, long-short', key: 'C4',
+      m: 'E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h' }
   ];
   function book2For(key, lv = 2) {
     const f = TUNE_FAM[key]; if (!f) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
     const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
-    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    let exNo = 0;   // in Level 3 some exercises are only for some instruments, so number the ones each instrument has
+    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => (lv === 3 && /^Ex\. /.test(t.name) ? Object.assign({}, t, { name: 'Ex. ' + (++exNo) }) : t)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
     return Object.assign({}, f, { key, ex, set: 'book', store: `book-l${lv}/${key}`, title: `Level ${lv} ${f.title}`, tonic: 'C4' });
   }
   const bookOf = (lid, key) => lid === 'l3' ? book2For(key, 3) : lid === 'l2' ? book2For(key) : bookFor(key);
@@ -4427,19 +4432,14 @@ const Trails = (() => {
       { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
     ]
   };
-  /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families.
-     Aura Lee and It's Me, O Lord are our own simple versions of the public-domain melodies. */
+  /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families. */
   const GRADE1 = {
     3: [
       { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – p = quiet, f = loud', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
-        m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' },
-      { id: 'aura', title: 'Aura Lee (Love Me Tender)', by: 'George R. Poulton, 1861 · Moderato – smooth and singing', key: 'F4',
-        m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
-      { id: 'itsme', title: 'It’s Me, O Lord', by: 'Spiritual · Lively – bounce the dotted rhythms: long-short, long-short', key: 'C4',
-        m: 'E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. E4s E4q E4e. E4s C4q|E4e. D4s C4q C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. E4s E4q E4h|E4e. D4s E4e. D4s E4e. D4s E4e. D4s|E4e. D4s E4e. D4s C4h|C4e. C4s C4q C4q D4q|D4e. D4s C4q C4h' }
+        m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' }
     ]
   };
-  const G1_FAMS = Object.keys(TUNE_FAM);
+  const G1_FAMS = ['brass', 'horn', 'low'];   // only brass pieces so far
   function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
     bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
     return bars;
@@ -4457,7 +4457,7 @@ const Trails = (() => {
     const ex = list.filter(t => !t.only || t.only.includes(key)).map((t, i) => ({ id: t.id, name: String(i + 1), title: t.title, cap: t.by, time: t.time || [4, 4], bars: parseBars(t.m, conv), tonic: conv(t.key) }));
     return Object.assign({}, f, { key, ex, set, store: `${set}-${lid}/${key}`, title: `${g1 ? 'ABRSM Grade 1 pieces' : 'Popular tunes'} – Level ${lid.slice(1)} ${f.title}`, tonic: ex[0] && ex[0].tonic });
   }
-  const grade1Progress = n => { if (!GRADE1[n]) return null; const k = G1_FAMS.includes(bookKeyNow()) ? bookKeyNow() : 'brass', b = tunesFor(k, 'l' + n, 'grade1'), d = (A.S.book || {})[b.store] || {}; return { of: b.ex.length, n: b.ex.filter(e => d[e.id]).length, brass: G1_FAMS.includes(bookKeyNow()) }; };
+  const grade1Progress = n => { if (!GRADE1[n]) return null; const k = G1_FAMS.includes(bookKeyNow()) ? bookKeyNow() : 'brass', b = tunesFor(k, 'l' + n, 'grade1'), d = (A.S.book || {})[b.store] || {}; return { of: b.ex.length, n: b.ex.filter(e => d[e.id]).length, show: A.TEACHER || G1_FAMS.includes(bookKeyNow()) }; };
   const tunesProgress = n => { const k = bookKeyNow() || 'brass', b = tunesFor(k, 'l' + n), d = b ? (A.S.book || {})[b.store] || {} : {}; return { of: (TUNES[n] || []).length, n: b ? b.ex.filter(e => d[e.id]).length : 0 }; };
   const MIDI_NAME = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const shiftP = (p, by) => { const m = N.midi(p) + by; return MIDI_NAME[m % 12] + (Math.floor(m / 12) - 1); };
@@ -5263,7 +5263,7 @@ const Trails = (() => {
     const play = (L.n <= 3 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l' + L.n, icon: '📖', title: bp ? esc(bp.title) : `Level ${L.n} book`, small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
       + (rp ? row({ cls: 'rhythm', done: rp.n === rp.of, href: open && '#rhythm/l' + L.n, icon: open ? '🥁' : '🔒', title: 'Rhythm Master', small: `Clap, count and play this level's new rhythms. ${rp.n}/${rp.of} ticked.`, pct: Math.round(rp.n / rp.of * 100), tag: 'rhythm', tagName: 'Rhythm' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
-      + (g1p ? row({ cls: 'side tunes', done: g1p.of && g1p.n === g1p.of, href: open && '#grade1/l' + L.n, icon: open ? '🎓' : '🔒', title: 'ABRSM Grade 1 pieces', small: `Exam pieces for your instrument. ${g1p.n}/${g1p.of} ticked.`, pct: g1p.of ? Math.round(g1p.n / g1p.of * 100) : null, tag: 'tunes', tagName: 'Exam' }) : '')
+      + (g1p && g1p.show ? row({ cls: 'side tunes', done: g1p.of && g1p.n === g1p.of, href: open && '#grade1/l' + L.n, icon: open ? '🎓' : '🔒', title: 'ABRSM Grade 1 pieces', small: `Exam pieces for brass. ${g1p.n}/${g1p.of} ticked.`, pct: g1p.of ? Math.round(g1p.n / g1p.of * 100) : null, tag: 'tunes', tagName: 'Exam' }) : '')
 ;
     const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
     // a fold-away section: heading (with progress) always shown, the activities only when tapped
