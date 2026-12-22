@@ -1259,6 +1259,8 @@ const Trails = (() => {
       m: 'C4h( C5h)|C4h( C5h)|C4h( C5h)|B3h( B4h)|Bb3h( Bb4h)|A3h( A4h)|C4w' },
     { id: 'ex1', name: 'Ex. 1', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
       m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' },
+    { id: 'branle', name: 'Ex. 2', title: 'Branle des Sabots', cap: 'Traditional French, 1589 – the “clog dance”: the three short notes near the end are the dancers stamping their clogs!', key: 'F4',
+      m: '{: F4h!f F4h|G4e F4e E4e D4e E4q C4q|D4q D4q C4q F4q|F4q E4q F4q -q :}|G4e F4e E4e D4e E4q C4q|G4e F4e E4e D4e E4q C4q|C4q -q C4q -q|C4q -q -h|F4h F4h|G4e F4e E4e D4e E4q C4q|D4q D4q C4q F4q|F4q E4q F4h' },
     { id: 'aura', name: 'Ex. 2', title: 'Aura Lee (Love Me Tender)', cap: 'George R. Poulton, 1861 – smooth and singing', key: 'F4',
       m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
     { id: 'itsme', name: 'Ex. 3', title: 'It’s Me, O Lord', cap: 'Spiritual – bounce the dotted rhythms: long-short, long-short', key: 'C4',
@@ -1289,14 +1291,19 @@ const Trails = (() => {
       { id: 'r4', title: 'Rhythm Master challenge', m: 'C4q. C4e C4e C4e C4q|C4e C4e C4q. C4e C4q|-q C4q. C4e C4q|C4q C4q C4h' }
     ]
   };
-  /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families. */
+  /* ABRSM GRADE 1 PIECES – written for Brass in C like the books and converted for every family. only: […] limits a piece to some families.
+     The Cuckoo and All Night, All Day are our own versions of the traditional tunes. !mf / !f after a note = a dynamic under it. */
   const GRADE1 = {
     3: [
       { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – p = quiet, f = loud', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
-        m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' }
+        m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' },
+      { id: 'cuckoo', title: 'The Cuckoo', by: 'Traditional · Moderato – can be played as a round: a 2nd player starts from the beginning when you reach the f', key: 'F4',
+        m: 'C4q!mf|F4q. F4e F4q A4q|F4h C4q A4q|G4q. F4e G4q A4q|F4h. C4q|F4q. F4e F4q A4q|F4h C4q A4q|G4q. F4e G4q A4q|F4h. C5q!f|A4h. C5q|A4h. C5q|Bb4q. A4e Bb4q C5q|A4h. C5q|A4h. C5q|A4h. C5q|Bb4q. A4e Bb4q C5q|A4h.' },
+      { id: 'allnight', title: 'All Night, All Day', by: 'Spiritual · Gentle swing – the middle part comes once, then back to the start', key: 'F4', time: [2, 4],
+        m: 'C4h!mf|F4h|A4h|F4h|D4q F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4h|F4h|A4h|F4h|C5q A4q|A4e F4e G4e E4e|F4h_|F4h|C4q!mf D4q|F4q G4q|A4e( G4e) A4q|F4h|D4q!f F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4q!mf D4q|F4q G4q|A4e( G4e) A4q|F4h|C5q!f A4q|A4e F4e G4e E4e|F4h_|F4h|C4h!f|F4h|A4h|F4h|D4q F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4h|F4h|A4h|F4h|C5q A4q|A4e F4e G4e E4e|F4h_|F4h' }
     ]
   };
-  const G1_FAMS = ['brass', 'horn', 'low'];   // only brass pieces so far
+  const G1_FAMS = Object.keys(TUNE_FAM);
   function addCounts(bars) {   // 1 & 2 & 3 4 … under every note and rest, from where it falls in the bar
     bars.forEach(bar => { let t = 0; bar.forEach(n => { n.label = Math.abs(t - Math.round(t)) < 1e-6 ? String(Math.round(t) + 1) : '&'; t += n.d; }); });
     return bars;
