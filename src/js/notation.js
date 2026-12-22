@@ -267,6 +267,19 @@ const Notation = (() => {
       const x1 = it.x + 7, x2 = nx ? nx.x - 7 : width - 6, dy = it._up ? 9 : -9, y = it._y + (it._up ? 4 : -4);
       body += `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + dy} ${x2} ${y}" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
     });
+    // slurs: a curve from a note marked slurS to the next note marked slurE (or the end of the line)
+    laid.forEach((it, i) => {
+      if (!it.slurS || it._y == null) return;
+      const rest = laid.slice(i + 1), j = rest.findIndex(n => n.slurE && n._y != null), end = j >= 0 ? rest[j] : null;
+      const span = [it].concat(j >= 0 ? rest.slice(0, j + 1) : rest).filter(n => n._y != null);
+      const stems = span.filter(n => !(n.d >= 4)), below = stems.length > 0 && stems.every(n => n._up);   // semibreves have no stem, so they don't decide           // stems all up: the slur goes under the note heads, otherwise over them
+      // where the curve meets each note: under the head, over the head, or (over a stem that points up) at the stem tip
+      const pt = n => below ? [n.x, n._y + 9] : (n._up && !(n.d >= 4) ? [n.x + 7, n._y - 36] : [n.x, n._y - 9]);
+      const [x1, y1] = pt(it), [x2, y2] = end ? pt(end) : [width - 6, pt(it)[1]];
+      const tops = span.map(n => pt(n)[1]);
+      const yc = below ? Math.max(...tops) + 14 : Math.min(...tops) - 14;
+      body += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${yc} ${x2} ${y2}" stroke="${INK}" stroke-width="1.5" fill="none"/>`;
+    });
     const sc = o.scale || 1;
     const tri = items.some(it => it.d && Math.abs(it.d - 1 / 3) < 0.02);
     const top = perc ? 12 : -8, h = perc ? 110 : 130;

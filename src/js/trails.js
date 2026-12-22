@@ -1207,12 +1207,14 @@ const Trails = (() => {
       if (toks[0] === '{:') { rs = true; toks.shift(); }
       if (toks[toks.length - 1] === ':}') { re = true; toks.pop(); }
       const notes = toks.map(t => {
-        let [nt, lab] = t.split('~'); const tie = nt.endsWith('_'); if (tie) nt = nt.slice(0, -1);
+        let [nt, lab] = t.split('~'); const slurE = nt.endsWith(')'); if (slurE) nt = nt.slice(0, -1); const slurS = nt.endsWith('('); if (slurS) nt = nt.slice(0, -1);
+        const tie = nt.endsWith('_'); if (tie) nt = nt.slice(0, -1);
         const x = /^(-|[A-G](?:#|b)?-?\d)([whqe])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
         const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
         const o = x[1] === '-' ? { rest: true, d } : { p: conv(x[1]), d };
         if (lab) o.label = fill(lab);
         if (tie) o.tie = true;
+        if (slurS) o.slurS = true; if (slurE) o.slurE = true;
         return o;
       });
       if (rs) notes.repStart = true; if (re) notes.repEnd = true;
@@ -1243,18 +1245,28 @@ const Trails = (() => {
     { id: 'ex12', name: 'Ex. 12', key: 'C4', m: 'C4e C4e C4e C4e D4e D4e D4e D4e|E4e E4e E4e E4e F4h|G4e G4e G4e G4e A4e A4e A4e A4e|G4e G4e G4e F4e E4h|C4e D4e E4e F4e C4h' },
     { id: 'bb', name: 'New note', cap: 'The note {Bb4}', key: 'Bb4', m: 'Bb4w~{Bb4}' },
     { id: 'ex13', name: 'Ex. 13', title: '{Bb4} Ready', key: 'F4', m: 'F4q F4q F4q. G4e|A4q A4q Bb4q Bb4q|A4q F4q F4q F4q|G4q C4q C4q C4q|F4q F4q F4q. G4e|A4q Bb4q Bb4q Bb4q|A4q F4q G4q. A4e|F4h F4h' },
-    { id: 'ex14', name: 'Ex. 14', title: 'Exercise on {Bb4}', key: 'Bb4', m: 'Bb4q A4q Bb4q A4q|A4q G4q A4q G4q|G4q F4q G4q F4q|Bb4q. Bb4e Bb4h' },
-    { id: 'ex15', name: 'Ex. 15', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
-      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' }
+    { id: 'ex14', name: 'Ex. 14', title: 'Exercise on {Bb4}', key: 'Bb4', m: 'Bb4q A4q Bb4q A4q|A4q G4q A4q G4q|G4q F4q G4q F4q|Bb4q. Bb4e Bb4h' }
   ];
-  function book2For(key) {
+  /* LEVEL 3 BOOK – written like Level 2 (Brass in C) and converted for each family.
+     only: […] limits an item to some families. ( and ) after a note mark the start and end of a slur. */
+  const BOOK3 = [
+    { id: 'wu1', name: 'Warm up 1', title: 'Our first warm up', cap: 'Lip slurs – change note without tonguing', key: 'C4', only: ['brass', 'horn', 'low'],
+      m: 'C4h( G4h)|C4h( G4h)|C4h( G4h)|C4h( G4h|C5w)' },
+    { id: 'wu1', name: 'Warm up 1', title: 'Our first warm up', cap: 'Octaves – slur up to the high note: G, then F♯, F and E', key: 'C4', only: ['woodwind'],
+      m: 'C4h( C5h)|C4h( C5h)|C4h( C5h)|B3h( B4h)|Bb3h( Bb4h)|A3h( A4h)|C4w' },
+    { id: 'ex1', name: 'Ex. 1', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
+      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' },
+    { id: 'wu2', name: 'Warm up 2', title: 'Long notes', cap: 'Big breath in the rest – keep each note steady for all 4 beats', key: 'C4',
+      m: 'C4w|-w|B3w|-w|Bb3w|-w|A3w|-w' }
+  ];
+  function book2For(key, lv = 2) {
     const f = TUNE_FAM[key]; if (!f) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
     const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
-    const ex = BOOK2.filter(t => !t.only || t.only.includes(key)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
-    return Object.assign({}, f, { key, ex, set: 'book', store: `book-l2/${key}`, title: `Level 2 ${f.title}`, tonic: 'C4' });
+    const ex = (lv === 3 ? BOOK3 : BOOK2).filter(t => !t.only || t.only.includes(key)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    return Object.assign({}, f, { key, ex, set: 'book', store: `book-l${lv}/${key}`, title: `Level ${lv} ${f.title}`, tonic: 'C4' });
   }
-  const bookOf = (lid, key) => lid === 'l2' ? book2For(key) : bookFor(key);
+  const bookOf = (lid, key) => lid === 'l3' ? book2For(key, 3) : lid === 'l2' ? book2For(key) : bookFor(key);
   /* RHYTHM MASTER – short workouts on each level's new rhythms, all on one note the pupil knows.
      The count (1 & 2 & …) is worked out and printed under every note and rest. */
   const RHYTHMS = {
@@ -1342,7 +1354,7 @@ const Trails = (() => {
         bar.forEach((x, j) => {
           const w = NOTE_MIN[x.d] + extra * x.d / (e.time || [4, 4])[0];
           const label = x.label || (e.labels && j === 0 ? e.labels[k] : undefined);
-          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label, tie: x.tie, col: x.col });
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accOf(x.p), d: x.d, w, label, tie: x.tie, slurS: x.slurS, slurE: x.slurE, col: x.col });
         });
         if (bar.repEnd) items.push({ repEnd: 1 });
         else if (k === n - 1) items.push({ fin: 1 });
@@ -1607,7 +1619,7 @@ const Trails = (() => {
     return len;
   }
   function bookView(lid, set = 'book') {
-    if (set === 'book' ? !['l1', 'l2'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : TUNES)[+String(lid).slice(1)]) return A.go('#map');
+    if (set === 'book' ? !['l1', 'l2', 'l3'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : TUNES)[+String(lid).slice(1)]) return A.go('#map');
     const S = A.S; S.book = S.book || {};
     const rhythm = set === 'rhythm', tunes = set === 'tunes' || rhythm, FAMS = tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
     const key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
