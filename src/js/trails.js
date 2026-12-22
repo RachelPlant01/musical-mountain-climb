@@ -1301,9 +1301,9 @@ const Trails = (() => {
     3: [
       { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – p = quiet, f = loud', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
         m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' },
-      { id: 'cuckoo', title: 'The Cuckoo', by: 'Traditional · Moderato – can be played as a round: a 2nd player starts from the beginning when you reach the f', key: 'F4',
+      { id: 'cuckoo', title: 'The Cuckoo', by: 'Traditional · Moderato – can be played as a round: a 2nd player starts from the beginning when you reach the f', key: 'F4', only: ['brass', 'horn', 'low'],
         m: 'C4q!mf|F4q. F4e F4q A4q|F4h C4q A4q|G4q. F4e G4q A4q|F4h. C4q|F4q. F4e F4q A4q|F4h C4q A4q|G4q. F4e G4q A4q|F4h. C5q!f|A4h. C5q|A4h. C5q|Bb4q. A4e Bb4q C5q|A4h. C5q|A4h. C5q|A4h. C5q|Bb4q. A4e Bb4q C5q|A4h.' },
-      { id: 'allnight', title: 'All Night, All Day', by: 'Spiritual · Gentle swing – the middle part comes once, then back to the start', key: 'F4', time: [2, 4],
+      { id: 'allnight', title: 'All Night, All Day', by: 'Spiritual · Gentle swing – the middle part comes once, then back to the start', key: 'F4', time: [2, 4], only: ['brass', 'horn', 'low'],
         m: 'C4h!mf|F4h|A4h|F4h|D4q F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4h|F4h|A4h|F4h|C5q A4q|A4e F4e G4e E4e|F4h_|F4h|C4q!mf D4q|F4q G4q|A4e( G4e) A4q|F4h|D4q!f F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4q!mf D4q|F4q G4q|A4e( G4e) A4q|F4h|C5q!f A4q|A4e F4e G4e E4e|F4h_|F4h|C4h!f|F4h|A4h|F4h|D4q F4q|F4e D4e F4e D4e|F4e F4q.|D4e( C4q.)|C4h|F4h|A4h|F4h|C5q A4q|A4e F4e G4e E4e|F4h_|F4h' }
     ]
   };
@@ -1665,7 +1665,7 @@ const Trails = (() => {
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
       <div class="card book-head">
         <h2>${rhythm ? '🥁 Rhythm Master' : g1 ? '🎓 ABRSM Grade 1 pieces' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
-        ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>New tunes for this level are on their way – your teacher will add them soon! 🎶</p>` : ''}
+        ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>${g1 ? `ABRSM Grade 1 pieces for ${esc(TUNE_FAM[key].title.toLowerCase())} will be added later – your teacher is working on them! 🎶` : 'New tunes for this level are on their way – your teacher will add them soon! 🎶'}</p>` : ''}
         ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
           <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
           ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
