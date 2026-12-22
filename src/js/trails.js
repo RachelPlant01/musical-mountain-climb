@@ -1207,7 +1207,7 @@ const Trails = (() => {
       if (toks[0] === '{:') { rs = true; toks.shift(); }
       if (toks[toks.length - 1] === ':}') { re = true; toks.pop(); }
       const notes = toks.map(t => {
-        let [nt, lab] = t.split('~'); const slurE = nt.endsWith(')'); if (slurE) nt = nt.slice(0, -1); const slurS = nt.endsWith('('); if (slurS) nt = nt.slice(0, -1);
+        let [nt, lab] = t.split('~'), dyn; [nt, dyn] = nt.split('!'); const slurE = nt.endsWith(')'); if (slurE) nt = nt.slice(0, -1); const slurS = nt.endsWith('('); if (slurS) nt = nt.slice(0, -1);
         const tie = nt.endsWith('_'); if (tie) nt = nt.slice(0, -1);
         const x = /^(-|[A-G](?:#|b)?-?\d)([whqes])(\.?)$/.exec(nt); if (!x) throw new Error('Bad note ' + t);
         const d = DUR[x[2]] * (x[3] ? 1.5 : 1);
@@ -1215,6 +1215,7 @@ const Trails = (() => {
         if (lab) o.label = fill(lab);
         if (tie) o.tie = true;
         if (slurS) o.slurS = true; if (slurE) o.slurE = true;
+        if (dyn) o.dyn = dyn;
         return o;
       });
       if (rs) notes.repStart = true; if (re) notes.repEnd = true;
@@ -1287,8 +1288,8 @@ const Trails = (() => {
      Aura Lee and It's Me, O Lord are our own simple versions of the public-domain melodies. */
   const GRADE1 = {
     3: [
-      { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – quiet (p) at the start, loud (f) after each big jump up, then quiet again', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
-        m: 'G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4e -e G4e G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e A4e|G4e F4e E4e D4e|C4q' },
+      { id: 'joke', title: 'Theme from A Musical Joke', by: 'Mozart · Allegro – p = quiet, f = loud', key: 'C4', time: [2, 4], only: ['brass', 'horn', 'low'],
+        m: 'G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4e -e G4e!p G4e|G4e -e E4e E4e|E4e -e A4e A4e|A4e G4e F4e E4e|D4e -e E4e E4e|E4e -e C4e C4e|C4e -e F4e F4e|F4e E4e D4e C4e|A3e -e A4e!f A4e|G4e F4e E4e D4e|C4q' },
       { id: 'aura', title: 'Aura Lee (Love Me Tender)', by: 'George R. Poulton, 1861 · Moderato – smooth and singing', key: 'F4',
         m: 'C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|C4q F4q E4q F4q|G4q D4q G4h|F4q E4q D4q E4q|F4w|A4q A4q A4q A4q|A4q A4q A4h|A4q G4q F4q G4q|A4w|A4q A4q Bb4q A4q|G4q D4q G4h|F4q E4q A4q. G4e|F4w' },
       { id: 'itsme', title: 'It’s Me, O Lord', by: 'Spiritual · Lively – bounce the dotted rhythms: long-short, long-short', key: 'C4',
@@ -1370,7 +1371,7 @@ const Trails = (() => {
         bar.forEach((x, j) => {
           const w = NOTE_MIN[x.d] + extra * x.d / (e.time || [4, 4])[0];
           const label = x.label || (e.labels && j === 0 ? e.labels[k] : undefined);
-          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accHere(x.p), d: x.d, w, label, tie: x.tie, slurS: x.slurS, slurE: x.slurE, col: x.col });
+          items.push(x.rest ? { d: x.d, rest: true, p: b.clef === 'bass' ? 'D3' : 'B4', w, label } : { p: x.p, acc: accHere(x.p), d: x.d, w, label, tie: x.tie, slurS: x.slurS, slurE: x.slurE, dyn: x.dyn, col: x.col });
         });
         if (bar.repEnd) items.push({ repEnd: 1 });
         else if (k === n - 1) items.push({ fin: 1 });

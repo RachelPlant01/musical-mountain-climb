@@ -258,6 +258,7 @@ const Notation = (() => {
       it._y = ysAll[0]; it._up = up;
       if (it.stacc) body += `<circle cx="${it.x}" cy="${up ? Math.max(...ysAll) + 10 : Math.min(...ysAll) - 10}" r="2.1" fill="${col}"/>`;
       if (it.accent) body += `<path d="M${it.x - 7} ${up ? Math.max(...ysAll) + 9 : Math.min(...ysAll) - 15} l14 3.5 l-14 3.5" stroke="${col}" stroke-width="1.6" fill="none"/>`;
+      if (it.dyn) body += `<text x="${it.x - 4}" y="${it.label ? 101 : 108}" font-size="17" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" text-anchor="middle" fill="${INK}" class="dyn">${it.dyn}</text>`;
       if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
     });
 
