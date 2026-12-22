@@ -4370,13 +4370,15 @@ const Trails = (() => {
     { id: 'ex12', name: 'Ex. 12', key: 'C4', m: 'C4e C4e C4e C4e D4e D4e D4e D4e|E4e E4e E4e E4e F4h|G4e G4e G4e G4e A4e A4e A4e A4e|G4e G4e G4e F4e E4h|C4e D4e E4e F4e C4h' },
     { id: 'bb', name: 'New note', cap: 'The note {Bb4}', key: 'Bb4', m: 'Bb4w~{Bb4}' },
     { id: 'ex13', name: 'Ex. 13', title: '{Bb4} Ready', key: 'F4', m: 'F4q F4q F4q. G4e|A4q A4q Bb4q Bb4q|A4q F4q F4q F4q|G4q C4q C4q C4q|F4q F4q F4q. G4e|A4q Bb4q Bb4q Bb4q|A4q F4q G4q. A4e|F4h F4h' },
-    { id: 'ex14', name: 'Ex. 14', title: 'Exercise on {Bb4}', key: 'Bb4', m: 'Bb4q A4q Bb4q A4q|A4q G4q A4q G4q|G4q F4q G4q F4q|Bb4q. Bb4e Bb4h' }
+    { id: 'ex14', name: 'Ex. 14', title: 'Exercise on {Bb4}', key: 'Bb4', m: 'Bb4q A4q Bb4q A4q|A4q G4q A4q G4q|G4q F4q G4q F4q|Bb4q. Bb4e Bb4h' },
+    { id: 'ex15', name: 'Ex. 15', title: 'Reaching even higher', cap: 'New notes: {B4} and {C5}', key: 'C4', only: ['brass', 'horn', 'woodwind', 'low'],
+      m: 'G4h A4h|B4h A4h|B4h C5h|B4w|C5h B4h|A4h G4h|A4h B4h|C5w' }
   ];
   function book2For(key) {
     const f = TUNE_FAM[key]; if (!f) return null;
     const conv = p => f.shift ? shiftP(p, f.shift) : p;
     const fill = str => str && str.replace(/\{([A-G](?:#|b)?-?\d)\}/g, (_, p) => nice(conv(p).replace(/-?\d+$/, '')));
-    const ex = BOOK2.map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
+    const ex = BOOK2.filter(t => !t.only || t.only.includes(key)).map(t => { const bars = parseBars(t.m, conv, fill); return { id: t.id, name: t.name, title: fill(t.title), cap: fill(t.cap), time: [4, 4], bars, play: playOrder(bars), tonic: conv(t.key) }; });
     return Object.assign({}, f, { key, ex, set: 'book', store: `book-l2/${key}`, title: `Level 2 ${f.title}`, tonic: 'C4' });
   }
   const bookOf = (lid, key) => lid === 'l2' ? book2For(key) : bookFor(key);
