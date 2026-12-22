@@ -74,6 +74,7 @@ const Notation = (() => {
   function accGlyph(x, y, acc, col) {
     const st = `stroke="${col}" fill="none" stroke-linecap="butt"`;
     if (acc === '#') return `<g ${st}><line x1="${x - 2.6}" y1="${y - 10}" x2="${x - 2.6}" y2="${y + 11}" stroke-width="1.4"/><line x1="${x + 2.6}" y1="${y - 11}" x2="${x + 2.6}" y2="${y + 10}" stroke-width="1.4"/><line x1="${x - 6}" y1="${y - 2}" x2="${x + 6}" y2="${y - 5.5}" stroke-width="3"/><line x1="${x - 6}" y1="${y + 5.5}" x2="${x + 6}" y2="${y + 2}" stroke-width="3"/></g>`;
+    if (acc === 'n') return `<g stroke="${col}" fill="none"><line x1="${x - 2.6}" y1="${y - 12}" x2="${x - 2.6}" y2="${y + 5}" stroke-width="1.3"/><line x1="${x + 2.6}" y1="${y - 5}" x2="${x + 2.6}" y2="${y + 12}" stroke-width="1.3"/><line x1="${x - 2.6}" y1="${y - 1.5}" x2="${x + 2.6}" y2="${y - 4}" stroke-width="3"/><line x1="${x - 2.6}" y1="${y + 4}" x2="${x + 2.6}" y2="${y + 1.5}" stroke-width="3"/></g>`;
     if (acc === 'b') return `<g><line x1="${x - 3.5}" y1="${y - 15}" x2="${x - 3.5}" y2="${y + 5}" stroke="${col}" stroke-width="1.5"/><path d="M${x - 3.5} ${y + 5} C${x + 7} ${y - 1} ${x + 6} ${y - 8} ${x - 3.5} ${y - 2.5}" stroke="${col}" stroke-width="2.2" fill="none"/></g>`;
     return `<g ${st}><line x1="${x - 3}" y1="${y - 11}" x2="${x - 3}" y2="${y + 5}" stroke-width="1.4"/><line x1="${x + 3}" y1="${y - 5}" x2="${x + 3}" y2="${y + 11}" stroke-width="1.4"/><line x1="${x - 3}" y1="${y - 2}" x2="${x + 3}" y2="${y - 4}" stroke-width="3"/><line x1="${x - 3}" y1="${y + 5}" x2="${x + 3}" y2="${y + 3}" stroke-width="3"/></g>`;
   }
