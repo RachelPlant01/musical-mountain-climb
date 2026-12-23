@@ -626,3 +626,8 @@ nav button[hidden]{display:none!important}
 .speed-key.wrong{background:#ffe3e3;border-color:#e03131}
 .speed-tricky{margin-top:6px}
 @media (max-width:520px){.speed-keys{grid-template-columns:repeat(4,1fr)}.speed-key{font-size:1.4rem;padding:14px 0}}
+
+.speed-bands{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.9rem;margin:4px 0 2px}
+.speed-bands span{background:#f1f3f5;border-radius:99px;padding:3px 10px}
+.speed-best small{font-weight:700}
+.speed-verdict{font-size:1.15rem}

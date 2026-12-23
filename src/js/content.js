@@ -914,11 +914,11 @@ const Content = (() => {
   function qTermsOrDots() { return qItalian(); }
   const L3 = [
     { id: 'l3-keys', title: 'Scales & key signatures', kind: 'theory', gear: { e: '⛑️', n: 'Climbing helmet' }, desc: 'Key signatures up to 2 sharps or flats, scales of C, G, D, F major and A minor.', sqa: 'N5 literacy: scales & key signatures C, G, F major, A minor', gen: qKeys },
-    { id: 'l3-time', title: 'Time signatures & dotted notes', kind: 'theory', gear: { e: '🔗', n: 'Carabiner' }, desc: '2/4, 3/4 and 4/4, quavers, semiquavers and dotted rhythms.', sqa: 'N4 literacy: quaver, semiquaver, simple time; N5: dotted rhythms', gen: qTimes },
-    { id: 'l3-italian', title: 'Italian terms', kind: 'theory', gear: { e: '🏮', n: 'Lantern' }, desc: 'allegro, andante, staccato, legato and more.', sqa: 'N3/N4 concepts: adagio, allegro, andante, accelerando, rallentando, a tempo, staccato, legato', gen: qTermsOrDots },
+    { id: 'l3-time', title: 'Notes, rhythms & time', kind: 'theory', gear: { e: '🔗', n: 'Carabiner' }, desc: '2/4, 3/4 and 4/4, quavers, semiquavers and dotted rhythms.', sqa: 'N4 literacy: quaver, semiquaver, simple time; N5: dotted rhythms', gen: qTimes },
+    { id: 'l3-italian', title: 'Italian terms & signs', kind: 'theory', gear: { e: '🏮', n: 'Lantern' }, desc: 'allegro, andante, staccato, legato and more.', sqa: 'N3/N4 concepts: adagio, allegro, andante, accelerando, rallentando, a tempo, staccato, legato', gen: qTermsOrDots },
     { id: 'l3-majmin', title: 'Major or minor?', kind: 'aural', gear: { e: '🕶️', n: 'Sunglasses' }, desc: 'Hear whether music is in a major or minor key; echo 5-note phrases.', sqa: 'N4 concept: major/minor tonality', gen: qMajMin },
     { id: 'l3-meter', title: '3 or 4 beats?', kind: 'aural', gear: { e: '🧣', n: 'Woolly scarf' }, desc: 'Tell whether a piece is in 3/4 or 4/4 time.', sqa: 'N3 concept: 2, 3 or 4 beats in the bar', gen: qBeats34 },
-    { id: 'l3-rhythm', title: 'Quavers & dotted rhythms', kind: 'aural', gear: { e: '⏱️', n: 'Stopwatch' }, desc: 'Clap back 2-bar rhythms with quavers and dotted notes.', sqa: 'Logbook aural: 2-bar rhythm with quavers and dotted notes', gen: () => qClap({ bars: 2, units: true, table: UNITS_NOSEMI, bpm: 76 }) }
+    { id: 'l3-rhythm', title: 'Clap it back: dotted rhythms', kind: 'aural', gear: { e: '⏱️', n: 'Stopwatch' }, desc: 'Clap back 2-bar rhythms with quavers and dotted notes.', sqa: 'Logbook aural: 2-bar rhythm with quavers and dotted notes', gen: () => qClap({ bars: 2, units: true, table: UNITS_NOSEMI, bpm: 76 }) }
   ];
 
   /* ================= LEVEL 4: THE SUMMIT ================= */
