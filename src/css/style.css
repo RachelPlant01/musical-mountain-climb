@@ -635,3 +635,12 @@ nav button[hidden]{display:none!important}
 .speed-keys.acc{grid-template-columns:repeat(9,1fr)}
 .speed-key.sk-acc{background:#fff4e6}
 @media (max-width:620px){.speed-keys.acc{grid-template-columns:repeat(5,1fr)}}
+
+.duet-parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.duet-parts span{font-weight:700;margin-right:4px}
+.duet-staff small{display:block;font-weight:600;color:#495057;margin:2px 0 -4px}
+.duet-staff.other{opacity:.45}
+.duet-staff.other small{font-weight:500}
+.duet-mark{display:flex;align-items:baseline;gap:6px;justify-content:center}
+.duet-mark b{font-size:2.6rem;line-height:1;color:#2b8a3e}
+.duet-mark span{font-weight:700;color:#495057}

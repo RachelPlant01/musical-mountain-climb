@@ -654,6 +654,15 @@ nav button[hidden]{display:none!important}
 .speed-key.sk-acc{background:#fff4e6}
 @media (max-width:620px){.speed-keys.acc{grid-template-columns:repeat(5,1fr)}}
 
+.duet-parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.duet-parts span{font-weight:700;margin-right:4px}
+.duet-staff small{display:block;font-weight:600;color:#495057;margin:2px 0 -4px}
+.duet-staff.other{opacity:.45}
+.duet-staff.other small{font-weight:500}
+.duet-mark{display:flex;align-items:baseline;gap:6px;justify-content:center}
+.duet-mark b{font-size:2.6rem;line-height:1;color:#2b8a3e}
+.duet-mark span{font-weight:700;color:#495057}
+
 </style>
 </head>
 <body>
@@ -4475,6 +4484,87 @@ const Trails = (() => {
     ]
   };
   const G1_FAMS = Object.keys(TUNE_FAM);
+  /* DUETS (and four-part pieces) – our own arrangements of free tunes, written for Brass in C like the books and converted for every family.
+     The pupil chooses which part to play; the app plays the others. */
+  const DUETS = {
+    1: [
+      { id: 'ode', title: 'Ode to Joy', by: 'Beethoven – Part 2 plays long notes under the tune', key: 'C4',
+        parts: [
+          'E4q E4q F4q G4q|G4q F4q E4q D4q|C4q C4q D4q E4q|E4q D4q D4h|E4q E4q F4q G4q|G4q F4q E4q D4q|C4q C4q D4q E4q|D4q C4q C4h|E4q E4q F4q G4q|G4q F4q E4q D4q|C4q C4q D4q E4q|D4q C4q C4h',
+          'C4w|D4h C4h|E4h G4h|G4w|C4w|D4h C4h|E4h G4h|F4h E4h|G4h C4h|G4w|E4h G4h|F4q E4q E4h'] },
+      { id: 'lightly', title: 'Lightly Row', by: 'Traditional – Part 2 holds long notes while Part 1 plays the tune', key: 'C4',
+        parts: [
+          'G4q E4q E4h|F4q D4q D4h|C4q D4q E4q F4q|G4q G4q G4h|D4q D4q D4q D4q|D4q E4q F4h|E4q E4q E4q E4q|E4q F4q G4h|G4q E4q E4h|F4q D4q D4h|C4q E4q G4q G4q|C4w',
+          'C4w|D4w|E4h C4h|D4w|F4w|D4w|C4w|C4h E4h|C4w|D4w|C4h E4h|E4w'] },
+      { id: 'mary', title: 'Mary Had a Little Lamb', by: 'Traditional – listen to each other and finish together', key: 'C4',
+        parts: [
+          'E4q D4q C4q D4q|E4q E4q E4h|D4q D4q D4h|E4q G4q G4h|E4q D4q C4q D4q|E4q E4q E4q E4q|D4q D4q E4q D4q|C4w|E4q D4q C4q D4q|E4q E4q E4h|D4q D4q E4q D4q|C4w',
+          'C4w|C4w|G4w|C4h E4h|C4w|G4w|F4h G4h|E4w|G4h E4h|C4w|F4h G4h|E4w'] }
+    ],
+    2: [
+      { id: 'twinkle', title: 'Twinkle, Twinkle, Little Star', by: 'Traditional – Part 2 has a little dotted rhythm in bar 7', key: 'C4',
+        parts: [
+          'C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h|G4q G4q F4q F4q|E4q E4q D4h|G4q G4q F4q F4q|E4q E4q D4h|C4q C4q G4q G4q|A4q A4q G4h|F4q F4q E4q E4q|D4q D4q C4h',
+          'C4h E4h|F4h E4h|D4h C4h|B3h C4h|E4h D4h|C4h B3h|E4q. E4e D4q D4q|C4q C4q B3h|C4q. D4e E4h|F4h E4h|D4h C4h|B3h C4h'] },
+      { id: 'saints', title: 'When the Saints Go Marching In', by: 'Spiritual – Part 2 echoes the tune’s rhythm at the start of each line', key: 'C4',
+        parts: [
+          '-q C4q E4q F4q|G4h E4h|C4h E4h|D4w|-q E4q E4q D4q|C4h. C4q|E4h G4q G4q|F4w|-h E4q F4q|G4h E4h|C4h D4h|C4w',
+          '-q C4q C4h|E4h C4h|E4h C4h|B3w|-q C4q C4q B3q|E4h. E4q|C4h E4h|A4w|-h C4q D4q|E4h C4h|E4h B3h|E4w'] },
+      { id: 'macdonald', title: 'Old MacDonald Had a Farm', by: 'Traditional – Part 2 plays above the tune for the “moo moo” part', key: 'F4',
+        parts: [
+          'F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4h. C4q|C4e C4e F4q F4h|C4e C4e F4q F4h|F4e F4e F4q F4e F4e F4q|F4e F4e F4e F4e F4h|F4q F4q F4q C4q|D4q D4q C4h|A4q A4q G4q G4q|F4w',
+          'C4w|F4h E4h|F4h E4h|A4h. G4q|A4h A4h|A4w|A4h A4h|A4w|A4h A4h|F4h E4h|F4h E4h|A4w'] }
+    ],
+    3: [
+      { id: 'frere', title: 'Frère Jacques (a round)', by: 'Traditional French round – Part 2 starts 2 bars after Part 1', key: 'F4', names: ['Part 1 – starts first', 'Part 2 – starts 2 bars later'],
+        parts: [
+          'F4q G4q A4q F4q|F4q G4q A4q F4q|A4q Bb4q C5h|A4q Bb4q C5h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h',
+          '-w|-w|F4q G4q A4q F4q|F4q G4q A4q F4q|A4q Bb4q C5h|A4q Bb4q C5h|C5e D5e C5e Bb4e A4q F4q|C5e D5e C5e Bb4e A4q F4q|F4q C4q F4h|F4q C4q F4h|F4q C4q F4h|F4q C4q F4h'] },
+      { id: 'yankee', title: 'Yankee Doodle (swap parts)', by: 'Traditional – halfway through, the tune moves to Part 2!', key: 'F4', names: ['Part 1 – tune, then harmony', 'Part 2 – harmony, then tune'],
+        parts: [
+          'F4q F4q G4q A4q|F4q A4q G4q C4q|F4q F4q G4q A4q|F4h E4h|F4q F4q G4q A4q|Bb4q A4q G4q F4q|E4q C4q D4q E4q|F4h F4h|A4q. A4e C5h|D5h Bb4h|C5h Bb4h|A4w',
+          'A3q. A3e C4h|A3h Bb3h|A3q. A3e C4h|C4w|C4h E4h|D4h Bb3h|C4h Bb3h|A3w|F4q F4q G4q A4q|Bb4q A4q G4q F4q|E4q C4q D4q E4q|F4h F4h'] },
+      { id: 'deck', title: 'Deck the Halls', by: 'Welsh carol – Part 2 has the F♯ in bar 8 too', key: 'C4',
+        parts: [
+          'G4q. F4e E4q D4q|C4q D4q E4q C4q|D4e E4e F4e D4e E4q. D4e|C4q B3q C4h|D4q. E4e F4q D4q|E4q. F4e G4q D4q|E4e F#4e G4q A4e B4e C5q|B4q A4q G4h|G4q. F4e E4q D4q|C4q D4q E4q C4q|A4e A4e A4e A4e G4q. F4e|E4q D4q C4h',
+          'E4h C4h|E4h G4h|B3h C4h|E4q D4q E4h|B3h A3h|C4h B3h|C4q D4q E4q E4q|G4q F#4q G4h|E4h C4h|E4h G4h|F4h D4h|C4q B3q C4h'] }
+    ],
+    4: [
+      { id: 'canon', title: 'Canon (Pachelbel)', by: 'Johann Pachelbel – Part 2 plays the famous repeating bass line', key: 'C4', names: ['Part 1 – melody', 'Part 2 – repeating bass'],
+        parts: [
+          'E5h D5h|C5h B4h|A4h G4h|A4h B4h|C4q E4q G4q F4q|E4q C4q E4q D4q|C4q A3q C4q G3q|F4q A4q G4q F4q|E5h D5h|C5h B4h|A4h G4h|A4q B4q C5h',
+          'C5h G4h|A4h E4h|F4h C4h|F4h G4h|C5h G4h|A4h E4h|F4h C4h|F4h G4h|C5h G4h|A4h E4h|F4h C4h|F4q G4q C4h'] },
+      { id: 'silent', title: 'Silent Night (4 parts)', by: 'Franz Gruber, 1818 – a carol in four parts', key: 'D4', time: [3, 4], names: ['Part 1 – tune', 'Part 2', 'Part 3', 'Part 4'],
+        parts: [
+          'A4q. B4e A4q|F#4h.|A4q. B4e A4q|F#4h.|E5h E5q|C#5h.|D5h D5q|A4h.|B4h B4q|D5q. C#5e B4q|A4q. B4e A4q|F#4h.',
+          'F#4q. G4e F#4q|D4h.|F#4q. G4e F#4q|D4h.|C#5h C#5q|A4h.|A4h A4q|F#4h.|G4h G4q|B4q. A4e G4q|F#4q. G4e F#4q|D4h.',
+          'A3h.|A3h.|A3h.|A3h.|E4h.|E4h.|F#4h.|A3h.|D4h.|D4h.|A3h.|A3h.',
+          'D4h.|D4h.|D4h.|D4h.|A3h.|A3h.|D4h.|D4h.|G3h.|G3h.|D4h.|D4h.'] },
+      { id: 'grace', title: 'Amazing Grace (4 parts)', by: 'Hymn – four parts, starting on an upbeat', key: 'G4', time: [3, 4], names: ['Part 1 – tune', 'Part 2', 'Part 3', 'Part 4'],
+        parts: [
+          'D4q|G4h B4e G4e|B4h A4q|G4h E4q|D4h D4q|G4h B4e G4e|B4h A4q|D5h._|D5h B4q|D5h B4e G4e|B4h A4q|G4h E4q|D4h D4q|G4h B4e G4e|B4h A4q|G4h._|G4h',
+          '-q|D4h.|D4h C4q|E4h C4q|G4h.|D4h.|D4h C4q|F#4h._|F#4h G4q|G4h.|G4h F#4q|E4h C4q|G4h.|D4h.|D4h C4q|D4h._|D4h',
+          '-q|B3h.|B3h A3q|G3h.|B3h.|B3h.|B3h A3q|A3h._|A3h B3q|D4h.|D4h.|G3h.|B3h.|B3h.|B3h A3q|B3h._|B3h',
+          '-q|G3h.|G3h D4q|C4h.|G3h.|G3h.|G3h D4q|D4h._|D4h G3q|G3h.|G3h A3q|C4h.|G3h.|G3h.|G3h D4q|G3h._|G3h'] }
+    ]
+  };
+  const duetSel = {};   // which part each pupil chose, per piece (this visit)
+  function duetsFor(key, lid) {
+    const f = TUNE_FAM[key], list = DUETS[+lid.slice(1)]; if (!f || !list) return null;
+    const conv = p => f.shift ? shiftP(p, f.shift) : p;
+    const store = `duets-${lid}/${key}`;
+    const ex = list.map(t => {
+      const parts = t.parts.map(m => parseBars(m, conv));
+      const names = t.names || (parts.length === 2 ? ['Part 1 – tune', 'Part 2 – harmony'] : parts.map((x, i) => `Part ${i + 1}${i ? '' : ' – tune'}`));
+      const sel = Math.min(duetSel[store + '/' + t.id] || 0, parts.length - 1);
+      return { id: t.id, name: parts.length > 2 ? `${parts.length} parts` : 'Duet', title: t.title, cap: t.by, time: t.time || [4, 4], parts, names, sel, bars: parts[sel], others: parts.filter((x, i) => i !== sel), tonic: conv(t.key) };
+    });
+    return Object.assign({}, f, { key, ex, set: 'duets', store, title: `Duets – Level ${lid.slice(1)} ${f.title}`, tonic: ex[0] && ex[0].tonic });
+  }
+  const DUET_COINS = { good: 10, bonus: 20 };
+  const DUET_PRESENT = 2.5;   // how much stronger the pupil's note must be than the notes either side of it   // a first mark of 8/10 or more on a piece, and all of a level's pieces at 8+
+  const duetProgress = n => { if (!DUETS[n]) return null; const k = bookKeyNow() || 'brass', b = duetsFor(k, 'l' + n), d = (A.S.book || {})[b.store] || {}; return { of: b.ex.length, n: b.ex.filter(e => d[e.id]).length }; };
+
   function addCounts(bars, time = [4, 4]) {   // 1 e & a 2 … under every note and rest, from where it falls in the bar
     const len = time[0] * 4 / time[1];
     bars.forEach((bar, bi) => {
@@ -4574,8 +4664,12 @@ const Trails = (() => {
       return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
     }).join('');
   }
+  function staveHTML(b, e, W) {   // a duet shows every part, the pupil's own in black
+    if (!e.parts) return bookStave(b, e, { W });
+    return e.parts.map((part, i) => `<div class="duet-staff ${i === e.sel ? 'mine' : 'other'}"><small>${esc(e.names[i])}${i === e.sel ? ' – <b>you</b>' : ''}</small>${bookStave(b, Object.assign({}, e, { bars: part }), { W })}</div>`).join('');
+  }
   function fillBookStaves(b) {
-    document.querySelectorAll('.bx-music[data-ex]').forEach(el => { el.innerHTML = bookStave(b, b.ex.find(e => e.id === el.dataset.ex), { W: el.clientWidth - 22 }); });
+    document.querySelectorAll('.bx-music[data-ex]').forEach(el => { el.innerHTML = staveHTML(b, b.ex.find(e => e.id === el.dataset.ex), el.clientWidth - 22); });
   }
   // the note-values key at the end of the book
   function valuesKey(b) {
@@ -4587,7 +4681,7 @@ const Trails = (() => {
   let bookTempo = 70, bookShow = null, bookAll = false;
   const bookPos = {};   // which exercise each book is showing
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
-  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band', check: '👂 Check my rhythm', judge: '👂 How did I do?' };
+  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band', check: '👂 Check my rhythm', judge: '👂 How did I do?', duet: '▶ Hear the duet', mine: '▶ Hear my part', along: '🎶 Play along', mark: '⭐ Mark my duet' };
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
   const SAMPLE_OF = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-tuned': 'glockenspiel' };
   const FAM_SAMPLE = { woodwind: 'flute', brass: 'trumpet', clarinet: 'clarinet', horn: 'french_horn', low: 'trombone', tuned: 'glockenspiel' };
@@ -4656,7 +4750,18 @@ const Trails = (() => {
   // Record the pupil playing along with the band (the band plays without the tune – the pupil is the tune!)
   /* ---- 👂 Check my rhythm: listen through the microphone and mark each note in time / early / late / missed ----
      Only the count-in clicks are heard; during the rhythm a dot flashes on each beat, so the microphone hears just the pupil. */
-  async function checkRhythm(b, e, btn, withPitch = false) {
+  // energy at one pitch and its first overtones (Goertzel), for "is this note sounding?" even when other notes sound too
+  function noteEnergy(buf, sr, f) {
+    let sum = 0;
+    for (let h = 1; h <= 3; h++) {
+      const w = 2 * Math.PI * f * h / sr; if (f * h > sr / 2.2) break;
+      const c = 2 * Math.cos(w); let s1 = 0, s2 = 0;
+      for (let i = 0; i < buf.length; i++) { const s0 = buf[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / buf.length)) + c * s1 - s2; s2 = s1; s1 = s0; }
+      sum += (s1 * s1 + s2 * s2 - c * s1 * s2) / h;
+    }
+    return sum;
+  }
+  async function checkRhythm(b, e, btn, withPitch = false, opts = {}) {
     let stream;
     try { stream = await cc.getStream(); }
     catch (err) { return A.modal('<h2>🎤 Microphone needed</h2><p>To check your rhythm, allow the app to use the microphone when your browser asks. If you said no by mistake, tap the 🔒 or 🎤 sign next to the web address and allow the microphone.</p>', [{ label: 'OK', primary: true }]); }
@@ -4667,13 +4772,23 @@ const Trails = (() => {
     const printed = new Map(); e.bars.forEach((bar, bi) => bar.forEach(n => printed.set(n, bi)));   // the bar number as printed on screen
     timeBars(e).forEach((bar, bi) => bar.forEach((n, ni) => { const prev = expect.prevNote; if (!n.rest && !(prev && prev.tie)) expect.push({ at: count + t * beat, bar: printed.has(n) ? printed.get(n) : bi, n }); expect.prevNote = n.rest ? null : n; t += n.d; }));
     const total = count + t * beat;
+    const pres = opts.others ? expect.map(() => []) : null, Tp = bookT(b);
     // listen
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = withPitch ? 2048 : 1024; src.connect(an);
     const buf = new Float32Array(an.fftSize), hits = [], frames = [], half = new Float32Array(an.fftSize / 2);
+    let an2 = null, buf2 = null;      // a duet: a longer listening window, to tell neighbouring notes apart
+    if (opts.others) { an2 = ac.createAnalyser(); an2.fftSize = 8192; src.connect(an2); buf2 = new Float32Array(an2.fftSize); }
     let nTick = 0;
     let floor = 0.004, prev = 0, armed = true, peak = 0, lastHit = -1;
     Sound.unlock(); Sound.stop();
+    let otherAt = null;
+    if (opts.others && e.others && e.others.length) {          // a duet: the app plays the other part(s) quietly while it listens
+      const lines = e.others.map(bars => partLine(b, e, bars, 0.3));
+      Sound.parts(lines, bookTempo, { delay: count, inst: tuneInst(b) });
+      const spans = []; lines.forEach(line => { let t = count; line.forEach(n => { if (n.m != null) spans.push([t, t + n.d * beat, n.m]); t += n.d * beat; }); });
+      otherAt = sec => spans.filter(([a, z]) => sec >= a && sec < z).map(x => x[2]);
+    }
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);
     const t0 = performance.now() + 50;   // the clicks are scheduled 50 ms ahead
     const dot = document.createElement('div'); dot.className = 'beat-dot'; dot.innerHTML = '<i></i><span>Listen… 1 2 3 4</span>';
@@ -4686,8 +4801,19 @@ const Trails = (() => {
       an.getFloatTimeDomainData(buf);
       let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
       const rms = Math.sqrt(sum / buf.length);
+      // a duet: is the pupil's own note sounding right now? (compared with the notes a semitone either side)
+      if (pres && now > count && nTick % 2 === 0) {
+        let k = -1; for (let i = 0; i < expect.length; i++) { if (expect[i].at + 0.15 <= now) k = i; else break; }
+        if (k >= 0 && (k === expect.length - 1 ? now < total : now < expect[k + 1].at - 0.03)) {
+          const f = 440 * Math.pow(2, (N.midi(expect[k].n.p) - Tp - 69) / 12), sr = ac.sampleRate;
+          an2.getFloatTimeDomainData(buf2);
+          const on = noteEnergy(buf2, sr, f), side = (noteEnergy(buf2, sr, f * 1.0595) + noteEnergy(buf2, sr, f / 1.0595)) / 2;
+          if (rms > floor * 2) pres[k].push(on / (side + 1e-9));
+        }
+      }
       // which note? (every 4th look, on a half-rate copy to keep it light on phones)
-      if (withPitch && now > count - 0.2 && ++nTick % 4 === 0) {
+      nTick++;
+      if (withPitch && now > count - 0.2 && nTick % 4 === 0) {
         for (let i = 0; i < half.length; i++) half[i] = (buf[2 * i] + buf[2 * i + 1]) / 2;
         const f = pitchOf(half, ac.sampleRate / 2, Math.max(floor * 2.5, 0.006));
         if (f > 0) frames.push({ t: now, m: 12 * Math.log2(f / 440) + 69 });
@@ -4706,12 +4832,14 @@ const Trails = (() => {
     const finish = (stopped) => {
       if (done) return; done = true; clearInterval(iv); stream.getTracks().forEach(x => x.stop()); ac.close(); resetBtns(); checkRhythm.stop = null;
       if (stopped) { slot.innerHTML = ''; return; }
-      showCheck(b, e, card, slot, expect, hits.filter(h => h > count - 0.35 * beat && h < total + 0.3), beat, withPitch ? frames : null);
+      if (pres) expect.forEach((x, i) => { const r = pres[i].slice().sort((p, q) => p - q); x.pres = r.length ? r[r.length >> 1] : null; });
+      if (pres) window.__duetPres = expect.map(x => x.pres == null ? null : Math.round(x.pres * 10) / 10);   // for testing
+      showCheck(b, e, card, slot, expect, hits.filter(h => h > count - 0.35 * beat && h < total + 0.3), beat, withPitch ? frames : null, otherAt);
     };
     checkRhythm.stop = () => finish(true);
   }
   const RM_COINS = { star: 10, bonus: 20 };   // Rhythm Master: three stars on an exercise (first time), all of a level's exercises
-  function showCheck(b, e, card, slot, expect, hits, beat, frames) {
+  function showCheck(b, e, card, slot, expect, hits, beat, frames, otherAt) {
     const tol = Math.min(0.17, beat * 0.28);
     // allow for the small delay of speakers and microphone: shift everything by the typical difference
     const diffs = expect.map(x => { let best = null; hits.forEach(h => { if (best == null || Math.abs(h - x.at) < Math.abs(best)) best = h - x.at; }); return best; }).filter(d => d != null && Math.abs(d) < beat * 0.45).sort((a, b) => a - b);
@@ -4728,11 +4856,21 @@ const Trails = (() => {
       const T = bookT(b), cents = leeway().c;
       heardNotes = frames.length >= Math.min(6, expect.length);
       expect.forEach((x, i) => {
-        const nx = expect[i + 1], a = x.at + shift + 0.07, z = Math.min(nx ? nx.at + shift - 0.03 : x.at + shift + 1, a + 0.7);
+        const nx = expect[i + 1], a = x.at + shift + 0.07, z = Math.min(nx ? nx.at + shift - 0.03 : x.at + shift + 1, a + (otherAt ? 1.5 : 0.7));
         const ms = frames.filter(f => f.t >= a && f.t <= z).map(f => f.m).sort((p, q) => p - q);
         if (ms.length < 2) return;
         const med = ms[ms.length >> 1], want = N.midi(x.n.p) - T, d = ((med - want) % 12 + 18) % 12 - 6;
-        if (Math.abs(d) * 100 > cents) { x.res = 'wrong'; x.heard = Math.round(med + T); }
+        const near = (q, m) => Math.abs((((q - m) % 12) + 18) % 12 - 6) * 100 <= cents;
+        // a duet: the other part sounds at the same time, so the pupil's note only has to be clearly there, not the loudest
+        if (otherAt && x.pres != null) {
+          if (x.pres >= DUET_PRESENT) { if (x.res === 'miss') x.res = 'ok'; return; }
+          if (x.res === 'ok') x.res = 'miss';        // a clap or the other part started a note here – but not the pupil's note
+        }
+        if (Math.abs(d) * 100 > cents) {
+          // in a duet the microphone may only be hearing the app's part – that's not the pupil playing a wrong note
+          const theirs = otherAt ? ms.filter(q => otherAt(x.at + shift + 0.1).some(m => near(q, m))).length >= ms.length * 0.5 : false;
+          if (theirs) { x.res = 'miss'; x.drowned = true; } else { x.res = 'wrong'; x.heard = Math.round(med + T); }
+        }
         else if (x.res === 'miss') x.res = 'ok';      // a smooth (slurred) note with no clear start, but the right note was there
       });
     }
@@ -4743,11 +4881,21 @@ const Trails = (() => {
     // colour the notes on the stave
     const COL = { ok: '#2f9e44', early: '#e67700', late: '#e67700', miss: '#e03131', wrong: '#e03131' };
     expect.forEach(x => { x.n.col = COL[x.res]; });
-    const el = card.querySelector('.bx-music'); el.innerHTML = bookStave(b, e, { W: el.clientWidth - 22 });
+    const el = card.querySelector('.bx-music'); el.innerHTML = staveHTML(b, e, el.clientWidth - 22);
     expect.forEach(x => { delete x.n.col; });
     // coins: 10 the first time each exercise gets three stars, and a 20-coin bonus when the whole level has three stars
     // (saved per level, not per instrument, so switching books can't earn them twice)
     let coinMsg = '';
+    const mark = Math.round(score * 10), duet = b.set === 'duets';
+    if (duet && (hits.length || (frames && frames.length))) {
+      const S = A.S, lv = b.store.split('/')[0].replace('duets-', ''); S.duetMarks = S.duetMarks || {}; const got = S.duetMarks[lv] = S.duetMarks[lv] || {};
+      const before = got[e.id]; if (before == null || mark > before) got[e.id] = mark;
+      if (mark >= 8 && !(before >= 8)) {
+        A.earn(DUET_COINS.good); coinMsg = `🪙 +${DUET_COINS.good} coins for ${mark} out of 10!`;
+        const lvN = +lv.slice(1); if (DUETS[lvN].every(t => got[t.id] >= 8) && !got._bonus) { got._bonus = 1; A.earn(DUET_COINS.bonus); coinMsg += ` And +${DUET_COINS.bonus} bonus coins – 8 or more on every piece! 🎶`; A.celebrate(); }
+      }
+      A.save();
+    }
     if (stars === 3 && hits.length && b.set === 'rhythm') {
       const S = A.S, lv = b.store.split('/')[0]; S.rmStars = S.rmStars || {}; const got = S.rmStars[lv] = S.rmStars[lv] || {};
       if (!got[e.id]) {
@@ -4764,13 +4912,16 @@ const Trails = (() => {
       if (w) return `<li>Bar ${bar}: you played <b>${nm(w.heard)}</b> – it should be <b>${nm(N.midi(w.n.p))}</b>. Play it slowly and check your fingering.</li>`;
       return `<li>Bar ${bar}: ${[...new Set(xs.map(x => words[x.res]))].join(' and ')} – ${frames ? 'play it slowly while you count' : 'clap it slowly while you count'}.</li>`;
     }).join('');
+    const drowned = expect.filter(x => x.drowned).length;
     slot.innerHTML = `<div class="check-box ${stars === 3 ? 'great' : ''}">
-      <div class="check-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      ${duet ? `<div class="duet-mark"><b>${mark}</b><span>out of 10</span></div>` : `<div class="check-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`}
       <b>${hits.length === 0 && !(frames && frames.length) ? 'I didn’t hear anything – is the microphone on? Play or clap nice and clearly.' : frames && !heardNotes ? 'I couldn’t hear clear notes – play it on your instrument, nice and steady.' : stars === 3 ? `Brilliant! ${ok} of ${n} notes ${frames ? 'right' : 'right in time'}.` : `${ok} of ${n} notes ${frames ? 'right' : 'in time'}.`}</b>
       ${hits.length || (frames && frames.length) ? `<p class="small"><span class="key ok">● ${frames ? 'right note, in time' : 'in time'}</span> <span class="key el">● a bit early or late</span> <span class="key mi">● ${frames ? 'wrong note or missed' : 'missed'}</span>${extra > 1 ? ` · I also heard ${extra} extra notes` : ''}</p>` : ''}
       ${tips && hits.length ? `<ul class="small">${tips}</ul>` : ''}
+      ${duet && drowned >= Math.max(2, expect.length * 0.15) ? '<p class="small">🎧 Some of the time I could only hear the other part. Wear headphones, or play nice and strong, close to the device.</p>' : ''}
       ${coinMsg ? `<p class="coin-msg">${coinMsg}</p>` : ''}
-      ${stars === 3 ? '<p class="small">You’ve got it! Tick <b>I can play this</b>, or try a quicker speed.</p>' : `<p class="small">Notes in <b style="color:#e03131">red</b> need the most practice. Try again – press <b>${frames ? BTN.judge : BTN.check}</b>.</p>`}</div>`;
+      ${duet ? (mark >= 8 ? `<p class="small">${mark === 10 ? 'A perfect duet! ' : 'Great playing! '}Tick <b>I can play this</b> – then try the other part${e.parts.length > 2 ? 's' : ''}.</p>` : `<p class="small">Notes in <b style="color:#e03131">red</b> need the most practice. Play your part on its own first (<b>${BTN.mine}</b>), then try <b>${BTN.mark}</b> again.</p>`)
+        : stars === 3 ? '<p class="small">You’ve got it! Tick <b>I can play this</b>, or try a quicker speed.</p>' : `<p class="small">Notes in <b style="color:#e03131">red</b> need the most practice. Try again – press <b>${frames ? BTN.judge : BTN.check}</b>.</p>`}</div>`;
   }
   async function recordEx(b, e, btn) {
     if (!window.MediaRecorder || !navigator.mediaDevices) return A.modal('<h2>Recording isn’t available</h2><p>This browser can’t record. Try Chrome, Edge or Safari.</p>', [{ label: 'OK', primary: true }]);
@@ -4829,48 +4980,71 @@ const Trails = (() => {
     clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
     return len;
   }
+  // the notes of one part as the player hears them (ties joined), in concert pitch
+  function partLine(b, e, bars, vol) {
+    const T = bookT(b), line = [];
+    [].concat(...timeBars(Object.assign({}, e, { bars, play: null }))).forEach((n, i, all) => { const prev = all[i - 1]; if (prev && prev.tie && !n.rest && line.length) line[line.length - 1].d += n.d; else line.push({ m: n.rest ? null : N.midi(n.p) - T, d: n.d, vol }); });
+    return line;
+  }
+  // a duet: every part (all = true), or just the other parts so the pupil plays along
+  function playDuet(b, e, btn, all) {
+    Sound.unlock();
+    const bpb = e.time[0], beat = 60 / bookTempo, count = bpb * beat;
+    const lines = (all ? e.parts : e.others).map(bars => partLine(b, e, bars, bars === e.bars ? 0.46 : 0.36));
+    const len = Sound.parts(lines, bookTempo, { delay: count, inst: tuneInst(b) });
+    const beats = Math.round((len - count) / beat);
+    for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);
+    if (!all) for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % bpb === 0, 0.1);
+    resetBtns(); btn.classList.add('on'); btn.textContent = '■ Stop';
+    clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
+    return len;
+  }
   function bookView(lid, set = 'book') {
-    if (set === 'book' ? !['l1', 'l2', 'l3'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : set === 'grade1' ? GRADE1 : TUNES)[+String(lid).slice(1)]) return A.go('#map');
+    if (set === 'book' ? !['l1', 'l2', 'l3'].includes(lid) : !(set === 'rhythm' ? RHYTHMS : set === 'grade1' ? GRADE1 : set === 'duets' ? DUETS : TUNES)[+String(lid).slice(1)]) return A.go('#map');
     const S = A.S; S.book = S.book || {};
-    const rhythm = set === 'rhythm', g1 = set === 'grade1', tunes = set === 'tunes' || rhythm || g1;
+    const rhythm = set === 'rhythm', g1 = set === 'grade1', duets = set === 'duets', tunes = set === 'tunes' || rhythm || g1 || duets;
     const FAMS = g1 ? Object.fromEntries(G1_FAMS.map(k => [k, TUNE_FAM[k]])) : tunes || lid !== 'l1' ? TUNE_FAM : BOOKS;
     let key = bookShow || bookKeyNow() || (A.TEACHER || tunes ? 'brass' : null);
     if (g1 && !FAMS[key]) key = 'brass';
-    const b = key && (rhythm ? rhythmFor(key, lid) : tunes ? tunesFor(key, lid, set) : bookOf(lid, key));
+    const b = key && (rhythm ? rhythmFor(key, lid) : duets ? duetsFor(key, lid) : tunes ? tunesFor(key, lid, set) : bookOf(lid, key));
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
     // start on the first exercise not yet ticked
     let pos = b && b.ex.length ? (bookPos[b.store] != null ? bookPos[b.store] : Math.max(0, b.ex.findIndex(e => !done[e.id]))) : 0;
     if (b && pos >= b.ex.length) pos = 0;
+    const stdBtns = e => `<button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button>${rhythm ? `<button class="btn check" data-bplay="${e.id}" data-mode="check">${BTN.check}</button>` : `<button class="btn check" data-bplay="${e.id}" data-mode="judge">${BTN.judge}</button>`}<button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>`;
+    const duetBtns = e => `<button class="btn" data-bplay="${e.id}" data-mode="duet">${BTN.duet}</button><button class="btn" data-bplay="${e.id}" data-mode="mine">${BTN.mine}</button><button class="btn" data-bplay="${e.id}" data-mode="along">${BTN.along}</button><button class="btn check" data-bplay="${e.id}" data-mode="mark">${BTN.mark}</button>`;
     if (b) bookPos[b.store] = pos;
     $('#view').innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-go="#map">← Mountain</button></div>
       <div class="card book-head">
-        <h2>${rhythm ? '🥁 Rhythm Master' : g1 ? '🎓 ABRSM Grade 1 pieces' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
+        <h2>${rhythm ? '🥁 Rhythm Master' : duets ? (b && b.ex.some(e => e.parts.length > 2) ? '🎶 Duets & four-part pieces' : '🎶 Duets') : g1 ? '🎓 ABRSM Grade 1 pieces' : tunes ? '🎵 Popular tunes you should know' : '📖 ' + (b ? esc(b.title) : 'Level 1 book')}</h2>
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>${g1 ? `ABRSM Grade 1 pieces for ${esc(TUNE_FAM[key].title.toLowerCase())} will be added later – your teacher is working on them! 🎶` : 'New tunes for this level are on their way – your teacher will add them soon! 🎶'}</p>` : ''}
-        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
-          <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
-          ${info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
+        ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : duets ? 'pieces to play together' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
+          <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : duets ? 'Choose your part 🎼 · Hear it 👂 · Play along 🎶 · Get a mark ⭐' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
+          ${duets ? info('<p><b>Your part</b>: choose which part you will play. Your part is shown in black – the others are paler.</p><p><b>▶ Hear the duet</b> plays all the parts together. <b>▶ Hear my part</b> plays just yours, so you can learn it.</p><p><b>🎶 Play along</b> plays the other part(s) while you play yours.</p><p><b>⭐ Mark my duet</b> does the same, but listens to you and gives you a <b>mark out of 10</b>. For the best mark, <b>wear headphones</b> so the microphone only hears you – or play nice and strong, close to the device.</p><p>Get <b>8 out of 10</b> or more on a piece for coins – and try playing the other part too!</p>') : ''}
+          ${duets ? '' : info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
         : tunes ? '' : `<p>There isn't a book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
           <label>${tunes ? 'Music for' : 'Book'}: <select id="bk-which">${Object.entries(FAMS).map(([k, x]) => `<option value="${k}" ${k === key ? 'selected' : ''}>${esc(x.title)}${k === bookKeyNow() ? ' (yours)' : ''}</option>`).join('')}${b ? '' : '<option selected disabled>Choose a book…</option>'}</select></label>
           <label>Speed: <select id="bk-tempo">${[[56, 'Slow'], [70, 'Steady'], [88, 'Quicker']].map(([v, t]) => `<option value="${v}" ${v === bookTempo ? 'selected' : ''}>${t} (${v} beats a minute)</option>`).join('')}</select></label>
-          ${b && b.ex.length ? `<button class="btn ghost" id="bk-print">🖨 Print ${rhythm ? 'these rhythms' : tunes ? 'these tunes' : 'this book'}</button>` : ''}
+          ${b && b.ex.length ? `<button class="btn ghost" id="bk-print">🖨 Print ${rhythm ? 'these rhythms' : duets ? 'these pieces' : tunes ? 'these tunes' : 'this book'}</button>` : ''}
         </div>
       </div>
       ${b && b.ex.length ? `<div class="bk-nav">
           <button class="btn ghost" id="bk-prev" ${bookAll || pos === 0 ? 'disabled' : ''}>◀ Back</button>
-          <div class="bk-dots">${bookAll ? `<b>All ${b.ex.length}</b>` : `<b>${rhythm ? 'Rhythm' : tunes ? 'Tune' : 'Exercise'} ${pos + 1} of ${b.ex.length}</b><span>${b.ex.map((e, i) => `<i class="${done[e.id] ? 'y' : ''} ${i === pos ? 'on' : ''}" data-pos="${i}" title="${esc(e.title || e.name)}"></i>`).join('')}</span>`}</div>
+          <div class="bk-dots">${bookAll ? `<b>All ${b.ex.length}</b>` : `<b>${rhythm ? 'Rhythm' : duets ? 'Piece' : tunes ? 'Tune' : 'Exercise'} ${pos + 1} of ${b.ex.length}</b><span>${b.ex.map((e, i) => `<i class="${done[e.id] ? 'y' : ''} ${i === pos ? 'on' : ''}" data-pos="${i}" title="${esc(e.title || e.name)}"></i>`).join('')}</span>`}</div>
           <button class="btn ${!bookAll && done[b.ex[pos].id] ? 'primary' : 'ghost'}" id="bk-next" ${bookAll || pos === b.ex.length - 1 ? 'disabled' : ''}>Next ▶</button>
         </div>
         <p class="bk-all"><button class="linkish" id="bk-all">${bookAll ? '◻ Show one at a time' : '☰ Show them all'}</button></p>` : ''}
       ${b ? b.ex.filter((e, i) => bookAll || i === pos).map(e => `
         <div class="card book-ex ${done[e.id] ? 'done' : ''}">
-          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : g1 ? '🎓' : tunes ? '🎵' : esc(e.name)}</span>${rhythm && ((S.rmStars || {})['rhythm-' + lid] || {})[e.id] ? '<span class="rm-got" title="Three stars – coins earned">⭐⭐⭐</span>' : ''}${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          <div class="bx-head"><span class="bx-no">${rhythm ? '🥁 ' + esc(e.name) : duets ? '🎶 ' + esc(e.name) : g1 ? '🎓' : tunes ? '🎵' : esc(e.name)}</span>${duets && ((S.duetMarks || {})[lid] || {})[e.id] != null ? `<span class="rm-got" title="Your best mark">⭐ Best: ${S.duetMarks[lid][e.id]}/10</span>` : ''}${rhythm && ((S.rmStars || {})['rhythm-' + lid] || {})[e.id] ? '<span class="rm-got" title="Three stars – coins earned">⭐⭐⭐</span>' : ''}${e.title ? `<b class="bx-title">${esc(e.title)}</b>` : ''}${e.cap ? `<i class="bx-cap">${esc(e.cap)}</i>` : ''}</div>
+          ${duets ? `<div class="duet-parts"><span>Your part:</span>${e.names.map((nm, i) => `<button class="btn small ${i === e.sel ? 'primary' : 'ghost'}" data-dpart="${e.id}" data-i="${i}">${esc(nm)}</button>`).join('')}</div>` : ''}
           <div class="bx-music" data-ex="${e.id}"></div>
-          <div class="bx-btns"><button class="btn" data-bplay="${e.id}" data-mode="tune">${BTN.tune}</button>${rhythm ? `<button class="btn check" data-bplay="${e.id}" data-mode="check">${BTN.check}</button>` : `<button class="btn check" data-bplay="${e.id}" data-mode="judge">${BTN.judge}</button>`}<button class="btn ghost" data-bplay="${e.id}" data-mode="band">${BTN.band}</button><button class="btn ghost" data-bplay="${e.id}" data-mode="rec">${BTN.rec}</button>
+          <div class="bx-btns">${duets ? duetBtns(e) : stdBtns(e)}
             <label class="chk bx-tick"><input type="checkbox" data-bdone="${e.id}" ${done[e.id] ? 'checked' : ''}> I can play this</label></div>
           <div class="bx-rec"></div>
         </div>`).join('') + (tunes || !b.keyNote || !(bookAll || pos === b.ex.length - 1) ? '' : `<div class="card"><h3>Note values</h3>${valuesKey(b)}</div>`) : ''}`;
@@ -4887,12 +5061,12 @@ const Trails = (() => {
     document.querySelectorAll('.book-ex').forEach(c => { const id = c.querySelector('[data-bplay]').dataset.bplay; showRec(b, b.ex.find(e => e.id === id), c.querySelector('.bx-rec')); });
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
-    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${bookStave(b, e, { W: 660 })}</div>`).join('')}${tunes || !b.keyNote ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
+    $('#bk-print').onclick = () => printWin(b.title, `<h1>${esc(b.title)}</h1><p class="sub">${esc(b.who)} · The Musical Mountain Climb</p>${b.ex.map(e => `<div class="sec"><h3>${tunes ? '' : esc(e.name)}${e.title ? (tunes ? '' : ' – ') + esc(e.title) : ''}${e.cap ? ` <small><i>${esc(e.cap)}</i></small>` : ''}</h3>${staveHTML(b, e, 660)}</div>`).join('')}${tunes || !b.keyNote ? '' : `<div class="sec"><h3>Note values</h3>${valuesKey(b)}</div>`}`);
     const sounds = [tuneInst(b), ...BAND_SOUNDS].filter(Boolean);
     sounds.forEach(x => Sound.load(x));       // start fetching the instrument recordings now
     document.querySelectorAll('[data-bplay]').forEach(btn => btn.onclick = async () => {
       if (recordEx.stop) { recordEx.stop(); if (btn.dataset.mode === 'rec') return; }
-      if (checkRhythm.stop) { checkRhythm.stop(); if (btn.dataset.mode === 'check' || btn.dataset.mode === 'judge') return; }
+      if (checkRhythm.stop) { checkRhythm.stop(); if (btn.dataset.mode === 'check' || btn.dataset.mode === 'judge' || btn.dataset.mode === 'mark') return; }
       if (btn.classList.contains('on')) { Sound.stop(); clearTimeout(playEx.t); resetBtns(); return; }
       if (btn.classList.contains('loading')) return;
       const ex = b.ex.find(e => e.id === btn.dataset.bplay);
@@ -4901,7 +5075,13 @@ const Trails = (() => {
       if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
       if (btn.dataset.mode === 'check') return checkRhythm(b, ex, btn);
       if (btn.dataset.mode === 'judge') return checkRhythm(b, ex, btn, true);
+      if (btn.dataset.mode === 'mark') return checkRhythm(b, ex, btn, true, { others: true });
+      if (btn.dataset.mode === 'duet' || btn.dataset.mode === 'along') return playDuet(b, ex, btn, btn.dataset.mode === 'duet');
       playEx(b, ex, btn, btn.dataset.mode === 'band');
+    });
+    document.querySelectorAll('[data-dpart]').forEach(x => x.onclick = () => {
+      Sound.stop(); clearTimeout(playEx.t); if (checkRhythm.stop) checkRhythm.stop();
+      duetSel[b.store + '/' + x.dataset.dpart] = +x.dataset.i; bookView(lid, set);
     });
     document.querySelectorAll('[data-bdone]').forEach(cb => cb.onchange = () => {
       S.book[b.store] = S.book[b.store] || {}; S.book[b.store][cb.dataset.bdone] = cb.checked; A.save();
@@ -5022,7 +5202,7 @@ const Trails = (() => {
     leave();
     if (name === 'compose' && CSPEC[arg]) { composeView(arg); return true; }
     if (name === 'practice') { practiceView(); return true; }
-    if (name === 'book' || name === 'tunes' || name === 'rhythm' || name === 'grade1') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
+    if (name === 'book' || name === 'tunes' || name === 'rhythm' || name === 'grade1' || name === 'duets') { bookView(arg, name); cleanup.push(() => { clearTimeout(playEx.t); if (recordEx.stop) recordEx.stop(); if (checkRhythm.stop) checkRhythm.stop(); }); return true; }
     if (name === 'trail') {
       if (arg === 'l1-clef') { drawRoute(); return true; }
       if (arg === 'l1-listen') { listenView(); return true; }
@@ -5035,7 +5215,7 @@ const Trails = (() => {
   }
 
   function init(api) { A = api; }
-  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), grade1Progress, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress, rhythmProgress };
+  return { init, view, leave, list, trailDone, TRAILS, cc, pitchOf, notesFrom, snapPc, LEEWAY, teacherCode: () => teacherCode(), grade1Progress, duetProgress, careCard, bindCare, perfCard, bindPerf, stampHTML, bindStamps, printLogbook, PERF, bookProgress, tunesProgress, rhythmProgress };
 })();
 
 </script>
@@ -5325,10 +5505,11 @@ const Trails = (() => {
         pct: done ? 100 : Math.min(100, Math.round(((r && r.pts) || 0) / target() * 100)), tag: st.kind, tagName: st.kind === 'aural' ? 'Listening' : st.kind === 'mixed' ? 'Mixed' : 'Theory' });
     };
     const theorySt = L.stages.filter(st => st.kind !== 'aural'), auralSt = L.stages.filter(st => st.kind === 'aural');
-    const bp = L.n <= 3 ? Trails.bookProgress(L.n) : null, tp = Trails.tunesProgress(L.n), rp = Trails.rhythmProgress(L.n); const g1p = Trails.grade1Progress(L.n);
+    const bp = L.n <= 3 ? Trails.bookProgress(L.n) : null, tp = Trails.tunesProgress(L.n), rp = Trails.rhythmProgress(L.n); const g1p = Trails.grade1Progress(L.n); const dp = Trails.duetProgress(L.n);
     const play = (L.n <= 3 ? row({ cls: 'book', done: bp && bp.n === bp.of, href: open && '#book/l' + L.n, icon: '📖', title: bp ? esc(bp.title) : `Level ${L.n} book`, small: `The exercises for your instrument.${bp ? ` ${bp.n}/${bp.of} ticked.` : ''}`, pct: bp ? Math.round(bp.n / bp.of * 100) : null, tag: 'practical', tagName: 'Play' }) : '')
       + (rp ? row({ cls: 'rhythm', done: rp.n === rp.of, href: open && '#rhythm/l' + L.n, icon: open ? '🥁' : '🔒', title: 'Rhythm Master', small: `Clap, count and play this level's new rhythms. ${rp.n}/${rp.of} ticked.`, pct: Math.round(rp.n / rp.of * 100), tag: 'rhythm', tagName: 'Rhythm' }) : '')
       + row({ cls: 'side tunes', done: tp.of && tp.n === tp.of, href: open && '#tunes/l' + L.n, icon: open ? '🎵' : '🔒', title: 'Popular tunes you should know', small: tp.of ? `${tp.of} famous tunes. ${tp.n}/${tp.of} ticked.` : 'New tunes coming soon!', pct: tp.of ? Math.round(tp.n / tp.of * 100) : null, tag: 'tunes', tagName: 'Tunes' })
+      + (dp ? row({ cls: 'side tunes', done: dp.of && dp.n === dp.of, href: open && '#duets/l' + L.n, icon: open ? '🎶' : '🔒', title: L.n === 4 ? 'Duets & four-part pieces' : 'Duets', small: `Play together and get a mark out of 10. ${dp.n}/${dp.of} ticked.`, pct: dp.of ? Math.round(dp.n / dp.of * 100) : null, tag: 'tunes', tagName: 'Together' }) : '')
       + (g1p && g1p.show ? row({ cls: 'side tunes', done: g1p.of && g1p.n === g1p.of, href: open && '#grade1/l' + L.n, icon: open ? '🎓' : '🔒', title: 'ABRSM Grade 1 pieces', small: g1p.of ? `Exam pieces for your instrument. ${g1p.n}/${g1p.of} ticked.` : 'Pieces for your instrument will be added later.', pct: g1p.of ? Math.round(g1p.n / g1p.of * 100) : null, tag: 'tunes', tagName: 'Exam' }) : '')
 ;
     const composeRows = compose.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: 'Compose' })).join('');
