@@ -631,3 +631,7 @@ nav button[hidden]{display:none!important}
 .speed-bands span{background:#f1f3f5;border-radius:99px;padding:3px 10px}
 .speed-best small{font-weight:700}
 .speed-verdict{font-size:1.15rem}
+
+.speed-keys.acc{grid-template-columns:repeat(9,1fr)}
+.speed-key.sk-acc{background:#fff4e6}
+@media (max-width:620px){.speed-keys.acc{grid-template-columns:repeat(5,1fr)}}
