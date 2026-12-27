@@ -18,6 +18,9 @@ const Fingering = (() => {
   // Horn in F (single horn, or the F side of a double horn), written F♯3 – C5
   const HORN = table('F#3', ['2', '0', '23', '12', '1', '2',                   // F♯3 G3 G♯3 A3 B♭3 B3
     '0', '12', '1', '2', '0', '1', '2', '0', '23', '12', '1', '2', '0']);      // C4 … C5
+  // B♭ side of a double horn (thumb valve pressed), still reading horn in F. Its open notes are written C4, F4, A4, C5.
+  const HORN_BB = table('F#3', ['123', '13', '23', '12', '1', '2',             // F♯3 G3 G♯3 A3 B♭3 B3
+    '0', '23', '12', '1', '2', '0', '12', '1', '2', '0', '1', '2', '0']);       // C4 … C5
   // Tubas read concert pitch. Their fingerings follow the trumpet's, a set distance away:
   // B♭ (BB♭) tuba concert X = trumpet written X + 2 octaves and a tone; E♭ (EE♭) tuba concert X = trumpet written X + 21 semitones.
   const tuba = shift => m => TRUMPET[m + shift];
@@ -51,13 +54,14 @@ const Fingering = (() => {
     sax: { name: 'Saxophone', get: m => SAX[m], draw: (f) => wood(f, 'sax') },
     clarinet: { name: 'Clarinet', get: m => CLARINET[m], draw: (f) => wood(f, 'clarinet') },
     trumpet: { name: 'Trumpet', get: m => TRUMPET[m], draw: valves },
-    horn: { name: 'Horn in F', get: m => HORN[m], draw: valves },
+    horn: { name: 'F horn', get: m => HORN[m], draw: valves },
+    hornBb: { name: 'B♭ horn (thumb)', get: m => HORN_BB[m], draw: f => valves(f, true) },
     trombone: { name: 'Trombone', get: m => TROMBONE[m], draw: slide },
     tubaEb: { name: 'E♭ tuba', get: tuba(21), draw: valves },
     tubaBb: { name: 'B♭ tuba', get: tuba(26), draw: valves },
     tuned: { name: 'Glockenspiel / xylophone', get: m => (m >= 60 && m <= 84 ? m : undefined), draw: bars }
   };
-  const FAMILY = { woodwind: ['flute', 'sax'], brass: ['trumpet'], clarinet: ['clarinet'], horn: ['horn'], low: ['trombone', 'tubaEb', 'tubaBb'], tuned: ['tuned'] };
+  const FAMILY = { woodwind: ['flute', 'sax'], brass: ['trumpet'], clarinet: ['clarinet'], horn: ['horn', 'hornBb'], low: ['trombone', 'tubaEb', 'tubaBb'], tuned: ['tuned'] };
   const MY = { 'my-flute': 'flute', 'my-sax': 'sax', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'horn', 'my-trombone': 'trombone', 'my-tuba': 'tubaEb', 'my-tuned': 'tuned' };
 
   /* ---------------- the diagrams ---------------- */
@@ -68,10 +72,13 @@ const Fingering = (() => {
     (lab ? `<text x="${x}" y="${y + 3.5}" font-size="9" font-weight="700" text-anchor="middle" fill="${on ? LIGHT : DARK}">${lab}</text>` : '');
   const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${body}</svg>`;
 
-  function valves(f) {
-    const on = n => f.includes(String(n));
-    return { pic: svg(150, 56, [1, 2, 3].map(n => dot(30 + (n - 1) * 45, 28, 18, on(n), n)).join('')),
-      words: f === '0' ? 'Open – no valves' : 'Press valve' + (f.length > 1 ? 's ' : ' ') + f.split('').join(' + ') };
+  function valves(f, thumb) {
+    const on = n => f.includes(String(n)), x0 = thumb ? 62 : 30;
+    const pic = (thumb ? dot(22, 28, 14, true, 'T') + `<text x="22" y="54" font-size="9" text-anchor="middle" fill="${DARK}">thumb</text>` : '') +
+      [1, 2, 3].map(n => dot(x0 + (n - 1) * 45, 28, 18, on(n), n)).join('');
+    const v = f === '0' ? '' : 'valve' + (f.length > 1 ? 's ' : ' ') + f.split('').join(' + ');
+    return { pic: svg(thumb ? 182 : 150, 58, pic),
+      words: thumb ? 'Press the thumb valve' + (v ? ' + ' + v : ' only') : v ? 'Press ' + v : 'Open – no valves' };
   }
   function slide(pos) {
     let s = `<line x1="14" y1="30" x2="196" y2="30" stroke="${LINE}" stroke-width="3" stroke-linecap="round"/>`;
