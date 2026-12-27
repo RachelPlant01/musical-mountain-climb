@@ -670,6 +670,11 @@ nav button[hidden]{display:none!important}
 
 .bx-btns .btn.on,.bx-btns .btn[data-mode].on{background:#ffe3e3;border-color:#fa5252;color:#c92a2a}
 
+.parent-box{border:1px solid #d0bfff;background:#f8f0fc;border-radius:12px;padding:10px 12px;margin:10px 0}
+.parent-box.signed{border-color:#8ce99a;background:#ebfbee}
+.parent-box .btn{margin-top:4px}
+.signed-tag{display:inline-block;background:#ebfbee;color:#2b8a3e;border-radius:99px;padding:0 6px;font-size:.85em;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -5356,12 +5361,15 @@ const Trails = (() => {
     S.passport = pass; S.unlockAll = false;
     saveLocal(); applySettings();
   }
+  // parent signatures come only from the server's own record (a pupil can't write them)
+  function keepSigned(r) { if (!session) return; session.signed = r.signed || {}; session.parent = !!r.parent; try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {} }
   async function pullOnStart() {
     if (!session) return;
     if (localStorage.getItem(DIRTY_KEY)) { pushNow(); return; }
     try {
       const r = await Cloud.rpc('mmc_login', { p_code: session.code, p_pin: session.pin });
       if (r && r.ok) {
+        keepSigned(r);
         if (r.progress && Object.keys(r.progress).length) { loadFrom(r.progress); if (!/^#(stage|check)\//.test(location.hash)) render(); }
         setSync('ok', '☁️ Saved online');
       } else setSync('bad', '⚠️ ' + ((r && r.error) || 'Sign in again'));
@@ -5404,7 +5412,7 @@ const Trails = (() => {
     const m = $('#modal');
     m.innerHTML = `<div class="modal-card">${html}<div class="modal-btns">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${b.label}</button>`).join('')}</div></div>`;
     m.classList.add('open');
-    m.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => { const b = buttons[+el.dataset.i]; closeModal(); b.run && b.run(); }));
+    m.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => { const b = buttons[+el.dataset.i]; if (!b.keep) closeModal(); b.run && b.run(); }));   // keep: the button closes the box itself (e.g. after checking a PIN)
   }
   function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
 
@@ -6058,9 +6066,10 @@ const Trails = (() => {
         <h3>This week (from ${wk})</h3>
         <div class="days">${days.map((d, i) => `<button class="day ${P.days[i] ? 'on' : ''}" data-day="${i}">${d}<span>${P.days[i] ? '✓' : ''}</span></button>`).join('')}</div>
         <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'}</p>
+        ${parentBox(wk, P)}
         <label>Focus piece / skill this week <input id="focus" value="${esc(P.focus)}" placeholder="e.g. G major scale, Band piece bars 9–16"></label>
         <div class="tip-row"><label>My teacher’s top tip this week <input id="tip" value="${esc(P.tip || '')}" maxlength="140" placeholder="e.g. Breathe before the long note in bar 6"></label><label class="short">Teacher initials <input id="tipby" value="${esc(P.tipBy || '')}" maxlength="6"></label></div>
-        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th><th>Focus</th><th>Teacher’s tip</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td><td>${esc(S.practice[k].focus || '')}</td><td>${esc(S.practice[k].tip || '')}${S.practice[k].tipBy ? ' – ' + esc(S.practice[k].tipBy) : ''}</td></tr>`).join('')}</table>` : ''}
+        ${past.length ? `<h3>Earlier weeks</h3><table class="past"><tr><th>Week of</th><th>Days</th>${session ? '<th>Parent</th>' : ''}<th>Focus</th><th>Teacher’s tip</th></tr>${past.map(k => `<tr><td>${k}</td><td>${(S.practice[k].days || []).filter(Boolean).length}</td>${session ? `<td>${signedText(k, true)}</td>` : ''}<td>${esc(S.practice[k].focus || '')}</td><td>${esc(S.practice[k].tip || '')}${S.practice[k].tipBy ? ' – ' + esc(S.practice[k].tipBy) : ''}</td></tr>`).join('')}</table>` : ''}
       </div>
       <div class="card practical"><h2>✅ On my instrument (from the logbook)</h2><p class="muted small">These are done with your instrument and your teacher, so tick them off here when your teacher agrees. When you pass a level, your teacher can stamp it.</p>
         ${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${L.name}</h3><div class="checklist">${Content.CHECKLIST[L.id].map((t, i) => { const k = L.id + '-' + i; return `<label class="chk"><input type="checkbox" data-chk="${k}" ${S.checklist[k] ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>${Trails.stampHTML(L.id)}`).join('')}
@@ -6079,8 +6088,48 @@ const Trails = (() => {
     document.querySelectorAll('.log-actions a[href^="#log-"]').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
     Trails.bindStamps(logView); Trails.bindPerf(logView); Trails.bindCare();
     document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.days[+b.dataset.day] = P.days[+b.dataset.day] ? 0 : 1; save(); logView(); });
+    const ps = $('#parent-sign'); if (ps) ps.onclick = () => parentSign(wk, P);
     document.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { S.checklist[c.dataset.chk] = c.checked; save(); });
     save();
+  }
+
+  /* ---------- parent sign-off (needs a climber code and a parent PIN from the teacher) ---------- */
+  const fmtDay = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  function signedText(wk, short) {
+    const g = session && session.signed && session.signed[wk];
+    if (!g) return short ? '–' : '';
+    return short ? `✅ ${g.days} day${g.days === 1 ? '' : 's'}` : `✅ <b>Signed by a parent</b> on ${fmtDay(g.at)} – ${g.days} day${g.days === 1 ? '' : 's'} of practice.`;
+  }
+  function parentBox(wk, P) {
+    if (TEACHER || !Cloud.ready) return '';
+    if (!session) return `<div class="parent-box"><b>👪 Parent sign-off</b><p class="small">When you sign in with the climber code from your teacher, a parent can sign off your practice here.</p></div>`;
+    const n = P.days.filter(Boolean).length, g = session.signed && session.signed[wk];
+    if (!session.parent) return `<div class="parent-box"><b>👪 Parent sign-off</b><p class="small">Ask your teacher for a <b>parent PIN</b> so a parent can sign off your practice.</p></div>`;
+    if (g && g.days >= n) return `<div class="parent-box signed">${signedText(wk)}</div>`;
+    return `<div class="parent-box"><b>👪 Parent sign-off</b>
+      ${g ? `<p class="small">${signedText(wk)} You’ve ticked <b>${n}</b> days since – ask a parent to sign again.</p>` : `<p class="small">When you’ve practised, ask a parent to check the days above and sign them off with the <b>parent PIN</b> from your teacher.</p>`}
+      <button class="btn" id="parent-sign" ${n ? '' : 'disabled'}>👪 Parent: sign off ${n} day${n === 1 ? '' : 's'} of practice</button></div>`;
+  }
+  function parentSign(wk, P) {
+    const n = P.days.filter(Boolean).length;
+    modal(`<h2>👪 Parent sign-off</h2>
+      <p>I confirm my child practised on the <b>${n} day${n === 1 ? '' : 's'}</b> ticked for the week starting <b>${fmtDay(wk + 'T12:00:00')}</b>.</p>
+      <label>Parent PIN <input id="pp-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="pp-err"></label>
+      <p class="bad" id="pp-err" aria-live="polite"></p>
+      <p class="small muted">The parent PIN is on the slip from the teacher. It’s different from the climber’s PIN – please keep it to yourself.</p>`, [
+      { label: '✅ Sign off', primary: true, keep: true, run: async () => {
+        const pin = ($('#pp-pin').value || '').trim(), err = $('#pp-err');
+        if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'Type the parent PIN (4 to 8 numbers).'; return false; }
+        err.textContent = 'Signing…';
+        try {
+          await pushNow();        // make sure the teacher sees the same days the parent is signing
+          const r = await Cloud.rpc('mmc_parent_sign', { p_code: session.code, p_parent_pin: pin, p_week: wk, p_days: n });
+          if (!r || !r.ok) { err.textContent = (r && r.error) || 'That didn’t work – try again.'; return false; }
+          keepSigned({ signed: r.signed, parent: true }); closeModal(); logView(); celebrate();
+        } catch (e) { err.textContent = e.message; return false; }
+      } },
+      { label: 'Cancel' }]);
+    setTimeout(() => { const i = $('#pp-pin'); if (i) i.focus(); }, 50);
   }
 
   /* ================= SETTINGS ================= */
@@ -6178,7 +6227,7 @@ const Trails = (() => {
     const r = await Cloud.rpc('mmc_login', { p_code: code, p_pin: pin });
     if (!r || !r.ok) throw new Error((r && r.error) || 'Could not sign in');
     session = { code: r.code, pin };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    keepSigned(r);
     const serverHas = r.progress && Object.keys(r.progress).length;
     const localHas = Object.keys(S.stages).length || Object.keys(S.checkpoints).length;
     if (serverHas) {
@@ -6220,7 +6269,11 @@ const Trails = (() => {
     }
     const answered = Object.values(st).reduce((a, r) => a + (r.attempts || 0), 0);
     const correct = Object.values(st).reduce((a, r) => a + (r.correct || 0), 0);
-    return { m, passed, where, answered, acc: answered ? Math.round(correct / answered * 100) + '%' : '–' };
+    const book = Object.values(p.book || {}).reduce((a, d) => a + Object.values(d || {}).filter(Boolean).length, 0);
+    const stars = Object.values(p.rmStars || {}).reduce((a, d) => a + Object.values(d || {}).filter(Boolean).length, 0);
+    const marks = [].concat(...Object.values(p.duetMarks || {}).map(d => Object.entries(d || {}).filter(([k]) => k !== '_bonus').map(([, v]) => v)));
+    const wk = weekKey(new Date()), week = ((p.practice || {})[wk] || {}).days || [];
+    return { m, passed, where, answered, acc: answered ? Math.round(correct / answered * 100) + '%' : '–', book, stars, duets: marks.length ? `${marks.filter(v => v >= 8).length}/${marks.length} at 8+` : '–', days: week.filter(Boolean).length, wk };
   }
   const when = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'never';
   const newPin = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(1000 + a[0] % 9000); };
@@ -6252,15 +6305,15 @@ const Trails = (() => {
     const used = new Set(list.map(p => p.code));
     v.innerHTML = `
       <div class="card"><div class="level-head"><h2>👩‍🏫 Class list</h2><span class="when">${list.length} climber code${list.length === 1 ? '' : 's'}</span><span class="spacer"></span><button class="btn small" id="t-refresh">↻ Refresh</button><button class="btn small" id="t-lock">🔒 Lock</button></div>
-        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Checkpoints</th><th>Accuracy</th><th>Coins</th><th></th></tr>
-          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.acc}</td><td>${(p.progress && p.progress.coinsTotal) || 0}</td>
-            <td class="acts-cell"><button class="btn small" data-det="${esc(p.code)}">Details</button><button class="btn small" data-pin="${esc(p.code)}">New PIN</button><button class="btn small danger" data-del="${esc(p.code)}">Delete</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">No climber codes yet – create some below.</p>'}
+        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Levels passed</th><th>Pieces ticked</th><th>Rhythm ⭐</th><th>Duets</th><th>Practice this week</th><th>Accuracy</th><th></th></tr>
+          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.book}</td><td>${x.stars}</td><td>${x.duets}</td><td>${practiceCell(p, x)}</td><td>${x.acc}</td>
+            <td class="acts-cell"><button class="btn small" data-det="${esc(p.code)}">Details</button><button class="btn small" data-pin="${esc(p.code)}">New PIN</button><button class="btn small" data-ppin="${esc(p.code)}">${p.parent ? 'New parent PIN' : 'Add parent PIN'}</button><button class="btn small danger" data-del="${esc(p.code)}">Delete</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">No climber codes yet – create some below.</p>'}
       </div>
       <div class="card"><h2>➕ Create climber codes</h2>
         <p class="small muted">Codes are not names: keep the list of who has which code on paper or in your own records, not in the app.</p>
         <div class="row wrap"><label>Start of code <input id="c-pre" value="MMC-" maxlength="12"></label><label>How many <select id="c-n">${[1, 5, 10, 20, 30].map(n => `<option>${n}</option>`).join('')}</select></label></div>
         <button class="btn primary" id="c-go">Create codes</button> <span id="c-msg" class="small"></span>
-        ${lastCreated.length ? `<div class="created"><h3>New codes – write these down</h3><p class="small">PINs are scrambled in the database, so this is the only time you’ll see them (you can always set a new PIN).</p><table class="class-table"><tr><th>Code</th><th>PIN</th></tr>${lastCreated.map(c => `<tr><td><b>${esc(c.code)}</b></td><td class="pin">${c.pin}</td></tr>`).join('')}</table><div class="row"><button class="btn" id="c-print">🖨️ Print code slips</button><button class="btn ghost" id="c-clear">Hide</button></div></div>` : ''}
+        ${lastCreated.length ? `<div class="created"><h3>New codes – write these down</h3><p class="small">PINs are scrambled in the database, so this is the only time you’ll see them (you can always set a new PIN).</p><table class="class-table"><tr><th>Code</th><th>Climber PIN</th><th>Parent PIN</th></tr>${lastCreated.map(c => `<tr><td><b>${esc(c.code)}</b></td><td class="pin">${c.pin}</td><td class="pin">${c.parentPin || ''}</td></tr>`).join('')}</table><div class="row"><button class="btn" id="c-print">🖨️ Print code slips</button><button class="btn ghost" id="c-clear">Hide</button></div></div>` : ''}
       </div>`;
     $('#t-refresh').onclick = classView;
     $('#t-lock').onclick = () => { TKEY = ''; try { sessionStorage.removeItem('mmc-teacher-key'); } catch (e) {} lastCreated = []; classView(); };
@@ -6269,6 +6322,11 @@ const Trails = (() => {
       const pin = newPin();
       try { await Cloud.rpc('mmc_teacher_set_pin', { p_key: TKEY, p_code: b.dataset.pin, p_pin: pin }); modal(`<h2>New PIN for ${esc(b.dataset.pin)}</h2><div class="pin big-pin">${pin}</div><p class="small">Write it down – it won’t be shown again. The old PIN no longer works.</p>`, [{ label: 'Done', primary: true }]); }
       catch (err) { modal(`<h2>Couldn’t set a PIN</h2><p>${esc(err.message)}</p>`, [{ label: 'OK' }]); }
+    });
+    v.querySelectorAll('[data-ppin]').forEach(b => b.onclick = async () => {
+      const pin = newPin();
+      try { await Cloud.rpc('mmc_teacher_set_parent_pin', { p_key: TKEY, p_code: b.dataset.ppin, p_pin: pin }); modal(`<h2>Parent PIN for ${esc(b.dataset.ppin)}</h2><div class="pin big-pin">${pin}</div><p class="small">Give this to the parent – it won’t be shown again. Parents use it in the Logbook to sign off practice. Any old parent PIN stops working.</p>`, [{ label: '🖨️ Print a parent slip', run: () => printSlips([{ code: b.dataset.ppin, parentPin: pin }]) }, { label: 'Done', primary: true, run: () => classView() }]); }
+      catch (err) { modal(`<h2>Couldn’t set a parent PIN</h2><p>${esc(err.message)}</p>`, [{ label: 'OK' }]); }
     });
     v.querySelectorAll('[data-del]').forEach(b => b.onclick = () => modal(`<h2>Delete ${esc(b.dataset.del)}?</h2><p>The code and all of its saved progress will be permanently deleted. This cannot be undone.</p>`, [
       { label: 'Delete permanently', primary: true, run: async () => { try { await Cloud.rpc('mmc_teacher_delete', { p_key: TKEY, p_code: b.dataset.del }); } catch (err) { alert(err.message); } classView(); } },
@@ -6284,9 +6342,9 @@ const Trails = (() => {
           const code = pre + String(k).padStart(2, '0'); k++;
           if (used.has(code)) continue;
           $('#c-msg').textContent = `Creating ${code}…`;
-          const pin = newPin();
-          await Cloud.rpc('mmc_teacher_add', { p_key: TKEY, p_code: code, p_pin: pin });
-          made.push({ code, pin });
+          const pin = newPin(); let parentPin = newPin(); while (parentPin === pin) parentPin = newPin();
+          await Cloud.rpc('mmc_teacher_add', { p_key: TKEY, p_code: code, p_pin: pin, p_parent_pin: parentPin });
+          made.push({ code, pin, parentPin });
         }
       } catch (err) { $('#c-msg').textContent = err.message; }
       lastCreated = made.concat(lastCreated);
@@ -6295,10 +6353,21 @@ const Trails = (() => {
     const pr = $('#c-print'); if (pr) pr.onclick = () => printSlips(lastCreated);
     const cl = $('#c-clear'); if (cl) cl.onclick = () => { lastCreated = []; classView(); };
   }
+  // this week's practice and whether a parent signed it (signatures come from the server's record only)
+  function practiceCell(p, x) {
+    const g = (p.signed || {})[x.wk];
+    if (!x.days && !g) return '–';
+    return `${x.days} day${x.days === 1 ? '' : 's'}${g ? ` <span class="signed-tag" title="Signed by a parent ${when(g.at)}">👪 ✓${g.days < x.days ? ` (${g.days})` : ''}</span>` : p.parent ? ' <span class="small muted">not signed</span>' : ''}`;
+  }
   function details(p) {
     const st = (p.progress && p.progress.stages) || {}, cp = (p.progress && p.progress.checkpoints) || {};
     const tgt = (p.progress && p.progress.settings && p.progress.settings.target) || 10;
-    modal(`<h2>${esc(p.code)}</h2><p class="small muted">Last active ${when(p.updated_at)} · steps needed per camp: ${tgt}</p>
+    const pr = (p.progress && p.progress.practice) || {}, sg = p.signed || {};
+    const weeks = [...new Set(Object.keys(pr).concat(Object.keys(sg)))].sort().reverse().slice(0, 10);
+    const pract = `<h3>🏋️ Practice (latest weeks)</h3>${weeks.length ? `<table class="class-table"><tr><th>Week of</th><th>Days ticked</th><th>Parent sign-off</th><th>Focus</th></tr>${weeks.map(k => { const w = pr[k] || {}, g = sg[k], n = (w.days || []).filter(Boolean).length; return `<tr><td>${k}</td><td>${n}</td><td>${g ? `👪 ✓ ${g.days} day${g.days === 1 ? '' : 's'} · ${when(g.at)}` : p.parent ? '–' : 'no parent PIN yet'}</td><td>${esc(w.focus || '')}</td></tr>`; }).join('')}</table>` : '<p class="small muted">No practice logged yet.</p>'}`;
+    const x = summary(p.progress || {});
+    const playing = `<h3>🎺 Playing</h3><p class="small">Pieces ticked “I can play this”: <b>${x.book}</b> · Rhythm Master ⭐⭐⭐: <b>${x.stars}</b> · Duets: <b>${x.duets}</b></p>`;
+    modal(`<h2>${esc(p.code)}</h2><p class="small muted">Last active ${when(p.updated_at)} · steps needed per camp: ${tgt}${p.parent ? ' · parent PIN set' : ' · no parent PIN yet'}</p>${pract}${playing}
       <div class="det">${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${esc(L.name)}</h3><table class="class-table"><tr><th>Camp</th><th>Steps</th><th>Right / tried</th><th></th></tr>
         ${L.stages.map(s => { const r = st[s.id] || {}; return `<tr><td>${esc(s.title)}</td><td>${r.pts != null ? (Math.round(r.pts * 2) / 2) : 0}</td><td>${r.correct || 0} / ${r.attempts || 0}</td><td>${r.mastered ? s.gear.e + ' ' + (r.date || '') : ''}</td></tr>`; }).join('')}
         <tr><td>🏁 Checkpoint</td><td colspan="2">${cp[L.id] ? 'best ' + cp[L.id].best + '/10' : '–'}</td><td>${cp[L.id] && cp[L.id].passed ? '✅ ' + (cp[L.id].date || '') : ''}</td></tr>
@@ -6309,7 +6378,7 @@ const Trails = (() => {
     const w = window.open('', '_blank');
     if (!w) return;
     const url = location.href.replace(/teacher\.html.*$/, '').replace(/#.*$/, '');
-    w.document.write(`<!doctype html><title>Climber codes</title><style>body{font-family:sans-serif}.s{display:inline-block;width:46%;margin:1%;border:2px dashed #999;border-radius:10px;padding:12px;box-sizing:border-box;page-break-inside:avoid}.s b{font-size:1.4em}</style>${list.map(c => `<div class="s">🏔️ <b>The Musical Mountain Climb</b><br>Website: ${esc(url)}<br>Climber code: <b>${esc(c.code)}</b><br>PIN: <b>${c.pin}</b><br><small>Keep your PIN secret.</small></div>`).join('')}<script>print()<\/script>`);
+    w.document.write(`<!doctype html><title>Climber codes</title><style>body{font-family:sans-serif}.s{display:inline-block;width:46%;margin:1%;border:2px dashed #999;border-radius:10px;padding:12px;box-sizing:border-box;page-break-inside:avoid}.s b{font-size:1.4em}</style>${list.map(c => (c.pin ? `<div class="s">🏔️ <b>The Musical Mountain Climb</b><br>Website: ${esc(url)}<br>Climber code: <b>${esc(c.code)}</b><br>PIN: <b>${c.pin}</b><br><small>Keep your PIN secret.</small></div>` : '') + (c.parentPin ? `<div class="s">👪 <b>For parents – The Musical Mountain Climb</b><br>Climber code: <b>${esc(c.code)}</b><br>Parent PIN: <b>${c.parentPin}</b><br><small>When your child has practised, open their <b>Logbook</b>, check the days ticked, then press <b>Parent: sign off</b> and type this PIN. Please keep it to yourself – it’s different from your child’s PIN.</small></div>` : '')).join('')}<script>print()<\/script>`);
     w.document.close();
   }
 
