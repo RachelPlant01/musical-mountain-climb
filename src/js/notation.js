@@ -247,7 +247,9 @@ const Notation = (() => {
       }
       ps.forEach((p, k) => {
         const y = ysAll[k];
-        body += head(it.x, y, it.d, col);
+        body += o.finger && !perc && !it.chord && !it.ghost
+          ? `<g class="fh" data-p="${p}"><circle cx="${it.x}" cy="${y}" r="12" fill="transparent" pointer-events="all"/>${head(it.x, y, it.d, col)}</g>`
+          : head(it.x, y, it.d, col);
         const acc = it.chord ? null : it.acc;
         if (acc) body += accGlyph(it.x - 17, y, acc, col);
         if ([3, 1.5, 0.75].includes(it.d)) {

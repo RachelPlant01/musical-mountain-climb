@@ -1499,7 +1499,7 @@ const Trails = (() => {
         else if (k === n - 1) items.push({ fin: 1, dc: e.dc });
         else if (!(e.bars[k + 1].repStart && k + 1 < z)) items.push({ bar: 1 });   // a repeat sign replaces the barline
       }
-      const svg = N.staff({ clef: b.clef, time: li === 0 ? (e.time || [4, 4]) : null, notes: items, aria: `${e.name} ${e.title || ''}` });
+      const svg = N.staff({ clef: b.clef, time: li === 0 ? (e.time || [4, 4]) : null, notes: items, aria: `${e.name} ${e.title || ''}`, finger: fingerOn === b.key });
       return `<div class="comp-line"><span class="barno">${a + 1}</span>${svg}</div>`;
     }).join('');
   }
@@ -1518,6 +1518,7 @@ const Trails = (() => {
       ${one({ rest: true, p: rp, d: 4 }, 'semibreve rest', '4 counts')}${one({ rest: true, p: rp, d: 2 }, 'minim rest', '2 counts')}${one({ rest: true, p: rp, d: 1 }, 'crotchet rest', '1 count')}</div>`;
   }
   let bookTempo = 70, bookShow = null, bookAll = false;
+  let fingerOn = null;   // the book family whose notes show a fingering pop-up (Levels 1 and 2 only)
   const bookPos = {};   // which exercise each book is showing
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
   // the control panel: an icon above a short label on each tile (the line break shows as two lines)
@@ -1850,6 +1851,7 @@ const Trails = (() => {
     const b = key && (rhythm ? rhythmFor(key, lid) : duets ? duetsFor(key, lid) : tunes ? tunesFor(key, lid, set) : bookOf(lid, key));
     const done = b ? (S.book[b.store] || {}) : {};
     const n = b ? b.ex.filter(e => done[e.id]).length : 0;
+    fingerOn = b && b.ex.length && ['l1', 'l2'].includes(lid) && Fingering.has(key) ? key : null;
     const instName = Avatar.BY[S.myInst] ? Avatar.BY[S.myInst].name : '';
     // start on the first exercise not yet ticked
     let pos = b && b.ex.length ? (bookPos[b.store] != null ? bookPos[b.store] : Math.max(0, b.ex.findIndex(e => !done[e.id]))) : 0;
@@ -1864,6 +1866,7 @@ const Trails = (() => {
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>${g1 ? `ABRSM Grade 1 pieces for ${esc(TUNE_FAM[key].title.toLowerCase())} will be added later – your teacher is working on them! 🎶` : 'New tunes for this level are on their way – your teacher will add them soon! 🎶'}</p>` : ''}
         ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : duets ? 'pieces to play together' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
           <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : duets ? 'Choose your part 🎼 · Hear it 👂 · Play along 🎶 · Get a mark ⭐' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
+          ${fingerOn ? '<p class="fp-tip">👆 Tap or hover over a note to see how to play it</p>' : ''}
           ${duets ? info('<p><b>Your part</b>: choose which part you will play. Your part is shown in black – the others are paler.</p><p><b>▶ Hear the duet</b> plays all the parts together. <b>🎵 Hear my part</b> plays just yours, so you can learn it.</p><p><b>🎶 Play along</b> plays the other part(s) while you play yours.</p><p><b>⭐ Mark my duet</b> does the same, but listens to you and gives you a <b>mark out of 10</b>. For the best mark, <b>wear headphones</b> so the microphone only hears you – or play nice and strong, close to the device.</p><p>Get <b>8 out of 10</b> or more on a piece for coins – and try playing the other part too!</p>') : ''}
           ${duets ? '' : info(`<p><b>▶ Listen</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 With the band</b> plays it with a fun backing band.</p><p><b>🎤 Record me</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
@@ -1899,6 +1902,7 @@ const Trails = (() => {
     $('#bk-all').onclick = () => { bookAll = !bookAll; bookView(lid, set); };
     document.querySelectorAll('[data-pos]').forEach(d => d.onclick = () => goPos(+d.dataset.pos));
     fillBookStaves(b);
+    if (fingerOn) { Fingering.bind(null, fingerOn, A); cleanup.push(() => Fingering.hide(true)); }
     document.querySelectorAll('.book-ex').forEach(c => { const id = c.querySelector('[data-bplay]').dataset.bplay; showRec(b, b.ex.find(e => e.id === id), c.querySelector('.bx-rec')); });
     const onResize = () => { clearTimeout(onResize.t); onResize.t = setTimeout(() => fillBookStaves(b), 200); };
     window.addEventListener('resize', onResize); cleanup.push(() => window.removeEventListener('resize', onResize));
