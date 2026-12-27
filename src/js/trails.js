@@ -1520,7 +1520,9 @@ const Trails = (() => {
   let bookTempo = 70, bookShow = null, bookAll = false;
   const bookPos = {};   // which exercise each book is showing
   const info = (html, label = 'How it works') => `<details class="info"><summary>ⓘ ${label}</summary><div class="info-body">${html}</div></details>`;
-  const BTN = { tune: '▶ Hear the tune', band: '🥁 Play with the band', rec: '⏺ Record me with the band', check: '👂 Check my rhythm', judge: '👂 How did I do?', duet: '▶ Hear the duet', mine: '▶ Hear my part', along: '🎶 Play along', mark: '⭐ Mark my duet' };
+  // the control panel: an icon above a short label on each tile (the line break shows as two lines)
+  const BTN = { tune: '▶\nListen', band: '🥁\nWith the band', rec: '🎤\nRecord me', check: '👂\nCheck my rhythm', judge: '👂\nHow did I do?', duet: '▶\nHear the duet', mine: '🎵\nHear my part', along: '🎶\nPlay along', mark: '⭐\nMark my duet' };
+  const STOP = '■\nStop';
   const recs = {};   // this visit's recordings, by book + exercise (kept until the page is closed)
   const SAMPLE_OF = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'tuba', 'my-tuned': 'glockenspiel' };
   const FAM_SAMPLE = { woodwind: 'flute', brass: 'trumpet', clarinet: 'clarinet', horn: 'french_horn', low: 'trombone', tuned: 'glockenspiel' };
@@ -1632,7 +1634,7 @@ const Trails = (() => {
     const t0 = performance.now() + 50;   // the clicks are scheduled 50 ms ahead
     const dot = document.createElement('div'); dot.className = 'beat-dot'; dot.innerHTML = '<i></i><span>Listen… 1 2 3 4</span>';
     slot.innerHTML = ''; slot.appendChild(dot);
-    btn.classList.add('on'); btn.textContent = '■ Stop';
+    btn.classList.add('on'); btn.textContent = STOP;
     let lastBeat = -1, done = false;
     const tick = () => {
       if (done) return;
@@ -1786,7 +1788,7 @@ const Trails = (() => {
     };
     mr.start();
     const len = playEx(b, e, btn, true, true);
-    btn.classList.add('on', 'rec'); btn.textContent = '■ Stop recording';
+    btn.classList.add('on', 'rec'); btn.textContent = '■\nStop recording';
     slot.innerHTML = '<p class="rec-live">🔴 Recording… after the count-in clicks, play the tune with the band!</p>';
     recordEx.stop = finish;
     recordEx.t = setTimeout(finish, (len + 0.4) * 1000);
@@ -1815,7 +1817,7 @@ const Trails = (() => {
     if (band) backing(b, et, beat, count, T, bpb);
     else for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % bpb === 0, 0.12);   // quiet beat to play along with
     resetBtns();
-    btn.classList.add('on'); btn.textContent = '■ Stop';
+    btn.classList.add('on'); btn.textContent = STOP;
     clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
     return len;
   }
@@ -1834,7 +1836,7 @@ const Trails = (() => {
     const beats = Math.round((len - count) / beat);
     for (let i = 0; i < bpb; i++) Sound.tick(i * beat, i === 0, 0.5);
     if (!all) for (let i = 0; i < beats; i++) Sound.tick(count + i * beat, i % bpb === 0, 0.1);
-    resetBtns(); btn.classList.add('on'); btn.textContent = '■ Stop';
+    resetBtns(); btn.classList.add('on'); btn.textContent = STOP;
     clearTimeout(playEx.t); playEx.t = setTimeout(resetBtns, (len + 0.3) * 1000);
     return len;
   }
@@ -1862,8 +1864,8 @@ const Trails = (() => {
         ${tunes && !b.ex.length ? `<p class="muted">Level ${esc(lid.slice(1))}</p><p>${g1 ? `ABRSM Grade 1 pieces for ${esc(TUNE_FAM[key].title.toLowerCase())} will be added later – your teacher is working on them! 🎶` : 'New tunes for this level are on their way – your teacher will add them soon! 🎶'}</p>` : ''}
         ${b && b.ex.length ? `<p class="muted">${tunes ? `Level ${esc(lid.slice(1))} · ${esc(b.title.replace(/^.* Level \d+ /, ''))} · ` : ''}${esc(b.who)} · ${b.ex.length} ${rhythm ? 'rhythm workouts' : duets ? 'pieces to play together' : g1 ? (b.ex.length === 1 ? 'piece' : 'pieces') : tunes ? 'famous tunes' : 'exercises'}</p>
           <p class="bk-short">${rhythm ? 'Clap it 👏 · Count it 🔢 · Play it 🎺 · Check it 👂' : duets ? 'Choose your part 🎼 · Hear it 👂 · Play along 🎶 · Get a mark ⭐' : 'Hear it 👂 · Play along 🎺 · Record yourself ⏺ · Tick it ✅'}</p>
-          ${duets ? info('<p><b>Your part</b>: choose which part you will play. Your part is shown in black – the others are paler.</p><p><b>▶ Hear the duet</b> plays all the parts together. <b>▶ Hear my part</b> plays just yours, so you can learn it.</p><p><b>🎶 Play along</b> plays the other part(s) while you play yours.</p><p><b>⭐ Mark my duet</b> does the same, but listens to you and gives you a <b>mark out of 10</b>. For the best mark, <b>wear headphones</b> so the microphone only hears you – or play nice and strong, close to the device.</p><p>Get <b>8 out of 10</b> or more on a piece for coins – and try playing the other part too!</p>') : ''}
-          ${duets ? '' : info(`<p><b>▶ Hear the tune</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 Play with the band</b> plays it with a fun backing band.</p><p><b>⏺ Record me with the band</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
+          ${duets ? info('<p><b>Your part</b>: choose which part you will play. Your part is shown in black – the others are paler.</p><p><b>▶ Hear the duet</b> plays all the parts together. <b>🎵 Hear my part</b> plays just yours, so you can learn it.</p><p><b>🎶 Play along</b> plays the other part(s) while you play yours.</p><p><b>⭐ Mark my duet</b> does the same, but listens to you and gives you a <b>mark out of 10</b>. For the best mark, <b>wear headphones</b> so the microphone only hears you – or play nice and strong, close to the device.</p><p>Get <b>8 out of 10</b> or more on a piece for coins – and try playing the other part too!</p>') : ''}
+          ${duets ? '' : info(`<p><b>▶ Listen</b> plays the tune on its own, so you hear exactly what to play.</p><p><b>🥁 With the band</b> plays it with a fun backing band.</p><p><b>🎤 Record me</b> records you playing with the band, so you can listen back. Use the speakers, not headphones, so the band is in your recording too.</p><p>Each one starts with a bar of clicks to count you in. When you can play an exercise, tick <b>I can play this</b>.</p>`)}
           <div class="book-bar"><div class="mini-rope"><i style="width:${Math.round(n / b.ex.length * 100)}%"></i></div><b>${n}/${b.ex.length}</b> I can play</div>`
         : tunes ? '' : `<p>There isn't a book for ${instName ? 'the ' + esc(instName.toLowerCase()) : 'your instrument'} yet – your teacher will give you your music. You can look at the other books below.</p>`}
         <div class="book-tools">
@@ -1910,7 +1912,7 @@ const Trails = (() => {
       if (btn.classList.contains('loading')) return;
       const ex = b.ex.find(e => e.id === btn.dataset.bplay);
       Sound.unlock();
-      if (!sounds.every(Sound.hasSample)) { btn.classList.add('loading'); btn.textContent = '⏳ Loading sounds…'; await Sound.ready(sounds); btn.classList.remove('loading'); btn.textContent = BTN[btn.dataset.mode]; }
+      if (!sounds.every(Sound.hasSample)) { btn.classList.add('loading'); btn.textContent = '⏳\nLoading…'; await Sound.ready(sounds); btn.classList.remove('loading'); btn.textContent = BTN[btn.dataset.mode]; }
       if (btn.dataset.mode === 'rec') return recordEx(b, ex, btn);
       if (btn.dataset.mode === 'check') return checkRhythm(b, ex, btn);
       if (btn.dataset.mode === 'judge') return checkRhythm(b, ex, btn, true);
