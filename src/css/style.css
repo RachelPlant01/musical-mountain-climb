@@ -692,3 +692,11 @@ nav button[hidden]{display:none!important}
 .ab-end{justify-content:center;margin-bottom:14px}
 footer a{color:inherit}
 .ab-tiles.six{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+
+/* Trailblazer prizes */
+.prize-pop svg{display:block;margin:0 auto;animation:prizeIn .7s ease-out}
+@keyframes prizeIn{from{transform:translateX(-60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.prize-win{font-size:1.1rem}
+.kit.prize span svg{display:block;margin:0 auto}
+.kit.prize:not(.got) span{filter:grayscale(1);opacity:.7}
+.st-bonus svg{vertical-align:middle}

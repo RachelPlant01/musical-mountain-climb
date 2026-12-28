@@ -711,6 +711,14 @@ nav button[hidden]{display:none!important}
 footer a{color:inherit}
 .ab-tiles.six{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
 
+/* Trailblazer prizes */
+.prize-pop svg{display:block;margin:0 auto;animation:prizeIn .7s ease-out}
+@keyframes prizeIn{from{transform:translateX(-60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.prize-win{font-size:1.1rem}
+.kit.prize span svg{display:block;margin:0 auto}
+.kit.prize:not(.got) span{filter:grayscale(1);opacity:.7}
+.st-bonus svg{vertical-align:middle}
+
 </style>
 </head>
 <body>
@@ -5797,7 +5805,7 @@ const Trails = (() => {
             ${sec('aural', '👂', 'Listening', stSum(auralSt), auralSt.map(stageRow).join(''), { next: auralSt.some(st => st.id === nextId) })}
             ${sec('compose', '🎼', 'Composition', `${compose.filter(t => t.done).length}/${compose.length} done`, composeRows)}
             ${sec('show', '🏁', 'Show what you know', `${checkPassed(L.n) ? '✅' : '⬜'} Checkpoint · ${so.practical && so.perf ? '✅' : '⬜'} Teacher`, show, { next: cur.kind !== 'stage' && cur.level === L.n, extra: `<p class="st-bonus">Finish these to complete Level ${L.n}${nextL ? ' and open Level ' + nextL.n : ''}.</p>` })}
-            ${sec('extras', '🌲', 'Side trails', `${exDone}/${extras.length} done · 🪙 double coins`, extraRows, { extra: `<p class="st-bonus">${S.bonus[L.id] ? '🏅 <b>Trailblazer bonus earned!</b>' : `Do <b>everything</b> on this level for a <b>${COINS.trailblazer}-coin Trailblazer bonus</b> 🏅`}</p>` })}`
+            ${sec('extras', '🌲', 'Side trails', `${exDone}/${extras.length} done · 🪙 double coins`, extraRows, { extra: `<p class="st-bonus">${S.bonus[L.id] ? `🏅 <b>Trailblazer!</b> You won the <b>${esc(PRIZES[L.id].name)}</b> ${prizePic(L.id, 54)}` : `Do <b>everything</b> on this level to win a <b>special prize</b> 🎁 and a <b>${COINS.trailblazer}-coin Trailblazer bonus</b>`}</p>` })}`
             : `<div class="locked-msg"><p>🔒 <b>Level ${L.n} opens when you finish Level ${prevL ? prevL.n : 1}.</b></p><p>Pass the Level ${prevL ? prevL.n : 1} checkpoint and get your teacher’s ticks, then come back here!</p>
               <button class="btn" data-lv="${onLevel}">← Back to Level ${onLevel}</button></div>`}
           </div>
@@ -6053,6 +6061,60 @@ const Trails = (() => {
     }
   }
 
+  /* ---- the special prize for doing everything on a level (the Trailblazer) ---- */
+  const PRIZES = {
+  l1: { name: 'Pack Horse', tag: 'carries your kit up the mountain', svg: () => `
+    <ellipse cx="60" cy="74" rx="40" ry="3" fill="#000" opacity=".12"/>
+    <g fill="#8b5a2b" stroke="#5c3a1a" stroke-width="1.2">
+      <rect x="34" y="50" width="6" height="23" rx="2.5"/><rect x="44" y="50" width="6" height="23" rx="2.5"/>
+      <rect x="70" y="50" width="6" height="23" rx="2.5"/><rect x="80" y="50" width="6" height="23" rx="2.5"/>
+      <ellipse cx="60" cy="46" rx="30" ry="13"/>
+      <path d="M82 42 L94 20 L104 22 L106 30 L98 32 L90 50 Z"/>
+    </g>
+    <path d="M94 20 L92 13 L98 19 Z" fill="#5c3a1a"/>
+    <path d="M93 22 Q86 30 84 42" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M30 40 Q20 44 22 60" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="99" cy="24" r="1.6" fill="#1a1a1a"/>
+    <g fill="#1a1a1a"><rect x="33" y="70" width="8" height="4" rx="1"/><rect x="43" y="70" width="8" height="4" rx="1"/><rect x="69" y="70" width="8" height="4" rx="1"/><rect x="79" y="70" width="8" height="4" rx="1"/></g>
+    <rect x="46" y="31" width="26" height="8" rx="3" fill="#c0392b" stroke="#7b241c" stroke-width="1"/>
+    <rect x="40" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
+    <rect x="64" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
+    <path d="M44 44 H51 M68 44 H75" stroke="#fab005" stroke-width="2"/>
+    <rect x="52" y="22" width="14" height="10" rx="2" fill="#fab005" stroke="#b07c00" stroke-width="1"/>` },
+  l2: { name: 'Quad Bike', tag: 'zooms you along the forest tracks', svg: () => `
+    <ellipse cx="60" cy="74" rx="44" ry="3" fill="#000" opacity=".12"/>
+    <path d="M24 50 L36 40 H58 L66 34 H84 L98 48 L96 56 H26 Z" fill="#1c7c54" stroke="#0f4d33" stroke-width="1.5"/>
+    <rect x="48" y="32" width="20" height="6" rx="3" fill="#212529"/>
+    <path d="M80 34 L76 22 M72 22 H82" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
+    <rect x="22" y="44" width="16" height="4" rx="1" fill="#adb5bd"/><rect x="86" y="44" width="16" height="4" rx="1" fill="#adb5bd"/>
+    <circle cx="96" cy="46" r="2.5" fill="#ffd43b" stroke="#f08c00"/>
+    ${[32, 88].map(x => `<circle cx="${x}" cy="62" r="12" fill="#212529"/><circle cx="${x}" cy="62" r="5" fill="#adb5bd"/>`).join('')}
+    <path d="M44 56 H76" stroke="#0f4d33" stroke-width="3"/>` },
+  l3: { name: 'Snowmobile', tag: 'races you over the snowy ridge', svg: () => `
+    <ellipse cx="60" cy="75" rx="48" ry="3" fill="#000" opacity=".12"/>
+    <path d="M14 72 H74" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
+    <path d="M70 72 Q100 72 106 64" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M86 56 L84 70 M96 56 L98 66" stroke="#495057" stroke-width="2.5"/>
+    <rect x="16" y="56" width="58" height="12" rx="6" fill="#343a40"/>
+    ${[24, 36, 48, 60].map(x => `<circle cx="${x}" cy="62" r="4" fill="#868e96"/>`).join('')}
+    <path d="M18 56 L26 44 H58 L66 36 L84 38 L100 52 L98 58 H18 Z" fill="#e8590c" stroke="#a33d06" stroke-width="1.5"/>
+    <path d="M66 36 L72 26 L80 28 L78 38 Z" fill="#a5d8ff" stroke="#1971c2" stroke-width="1.2"/>
+    <rect x="30" y="38" width="26" height="7" rx="3.5" fill="#212529"/>
+    <path d="M70 44 H96" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+    <circle cx="98" cy="50" r="2.5" fill="#ffd43b" stroke="#f08c00"/>` },
+  l4: { name: 'Helicopter', tag: 'flies you to the very top', svg: () => `
+    <path d="M14 22 H106" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
+    <rect x="57" y="22" width="6" height="8" fill="#343a40"/>
+    <path d="M40 52 Q40 30 64 30 H74 Q92 30 92 50 Q92 60 80 60 H48 Q40 60 40 52 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
+    <path d="M74 34 Q88 36 89 48 H74 Z" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>
+    <rect x="56" y="36" width="12" height="11" rx="2" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>
+    <path d="M42 42 L12 38 L12 46 L42 50 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
+    <path d="M12 30 V52" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M52 60 L50 70 M80 60 L82 70 M42 70 H92" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 52 H70" stroke="#fab005" stroke-width="3"/>` }
+};
+  const prizePic = (k, w = 120) => `<svg viewBox="0 0 120 80" width="${w}" height="${Math.round(w * 2 / 3)}" role="img" aria-label="${PRIZES[k].name}">${PRIZES[k].svg()}</svg>`;
+
   // Everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail.
   const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).every(t => t.done); };
   function checkTrailblazer() {
@@ -6060,7 +6122,8 @@ const Trails = (() => {
     const L = LEVELS.find(L => !S.bonus[L.id] && everything(L.n));
     if (!L) return;
     S.bonus[L.id] = new Date().toISOString().slice(0, 10); earn(COINS.trailblazer); save(); celebrate();
-    modal(`<div class="gear-pop">🏅</div><h2>Level ${L.n} Trailblazer!</h2><p>You’ve done <b>everything</b> on ${esc(L.name)} – every camp, the checkpoint, your practical test and performance, and every side trail.</p><p class="coin-win">+${COINS.trailblazer} 🪙 bonus coins</p>`,
+    const P = PRIZES[L.id];
+    modal(`<div class="prize-pop">${prizePic(L.id, 200)}</div><h2>Level ${L.n} Trailblazer!</h2><p class="prize-win">🎁 You’ve won the <b>${esc(P.name)}</b> – it ${esc(P.tag)}!</p><p>You’ve done <b>everything</b> on ${esc(L.name)} – every camp, the checkpoint, your practical test and performance, and every side trail.</p><p class="coin-win">+${COINS.trailblazer} 🪙 bonus coins</p>`,
       [{ label: 'Brilliant!', primary: true, run: () => render() }]);
   }
   function levelComplete(n, head = '', coins = 0) {
@@ -6244,7 +6307,7 @@ const Trails = (() => {
         <div class="kit big ${levelPassed(L.n) ? 'got' : ''}" ${wearAttr(L.gear, levelPassed(L.n))}><span>${levelPassed(L.n) ? L.gear.e : '❔'}</span><b>${levelPassed(L.n) ? esc(L.gear.n) : '???'}</b><small>${esc(L.gear.tag)} – checkpoint</small></div>
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
-        <div class="kit-grid side-kit"><div class="kit ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? '🏅' : '❔'}</span><b>${S.bonus[L.id] ? 'Trailblazer' : '???'}</b><small>Everything on this level${S.bonus[L.id] ? ' · ' + S.bonus[L.id] : ''}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}" ${wearAttr(t.gear, t.done)}><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
+        <div class="kit-grid side-kit"><div class="kit prize ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? prizePic(L.id, 72) : '🎁'}</span><b>${S.bonus[L.id] ? esc(PRIZES[L.id].name) : 'Mystery prize'}</b><small>${S.bonus[L.id] ? 'Trailblazer prize · ' + S.bonus[L.id] : 'Do everything on this level to win it'}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}" ${wearAttr(t.gear, t.done)}><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
         ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
     bindBand($('#view'));
     bindWear();
@@ -6379,7 +6442,7 @@ const Trails = (() => {
       ['📖', 'Play', 'Your own book of exercises, popular tunes and duets – with a band to play along with.'],
       ['🥁', 'Rhythm Master', 'Clap, count and play the rhythms for each level.'],
       ['🎼', 'Composer’s Camp', 'Compose your own music, hear it played back and print it out.'],
-      ['🌲', 'Off-road side trails', 'Special extra challenges – master them to earn even more coins.']];
+      ['🌲', 'Off-road side trails', 'Special extra challenges – master them to earn even more coins. Do everything on a level to win a special prize!']];
     const insts = Avatar.MINE.map(x => `<span class="ab-inst">${Avatar.icon(x, 40)}<small>${esc(x.name)}</small></span>`).join('');
     const levels = LEVELS.map(L => `<li><span class="ab-dot" style="background:${L.colour}">${L.n}</span><b>${esc(L.name)}</b> <small>${esc(L.when)}</small></li>`).join('');
     const parents = [
