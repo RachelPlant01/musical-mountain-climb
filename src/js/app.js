@@ -910,7 +910,9 @@
       ['♪', 'Theory camps', 'Note names, rhythms, time signatures and music signs – a little at a time.'],
       ['👂', 'Listening camps', 'Train your ears: high or low, loud or quiet, copy the tune you hear.'],
       ['📖', 'Play', 'Your own book of exercises, popular tunes and duets – with a band to play along with.'],
-      ['🥁', 'Rhythm Master', 'Clap, count and play the rhythms for each level.']];
+      ['🥁', 'Rhythm Master', 'Clap, count and play the rhythms for each level.'],
+      ['🎼', 'Composer’s Camp', 'Compose your own music, hear it played back and print it out.'],
+      ['🌲', 'Off-road side trails', 'Special extra challenges – master them to earn even more coins.']];
     const insts = Avatar.MINE.map(x => `<span class="ab-inst">${Avatar.icon(x, 40)}<small>${esc(x.name)}</small></span>`).join('');
     const levels = LEVELS.map(L => `<li><span class="ab-dot" style="background:${L.colour}">${L.n}</span><b>${esc(L.name)}</b> <small>${esc(L.when)}</small></li>`).join('');
     const parents = [
@@ -929,10 +931,10 @@
         <button class="btn primary big" id="ab-start">${first ? '🧗 Start climbing →' : '🏔️ Back to the mountain →'}</button>
       </div>
       <div class="card"><h2>What’s inside</h2>
-        <div class="ab-tiles">${a.tiles.map(t => `<div class="ab-tile"><span class="ab-ic">${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
+        <div class="ab-tiles six">${a.tiles.map(t => `<div class="ab-tile"><span class="ab-ic">${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
       </div>
       <div class="card"><h2>How the climb works</h2>
-        <p>Climb from camp to camp. Each camp you master earns <b>🪙 coins</b> to dress your climber, and <b>gear</b> for your kit bag. Pass the <b>🏁 checkpoint</b> at the end of a level to move up the mountain.</p>
+        <p>Climb from camp to camp. Each camp you master earns <b>🪙 coins</b> to dress your climber, and <b>gear</b> for your kit bag. Pass the <b>🏁 checkpoint</b> at the end of a level to move up the mountain. Want even more coins? Take the <b>🌲 off-road side trails</b> – they pay double.</p>
         <ul class="ab-levels">${a.levels}</ul>
       </div>
       <div class="card"><h2>For brass, woodwind and percussion</h2><div class="ab-insts">${a.insts}</div></div>
@@ -972,7 +974,7 @@
       <div class="top">${MOUNTAIN(120)}<div><h1>The Musical Mountain Climb</h1><p class="lead">Learn to read, hear and play music – one camp at a time.</p></div></div>
       <h2>What’s inside</h2><div class="grid">${a.tiles.map(tile).join('')}</div>
       <h2>How the climb works</h2>
-      <p style="margin:0">Climb from camp to camp. Each camp mastered earns coins to dress your climber, and gear for your kit bag. Pass the checkpoint at the end of a level to move up the mountain.</p>
+      <p style="margin:0">Climb from camp to camp. Each camp mastered earns coins to dress your climber, and gear for your kit bag. Pass the checkpoint at the end of a level to move up the mountain. Want even more coins? Take the off-road side trails – they pay double.</p>
       <ul class="lv">${LEVELS.map(L => `<li style="background:${L.colour}"><b>${L.n}. ${esc(L.name)}</b>${esc(L.when)}</li>`).join('')}</ul>
       <h2>For brass, woodwind and percussion</h2><div class="insts">${a.insts.replace(/<small>/g, '').replace(/<\/small>/g, '')}</div>
       <div class="parents"><h2>👪 For parents</h2><div class="grid">${a.parents.map(tile).join('')}</div></div>

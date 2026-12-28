@@ -677,7 +677,7 @@ nav button[hidden]{display:none!important}
 .about-hero{text-align:center}
 .about-hero h2{margin:.3rem 0 .2rem}
 .ab-lead{font-size:1.1rem;margin:0 0 .8rem}
-.ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .ab-tile{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.5rem;align-items:start;align-content:start;background:var(--bg,#f6f7f9);border-radius:12px;padding:10px}
 .ab-tile .ab-ic{grid-row:span 2;font-size:1.6rem;line-height:1.1;text-align:center}
 .ab-tile small{color:var(--muted,#555)}
@@ -691,3 +691,4 @@ nav button[hidden]{display:none!important}
 .ab-parents{border:2px solid #1c7c54}
 .ab-end{justify-content:center;margin-bottom:14px}
 footer a{color:inherit}
+.ab-tiles.six{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
