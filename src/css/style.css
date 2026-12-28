@@ -700,3 +700,32 @@ footer a{color:inherit}
 .kit.prize span svg{display:block;margin:0 auto}
 .kit.prize:not(.got) span{filter:grayscale(1);opacity:.7}
 .st-bonus svg{vertical-align:middle}
+
+/* the climber riding their prize */
+.ride{display:block;max-width:100%;height:auto;border-radius:14px;margin:0 auto}
+.rides{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.rides h3{margin:0 0 6px}
+.ride-box{margin-bottom:6px}
+.chip.locked{opacity:.55}
+.ride .near{animation:rideScroll 2.4s linear infinite}
+.ride .far{animation:rideScroll 9s linear infinite}
+.ride-l4 .near{animation-duration:6s}
+@keyframes rideScroll{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+.ride .veh{animation:rideBob .35s ease-in-out infinite alternate}
+.ride-l1 .veh{animation-duration:.45s}
+.ride-l4 .veh{animation:rideHover 2.2s ease-in-out infinite alternate}
+@keyframes rideBob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes rideHover{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+.ride .leg{transform-box:fill-box;transform-origin:50% 0;animation:legSwing .45s ease-in-out infinite alternate}
+.ride .leg.b{animation-direction:alternate-reverse}
+@keyframes legSwing{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+.ride .tail{transform-box:fill-box;transform-origin:100% 0;animation:legSwing .9s ease-in-out infinite alternate}
+.ride .spin{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ride .spray{animation:spray .5s ease-out infinite}
+@keyframes spray{from{transform:translateX(0);opacity:.9}to{transform:translateX(-12px);opacity:0}}
+.ride .rotor{transform-box:fill-box;transform-origin:center;animation:rotor .18s linear infinite alternate}
+@keyframes rotor{from{transform:scaleX(1)}to{transform:scaleX(.1)}}
+.ride .tail-rotor{transform-box:fill-box;transform-origin:center;animation:tailRotor .12s linear infinite alternate}
+@keyframes tailRotor{from{transform:scaleY(1)}to{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.ride *{animation:none!important}}

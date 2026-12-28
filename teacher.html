@@ -719,6 +719,35 @@ footer a{color:inherit}
 .kit.prize:not(.got) span{filter:grayscale(1);opacity:.7}
 .st-bonus svg{vertical-align:middle}
 
+/* the climber riding their prize */
+.ride{display:block;max-width:100%;height:auto;border-radius:14px;margin:0 auto}
+.rides{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.rides h3{margin:0 0 6px}
+.ride-box{margin-bottom:6px}
+.chip.locked{opacity:.55}
+.ride .near{animation:rideScroll 2.4s linear infinite}
+.ride .far{animation:rideScroll 9s linear infinite}
+.ride-l4 .near{animation-duration:6s}
+@keyframes rideScroll{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+.ride .veh{animation:rideBob .35s ease-in-out infinite alternate}
+.ride-l1 .veh{animation-duration:.45s}
+.ride-l4 .veh{animation:rideHover 2.2s ease-in-out infinite alternate}
+@keyframes rideBob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes rideHover{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+.ride .leg{transform-box:fill-box;transform-origin:50% 0;animation:legSwing .45s ease-in-out infinite alternate}
+.ride .leg.b{animation-direction:alternate-reverse}
+@keyframes legSwing{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+.ride .tail{transform-box:fill-box;transform-origin:100% 0;animation:legSwing .9s ease-in-out infinite alternate}
+.ride .spin{transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ride .spray{animation:spray .5s ease-out infinite}
+@keyframes spray{from{transform:translateX(0);opacity:.9}to{transform:translateX(-12px);opacity:0}}
+.ride .rotor{transform-box:fill-box;transform-origin:center;animation:rotor .18s linear infinite alternate}
+@keyframes rotor{from{transform:scaleX(1)}to{transform:scaleX(.1)}}
+.ride .tail-rotor{transform-box:fill-box;transform-origin:center;animation:tailRotor .12s linear infinite alternate}
+@keyframes tailRotor{from{transform:scaleY(1)}to{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.ride *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -6062,58 +6091,85 @@ const Trails = (() => {
   }
 
   /* ---- the special prize for doing everything on a level (the Trailblazer) ---- */
+  // Each vehicle is drawn in a 120×80 box. r = the climber riding it (drawn at the right layer), '' for the plain picture.
+  const leg = (x, d) => `<g class="leg ${d}"><rect x="${x}" y="50" width="6" height="23" rx="2.5" fill="#8b5a2b" stroke="#5c3a1a" stroke-width="1.2"/><rect x="${x - 1}" y="70" width="8" height="4" rx="1" fill="#1a1a1a"/></g>`;
+  const wheel = (x, y, r) => `<g class="spin"><circle cx="${x}" cy="${y}" r="${r}" fill="#212529"/><circle cx="${x}" cy="${y}" r="${r * .42}" fill="#adb5bd"/><rect x="${x - r * .42}" y="${y - 1}" width="${r * .84}" height="2" fill="#495057"/><rect x="${x - 1}" y="${y - r * .42}" width="2" height="${r * .84}" fill="#495057"/></g>`;
   const PRIZES = {
-  l1: { name: 'Pack Horse', tag: 'carries your kit up the mountain', svg: () => `
-    <ellipse cx="60" cy="74" rx="40" ry="3" fill="#000" opacity=".12"/>
-    <g fill="#8b5a2b" stroke="#5c3a1a" stroke-width="1.2">
-      <rect x="34" y="50" width="6" height="23" rx="2.5"/><rect x="44" y="50" width="6" height="23" rx="2.5"/>
-      <rect x="70" y="50" width="6" height="23" rx="2.5"/><rect x="80" y="50" width="6" height="23" rx="2.5"/>
-      <ellipse cx="60" cy="46" rx="30" ry="13"/>
-      <path d="M82 42 L94 20 L104 22 L106 30 L98 32 L90 50 Z"/>
-    </g>
-    <path d="M94 20 L92 13 L98 19 Z" fill="#5c3a1a"/>
-    <path d="M93 22 Q86 30 84 42" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M30 40 Q20 44 22 60" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="99" cy="24" r="1.6" fill="#1a1a1a"/>
-    <g fill="#1a1a1a"><rect x="33" y="70" width="8" height="4" rx="1"/><rect x="43" y="70" width="8" height="4" rx="1"/><rect x="69" y="70" width="8" height="4" rx="1"/><rect x="79" y="70" width="8" height="4" rx="1"/></g>
-    <rect x="46" y="31" width="26" height="8" rx="3" fill="#c0392b" stroke="#7b241c" stroke-width="1"/>
-    <rect x="40" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
-    <rect x="64" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
-    <path d="M44 44 H51 M68 44 H75" stroke="#fab005" stroke-width="2"/>
-    <rect x="52" y="22" width="14" height="10" rx="2" fill="#fab005" stroke="#b07c00" stroke-width="1"/>` },
-  l2: { name: 'Quad Bike', tag: 'zooms you along the forest tracks', svg: () => `
-    <ellipse cx="60" cy="74" rx="44" ry="3" fill="#000" opacity=".12"/>
-    <path d="M24 50 L36 40 H58 L66 34 H84 L98 48 L96 56 H26 Z" fill="#1c7c54" stroke="#0f4d33" stroke-width="1.5"/>
-    <rect x="48" y="32" width="20" height="6" rx="3" fill="#212529"/>
-    <path d="M80 34 L76 22 M72 22 H82" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
-    <rect x="22" y="44" width="16" height="4" rx="1" fill="#adb5bd"/><rect x="86" y="44" width="16" height="4" rx="1" fill="#adb5bd"/>
-    <circle cx="96" cy="46" r="2.5" fill="#ffd43b" stroke="#f08c00"/>
-    ${[32, 88].map(x => `<circle cx="${x}" cy="62" r="12" fill="#212529"/><circle cx="${x}" cy="62" r="5" fill="#adb5bd"/>`).join('')}
-    <path d="M44 56 H76" stroke="#0f4d33" stroke-width="3"/>` },
-  l3: { name: 'Snowmobile', tag: 'races you over the snowy ridge', svg: () => `
-    <ellipse cx="60" cy="75" rx="48" ry="3" fill="#000" opacity=".12"/>
-    <path d="M14 72 H74" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
-    <path d="M70 72 Q100 72 106 64" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M86 56 L84 70 M96 56 L98 66" stroke="#495057" stroke-width="2.5"/>
-    <rect x="16" y="56" width="58" height="12" rx="6" fill="#343a40"/>
-    ${[24, 36, 48, 60].map(x => `<circle cx="${x}" cy="62" r="4" fill="#868e96"/>`).join('')}
-    <path d="M18 56 L26 44 H58 L66 36 L84 38 L100 52 L98 58 H18 Z" fill="#e8590c" stroke="#a33d06" stroke-width="1.5"/>
-    <path d="M66 36 L72 26 L80 28 L78 38 Z" fill="#a5d8ff" stroke="#1971c2" stroke-width="1.2"/>
-    <rect x="30" y="38" width="26" height="7" rx="3.5" fill="#212529"/>
-    <path d="M70 44 H96" stroke="#fff" stroke-width="2.5" opacity=".7"/>
-    <circle cx="98" cy="50" r="2.5" fill="#ffd43b" stroke="#f08c00"/>` },
-  l4: { name: 'Helicopter', tag: 'flies you to the very top', svg: () => `
-    <path d="M14 22 H106" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
-    <rect x="57" y="22" width="6" height="8" fill="#343a40"/>
-    <path d="M40 52 Q40 30 64 30 H74 Q92 30 92 50 Q92 60 80 60 H48 Q40 60 40 52 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
-    <path d="M74 34 Q88 36 89 48 H74 Z" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>
-    <rect x="56" y="36" width="12" height="11" rx="2" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>
-    <path d="M42 42 L12 38 L12 46 L42 50 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
-    <path d="M12 30 V52" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M52 60 L50 70 M80 60 L82 70 M42 70 H92" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
-    <path d="M44 52 H70" stroke="#fab005" stroke-width="3"/>` }
-};
+    l1: { name: 'Pack Horse', tag: 'carries your kit up the mountain', svg: (r = '') => `
+      <ellipse cx="60" cy="74" rx="40" ry="3" fill="#000" opacity=".12"/>
+      ${leg(44, 'b')}${leg(70, 'a')}
+      <g fill="#8b5a2b" stroke="#5c3a1a" stroke-width="1.2"><ellipse cx="60" cy="46" rx="30" ry="13"/><path d="M82 42 L94 20 L104 22 L106 30 L98 32 L90 50 Z"/></g>
+      ${leg(34, 'a')}${leg(80, 'b')}
+      <path d="M94 20 L92 13 L98 19 Z" fill="#5c3a1a"/>
+      <path d="M93 22 Q86 30 84 42" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path class="tail" d="M30 40 Q20 44 22 60" stroke="#3b2410" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="99" cy="24" r="1.6" fill="#1a1a1a"/>
+      ${r ? '' : '<rect x="52" y="22" width="14" height="10" rx="2" fill="#fab005" stroke="#b07c00" stroke-width="1"/>'}
+      ${r ? `<svg x="40" y="-2" width="38" height="36" viewBox="0 0 120 112">${r}</svg>` : ''}
+      <rect x="46" y="31" width="26" height="8" rx="3" fill="#c0392b" stroke="#7b241c" stroke-width="1"/>
+      <rect x="40" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
+      <rect x="64" y="38" width="15" height="16" rx="3" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.2"/>
+      <path d="M44 44 H51 M68 44 H75" stroke="#fab005" stroke-width="2"/>` },
+    l2: { name: 'Quad Bike', tag: 'zooms you along the forest tracks', svg: (r = '') => `
+      <ellipse cx="60" cy="74" rx="44" ry="3" fill="#000" opacity=".12"/>
+      <rect x="48" y="32" width="20" height="6" rx="3" fill="#212529"/>
+      ${r ? `<svg x="38" y="0" width="38" height="36" viewBox="0 0 120 112">${r}</svg>` : ''}
+      <path d="M24 50 L36 40 H58 L66 34 H84 L98 48 L96 56 H26 Z" fill="#1c7c54" stroke="#0f4d33" stroke-width="1.5"/>
+      <path d="M80 34 L76 22 M72 22 H82" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
+      <rect x="22" y="44" width="16" height="4" rx="1" fill="#adb5bd"/><rect x="86" y="44" width="16" height="4" rx="1" fill="#adb5bd"/>
+      <circle cx="96" cy="46" r="2.5" fill="#ffd43b" stroke="#f08c00"/>
+      ${wheel(32, 62, 12)}${wheel(88, 62, 12)}
+      <path d="M44 56 H76" stroke="#0f4d33" stroke-width="3"/>` },
+    l3: { name: 'Snowmobile', tag: 'races you over the snowy ridge', svg: (r = '') => `
+      <ellipse cx="60" cy="75" rx="48" ry="3" fill="#000" opacity=".12"/>
+      ${r ? '<g class="spray"><circle cx="10" cy="64" r="5" fill="#fff"/><circle cx="4" cy="58" r="4" fill="#fff"/><circle cx="12" cy="54" r="3" fill="#fff"/></g>' : ''}
+      <path d="M14 72 H74" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
+      <path d="M70 72 Q100 72 106 64" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M86 56 L84 70 M96 56 L98 66" stroke="#495057" stroke-width="2.5"/>
+      <rect x="16" y="56" width="58" height="12" rx="6" fill="#343a40"/>
+      ${[24, 36, 48, 60].map(x => `<g class="spin"><circle cx="${x}" cy="62" r="4" fill="#868e96"/><rect x="${x - 3}" y="61.3" width="6" height="1.4" fill="#495057"/></g>`).join('')}
+      ${r ? `<svg x="25" y="6" width="38" height="36" viewBox="0 0 120 112">${r}</svg>` : ''}
+      <path d="M18 56 L26 44 H58 L66 36 L84 38 L100 52 L98 58 H18 Z" fill="#e8590c" stroke="#a33d06" stroke-width="1.5"/>
+      <path d="M66 36 L72 26 L80 28 L78 38 Z" fill="#a5d8ff" stroke="#1971c2" stroke-width="1.2" opacity=".85"/>
+      ${r ? '' : '<rect x="30" y="38" width="26" height="7" rx="3.5" fill="#212529"/>'}
+      <path d="M70 44 H96" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+      <circle cx="98" cy="50" r="2.5" fill="#ffd43b" stroke="#f08c00"/>` },
+    l4: { name: 'Helicopter', tag: 'flies you to the very top', svg: (r = '', id = 'h') => `
+      <g class="rotor"><path d="M14 22 H106" stroke="#343a40" stroke-width="3" stroke-linecap="round"/></g>
+      <rect x="57" y="22" width="6" height="8" fill="#343a40"/>
+      <path d="M40 52 Q40 30 64 30 H74 Q92 30 92 50 Q92 60 80 60 H48 Q40 60 40 52 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
+      ${r ? `<clipPath id="${id}w"><path d="M70 33 Q89 34 90 49 H70 Z"/></clipPath><path d="M70 33 Q89 34 90 49 H70 Z" fill="#d0ebff"/><g clip-path="url(#${id}w)"><svg x="66" y="30" width="24" height="24" viewBox="30 22 60 60">${r}</svg></g><path d="M70 33 Q89 34 90 49 H70 Z" fill="#a5d8ff" opacity=".35" stroke="#0b4f8a" stroke-width="1.2"/>`
+        : '<path d="M74 34 Q88 36 89 48 H74 Z" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>'}
+      <rect x="54" y="36" width="12" height="11" rx="2" fill="#a5d8ff" stroke="#0b4f8a" stroke-width="1.2"/>
+      <path d="M42 42 L12 38 L12 46 L42 50 Z" fill="#1971c2" stroke="#0b4f8a" stroke-width="1.5"/>
+      <g class="tail-rotor"><path d="M12 30 V52" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/></g>
+      <path d="M52 60 L50 70 M80 60 L82 70 M42 70 H92" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 52 H66" stroke="#fab005" stroke-width="3"/>` }
+  };
   const prizePic = (k, w = 120) => `<svg viewBox="0 0 120 80" width="${w}" height="${Math.round(w * 2 / 3)}" role="img" aria-label="${PRIZES[k].name}">${PRIZES[k].svg()}</svg>`;
+  // The climber riding their prize, moving through that level's scenery.
+  let rideUid = 0;
+  function rideScene(k, w = 320) {
+    const id = 'rd' + (++rideUid);
+    const rider = Avatar.inner(Object.assign({}, S.avatar, { hand: null, carry: null }), { bg: false, pet: false });
+    const W = 240, H = 120;
+    const twice = f => f(0) + f(W);
+    const scen = {
+      l1: { sky: '#d0ebff', ground: '#69db7c', far: '#8d99a6', deco: o => [20, 90, 150, 210].map((x, i) => i % 2 ? `<circle cx="${x + o}" cy="106" r="2.5" fill="#fab005"/><circle cx="${x + o + 6}" cy="109" r="2" fill="#f783ac"/>` : `<ellipse cx="${x + o}" cy="107" rx="6" ry="4" fill="#adb5bd"/>`).join('') },
+      l2: { sky: '#c3fae8', ground: '#8c6239', far: '#2b8a3e', deco: o => [10, 70, 130, 190].map(x => `<rect x="${x + o + 7}" y="72" width="5" height="24" fill="#6b4226"/><path d="M${x + o} 78 L${x + o + 9.5} 46 L${x + o + 19} 78 Z" fill="#2f9e44"/>`).join('') },
+      l3: { sky: '#e7f5ff', ground: '#f8f9fa', far: '#adb5bd', deco: o => [30, 100, 170, 230].map(x => `<path d="M${x + o} 98 l6 -10 l6 10 Z" fill="#dee2e6"/>`).join('') },
+      l4: { sky: '#a5d8ff', ground: null, far: '#868e96', deco: o => [20, 100, 180].map((x, i) => `<g fill="#fff" opacity=".9"><ellipse cx="${x + o}" cy="${30 + i * 18}" rx="18" ry="7"/><ellipse cx="${x + o + 10}" cy="${26 + i * 18}" rx="11" ry="7"/></g>`).join('') }
+    }[k];
+    const hills = k === 'l4'
+      ? `<path d="M0 120 L50 70 L70 88 L110 40 L150 82 L180 66 L240 120 Z" fill="#868e96"/><path d="M110 40 L122 54 L114 52 L106 58 L98 52 Z" fill="#fff"/><path d="M110 40 V26 L124 31 L110 36" fill="#e8590c"/>`
+      : `<g class="far">${twice(o => `<path d="M${o} 100 L${o + 40} 62 L${o + 70} 84 L${o + 110} 52 L${o + 150} 88 L${o + 190} 60 L${o + 240} 100 Z" fill="${scen.far}" opacity=".55"/>`)}</g>`;
+    const ground = scen.ground ? `<rect y="98" width="${W}" height="22" fill="${scen.ground}"/>` : '';
+    return `<svg class="ride ride-${k}" viewBox="0 0 ${W} ${H}" width="${w}" height="${Math.round(w * H / W)}" role="img" aria-label="Your climber riding the ${PRIZES[k].name}">
+      <rect width="${W}" height="${H}" fill="${scen.sky}"/>${hills}${ground}
+      <g class="near">${twice(scen.deco)}</g>
+      <g class="veh"><svg x="45" y="${k === 'l4' ? 0 : 8}" width="150" height="100" viewBox="0 0 120 80" overflow="visible">${PRIZES[k].svg(rider, id)}</svg></g>
+    </svg>`;
+  }
 
   // Everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail.
   const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).every(t => t.done); };
@@ -6123,7 +6179,7 @@ const Trails = (() => {
     if (!L) return;
     S.bonus[L.id] = new Date().toISOString().slice(0, 10); earn(COINS.trailblazer); save(); celebrate();
     const P = PRIZES[L.id];
-    modal(`<div class="prize-pop">${prizePic(L.id, 200)}</div><h2>Level ${L.n} Trailblazer!</h2><p class="prize-win">🎁 You’ve won the <b>${esc(P.name)}</b> – it ${esc(P.tag)}!</p><p>You’ve done <b>everything</b> on ${esc(L.name)} – every camp, the checkpoint, your practical test and performance, and every side trail.</p><p class="coin-win">+${COINS.trailblazer} 🪙 bonus coins</p>`,
+    modal(`<div class="prize-pop">${rideScene(L.id, 300)}</div><h2>Level ${L.n} Trailblazer!</h2><p class="prize-win">🎁 You’ve won the <b>${esc(P.name)}</b> – it ${esc(P.tag)}!</p><p>You’ve done <b>everything</b> on ${esc(L.name)} – every camp, the checkpoint, your practical test and performance, and every side trail.</p><p class="coin-win">+${COINS.trailblazer} 🪙 bonus coins</p>`,
       [{ label: 'Brilliant!', primary: true, run: () => render() }]);
   }
   function levelComplete(n, head = '', coins = 0) {
@@ -6221,6 +6277,14 @@ const Trails = (() => {
            { label: 'Not now – keep it in my wardrobe', run: () => { S.avatar[x.slot] = before === x.id ? null : before; save(); climberView(); } }]);
       } }, { label: 'No thanks' }]);
   }
+  function rides() {
+    const won = LEVELS.filter(L => S.bonus[L.id]);
+    if (!won.length) return `<div class="rides"><h3>🎁 My rides</h3><p class="small muted">Do <b>everything</b> on a level to win a special ride for your climber – one for each level of the mountain.</p></div>`;
+    const k = won.some(L => L.id === rideShow) ? rideShow : won[won.length - 1].id;
+    return `<div class="rides"><h3>🎁 My rides</h3><div class="ride-box">${rideScene(k, 320)}</div>
+      <div class="chips">${LEVELS.map(L => S.bonus[L.id] ? `<button class="chip ${L.id === k ? 'on' : ''}" data-ride="${L.id}">${esc(PRIZES[L.id].name)}</button>` : `<span class="chip locked" title="Do everything on ${esc(L.name)} to win it">🔒 ???</span>`).join('')}</div></div>`;
+  }
+  let rideShow = null;
   function climberView() {
     const it = tryOn && Avatar.BY[tryOn];
     const shown = it ? Object.assign({}, S.avatar, { [it.slot]: it.id }) : S.avatar;
@@ -6259,6 +6323,7 @@ const Trails = (() => {
         <div class="shop-info"><h2>🧗 My climber</h2>
           <div class="coin-bal">🪙 <b>${S.coins}</b> coin${S.coins === 1 ? '' : 's'}</div>
           ${box}</div>
+        ${rides()}
       </section>
       <section>
         <div class="card"><div class="tabs" role="tablist">${tabs.map(t => `<button class="tab ${shopTab === t.id ? 'on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${shopTab === t.id}">${t.e} <span>${t.n}</span></button>`).join('')}</div>${grid}</div>
@@ -6272,6 +6337,7 @@ const Trails = (() => {
       </section></div>`;
     const v = $('#view');
     v.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; tryOn = null; climberView(); });
+    v.querySelectorAll('[data-ride]').forEach(b => b.onclick = () => { rideShow = b.dataset.ride; climberView(); });
     v.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { const k = b.dataset.look; S.avatar[k] = k === 'hair' ? b.dataset.v : +b.dataset.v; save(); climberView(); });
     v.querySelectorAll('[data-none]').forEach(b => b.onclick = () => { S.avatar[b.dataset.none] = null; tryOn = null; save(); climberView(); });
     v.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
