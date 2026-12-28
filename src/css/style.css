@@ -672,3 +672,22 @@ nav button[hidden]{display:none!important}
 #fing-pop .fp-chips button { font: inherit; font-size: .72rem; padding: .15rem .45rem; border-radius: 99px; border: 1.5px solid #1f2a44; background: #fff; color: #1f2a44; cursor: pointer; }
 #fing-pop .fp-chips button.on { background: #1f2a44; color: #fff; }
 #fing-pop .fp-close { position: absolute; top: 2px; right: 6px; border: 0; background: none; font-size: 1.3rem; line-height: 1; cursor: pointer; color: #1f2a44; }
+
+/* welcome / about page */
+.about-hero{text-align:center}
+.about-hero h2{margin:.3rem 0 .2rem}
+.ab-lead{font-size:1.1rem;margin:0 0 .8rem}
+.ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ab-tile{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.5rem;align-items:start;align-content:start;background:var(--bg,#f6f7f9);border-radius:12px;padding:10px}
+.ab-tile .ab-ic{grid-row:span 2;font-size:1.6rem;line-height:1.1;text-align:center}
+.ab-tile small{color:var(--muted,#555)}
+.ab-levels{list-style:none;padding:0;margin:.5rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ab-levels li{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.ab-levels small{color:var(--muted,#555);width:100%;padding-left:2.1rem;margin-top:-.3rem}
+.ab-dot{width:1.7rem;height:1.7rem;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.ab-insts{display:flex;flex-wrap:wrap;gap:8px 12px}
+.ab-inst{display:flex;flex-direction:column;align-items:center;width:72px;text-align:center}
+.ab-inst small{font-size:.75rem}
+.ab-parents{border:2px solid #1c7c54}
+.ab-end{justify-content:center;margin-bottom:14px}
+footer a{color:inherit}
