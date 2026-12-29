@@ -732,3 +732,4 @@ footer a{color:inherit}
 @media (prefers-reduced-motion:reduce){.ride *{animation:none!important}}
 .tb-cell{white-space:nowrap}.tb-cell svg{vertical-align:middle}.tb-note{margin:.4rem 0 .6rem}.tb-note summary{cursor:pointer;font-weight:600}
 .mm-mark{font-family:Georgia,serif;font-size:1.8rem;font-weight:700;text-align:center;padding:.4rem}
+.lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.lang-note{opacity:.75}

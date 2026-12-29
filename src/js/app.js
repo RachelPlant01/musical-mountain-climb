@@ -1020,7 +1020,7 @@
   function welcomeView(first) {
     const a = aboutParts(), needInst = !TEACHER && !Avatar.BY[S.myInst];
     $('#view').innerHTML = `
-      <div class="card about-hero">${MOUNTAIN(170)}
+      <div class="card about-hero">${I18N.switchButtons()}${MOUNTAIN(170)}
         <h2>Welcome to The Musical Mountain Climb</h2>
         <p class="ab-lead">Learn to read, hear and play music – one camp at a time.</p>
         <p class="ab-why">The Musical Mountain Climb gives your child’s practice structure and motivation, with clear steps to follow and rewards to work towards – turning daily practice into an adventure.</p>
@@ -1044,6 +1044,7 @@
     const start = () => { S.seenWelcome = true; save(); go(first && needInst ? '#instrument' : '#map'); };
     $('#ab-start').onclick = start; $('#ab-start2').onclick = start;
     $('#ab-leaflet').onclick = printLeaflet;
+    I18N.bindButtons($('#view'));
     window.scrollTo(0, 0);
   }
   function printLeaflet() {
