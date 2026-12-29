@@ -694,7 +694,8 @@ nav button[hidden]{display:none!important}
 /* welcome / about page */
 .about-hero{text-align:center}
 .about-hero h2{margin:.3rem 0 .2rem}
-.ab-lead{font-size:1.1rem;margin:0 0 .8rem}
+.ab-lead{font-size:1.1rem;margin:0 0 .4rem}
+.ab-why{max-width:34rem;margin:0 auto .9rem;font-style:italic;color:var(--muted,#555)}
 .ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .ab-tile{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.5rem;align-items:start;align-content:start;background:var(--bg,#f6f7f9);border-radius:12px;padding:10px}
 .ab-tile .ab-ic{grid-row:span 2;font-size:1.6rem;line-height:1.1;text-align:center}
@@ -6509,7 +6510,7 @@ const Trails = (() => {
       ['📖', 'Play', 'Your own book of exercises, popular tunes and duets – with a band to play along with.'],
       ['🥁', 'Rhythm Master', 'Clap, count and play the rhythms for each level.'],
       ['🎼', 'Composer’s Camp', 'Compose your own music, hear it played back and print it out.'],
-      ['🌲', 'Off-road side trails', 'Special extra challenges – master them to earn even more coins. Do everything on a level to win a special prize!']];
+      ['🌲', 'Off-road side trails', 'Special extra challenges – master them to earn even more coins.']];
     const insts = Avatar.MINE.map(x => `<span class="ab-inst">${Avatar.icon(x, 40)}<small>${esc(x.name)}</small></span>`).join('');
     const levels = LEVELS.map(L => `<li><span class="ab-dot" style="background:${L.colour}">${L.n}</span><b>${esc(L.name)}</b> <small>${esc(L.when)}</small></li>`).join('');
     const parents = [
@@ -6525,6 +6526,7 @@ const Trails = (() => {
       <div class="card about-hero">${MOUNTAIN(170)}
         <h2>Welcome to The Musical Mountain Climb</h2>
         <p class="ab-lead">Learn to read, hear and play music – one camp at a time.</p>
+        <p class="ab-why">The Musical Mountain Climb gives your child’s practice structure and motivation, with clear steps to follow and rewards to work towards – turning daily practice into an adventure.</p>
         <button class="btn primary big" id="ab-start">${first ? '🧗 Start climbing →' : '🏔️ Back to the mountain →'}</button>
       </div>
       <div class="card"><h2>What’s inside</h2>
@@ -6556,7 +6558,7 @@ const Trails = (() => {
       @page { size: A4; margin: 12mm; }
       * { box-sizing: border-box; } body { font-family: system-ui, "Segoe UI", Arial, sans-serif; color: #1f2a44; margin: 0; font-size: 11pt; line-height: 1.35; }
       .top { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #2f9e44; padding-bottom: 8px; }
-      h1 { margin: 0; font-size: 22pt; } .lead { margin: 2px 0 0; font-size: 13pt; }
+      h1 { margin: 0; font-size: 22pt; } .lead { margin: 2px 0 0; font-size: 13pt; } .why { margin: 4px 0 0; font-size: 10.5pt; font-style: italic; }
       h2 { font-size: 13.5pt; margin: 12px 0 6px; color: #1c7c54; }
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
       .t { display: flex; gap: 8px; align-items: flex-start; } .t > span { font-size: 17pt; line-height: 1; width: 26px; text-align: center; }
@@ -6564,19 +6566,19 @@ const Trails = (() => {
       .lv b { display: block; font-size: 11pt; }
       .insts { display: flex; flex-wrap: wrap; gap: 4px 8px; } .insts span { display: flex; flex-direction: column; align-items: center; width: 56px; font-size: 8.5pt; text-align: center; }
       .parents { border: 2px solid #1c7c54; border-radius: 12px; padding: 4px 12px 10px; margin-top: 12px; }
-      .start { display: flex; gap: 16px; align-items: center; margin-top: 12px; border: 2px dashed #8d99a6; border-radius: 12px; padding: 10px 14px; }
+      .start { display: flex; gap: 16px; align-items: center; margin-top: 10px; border: 2px dashed #8d99a6; border-radius: 12px; padding: 10px 14px; }
       .start b { font-size: 14pt; } .url { font-size: 10pt; word-break: break-all; }
       .noprint { text-align: center; margin: 10px; } @media print { .noprint { display: none; } }
     </style></head><body>
       <div class="noprint"><button onclick="print()" style="font-size:14pt;padding:8px 18px">🖨️ Print</button></div>
-      <div class="top">${MOUNTAIN(120)}<div><h1>The Musical Mountain Climb</h1><p class="lead">Learn to read, hear and play music – one camp at a time.</p></div></div>
+      <div class="top">${MOUNTAIN(120)}<div><h1>The Musical Mountain Climb</h1><p class="lead">Learn to read, hear and play music – one camp at a time.</p><p class="why">The Musical Mountain Climb gives your child’s practice structure and motivation, with clear steps to follow and rewards to work towards – turning daily practice into an adventure.</p></div></div>
       <h2>What’s inside</h2><div class="grid">${a.tiles.map(tile).join('')}</div>
       <h2>How the climb works</h2>
       <p style="margin:0">Each camp mastered earns coins to dress your climber, and gear for the kit bag. Pass each level’s checkpoint to move up. Side trails pay double coins. 🎁 Do <b>everything</b> on a level – every camp, the checkpoint, your teacher’s sign-off and every side trail – to win a special ride for your climber.</p>
       <ul class="lv">${LEVELS.map(L => `<li style="background:${L.colour}"><b>${L.n}. ${esc(L.name)}</b>${esc(L.when)}</li>`).join('')}</ul>
       <h2>For brass, woodwind and percussion</h2><div class="insts">${a.insts.replace(/<small>/g, '').replace(/<\/small>/g, '')}</div>
       <div class="parents"><h2>👪 For parents</h2><div class="grid">${a.parents.map(tile).join('')}</div></div>
-      <div class="start">${QR_SVG(110)}<div><b>Start climbing</b><br>Scan the code with a phone or tablet camera, or type this address:<br><span class="url">${PUPIL_URL}</span><br><small>Works on a phone, tablet or computer – free, with nothing to install.</small></div></div>
+      <div class="start">${QR_SVG(96)}<div><b>Start climbing</b><br>Scan the code with a phone or tablet camera, or type this address:<br><span class="url">${PUPIL_URL}</span><br><small>Works on a phone, tablet or computer – free, with nothing to install.</small></div></div>
     </body></html>`);
     w.document.close();
   }

@@ -676,7 +676,8 @@ nav button[hidden]{display:none!important}
 /* welcome / about page */
 .about-hero{text-align:center}
 .about-hero h2{margin:.3rem 0 .2rem}
-.ab-lead{font-size:1.1rem;margin:0 0 .8rem}
+.ab-lead{font-size:1.1rem;margin:0 0 .4rem}
+.ab-why{max-width:34rem;margin:0 auto .9rem;font-style:italic;color:var(--muted,#555)}
 .ab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .ab-tile{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.5rem;align-items:start;align-content:start;background:var(--bg,#f6f7f9);border-radius:12px;padding:10px}
 .ab-tile .ab-ic{grid-row:span 2;font-size:1.6rem;line-height:1.1;text-align:center}
