@@ -243,7 +243,7 @@ const Notation = (() => {
         const y1 = up ? yBot : yTop;
         const y2 = up ? yTop - 34 : yBot + 34;
         body += `<line x1="${sx}" y1="${y1}" x2="${sx}" y2="${y2}" stroke="${col}" stroke-width="1.6"/>`;
-        if (it.d < 1) body += flag(sx, y2, up, it.d <= 0.25 + 1e-6 ? 2 : 1, col);
+        if (it.d < 1) body += flag(sx, y2, up, it.d <= 0.125 + 1e-6 ? 3 : it.d <= 0.25 + 1e-6 ? 2 : 1, col);
       }
       ps.forEach((p, k) => {
         const y = ysAll[k];
@@ -264,6 +264,14 @@ const Notation = (() => {
       if (it.label) body += `<text x="${it.x}" y="112" font-size="12" text-anchor="middle" fill="var(--muted,#555)" class="lbl">${it.label}</text>`;
     });
 
+    // triplets: a small 3 above the middle of three notes (trip:true on the first)
+    items.forEach((it, i) => {
+      if (!it.trip || it._y == null) return;
+      const g = items.slice(i, i + 3).filter(n => n._y != null);
+      if (g.length < 3) return;
+      const mid = (g[0].x + g[2].x) / 2, top = Math.min(...g.map(n => n._y)) - 44;
+      body += `<text x="${mid}" y="${Math.max(12, top)}" font-size="13" font-style="italic" font-weight="700" text-anchor="middle" fill="${INK}">3</text>`;
+    });
     // ties: a curve from a note (tie:true) to the next note, or on to the end of the line if it carries over
     laid.forEach((it, i) => {
       if (!it.tie || it._y == null) return;

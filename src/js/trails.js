@@ -50,7 +50,7 @@ const Trails = (() => {
   // For the map and kit bag: this level's side trails (custom ones here + listening ones from content.js)
   function list(n) {
     const L = A.LEVELS.find(x => x.n === n);
-    const fromContent = (L.extras || []).map(s => ({ id: s.id, title: s.title, kind: s.kind, gear: s.gear, desc: s.desc, href: '#stage/' + s.id, done: A.mastered(s.id), date: A.S.stages[s.id] && A.S.stages[s.id].date }));
+    const fromContent = (L.extras || []).map(s => ({ id: s.id, abrsm: s.abrsm, title: s.title, kind: s.kind, gear: s.gear, desc: s.desc, href: '#stage/' + s.id, done: A.mastered(s.id), date: A.S.stages[s.id] && A.S.stages[s.id].date }));
     const mine = TRAILS.filter(t => t.level === n).map(t => Object.assign({}, t, { done: trailDone(t.id), date: A.S.trails[t.id] && A.S.trails[t.id].date }));
     // composition first, then theory, then listening
     const order = { compose: 0, theory: 1, mixed: 1, aural: 2 };

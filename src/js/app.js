@@ -281,7 +281,7 @@
         <span class="cr-main"><b>${o.title}</b><small>${o.small}</small>${o.pct != null ? `<span class="mini-rope"><i style="width:${o.pct}%"></i></span>` : ''}</span>
         <span class="cr-tag ${o.tag}">${o.tagName}</span></button>`;
     const open = levelOpen(L.n), trails = Trails.list(L.n);
-    const compose = trails.filter(t => t.kind === 'compose'), extras = trails.filter(t => t.kind !== 'compose');
+    const compose = trails.filter(t => t.kind === 'compose'), extras = trails.filter(t => t.kind !== 'compose' && !t.abrsm), abrsm = trails.filter(t => t.abrsm);
     const stageRow = st => {
       const r = S.stages[st.id], ok = stageOpen(st), done = mastered(st.id);
       return row({ done, href: ok && '#stage/' + st.id, icon: done ? st.gear.e : ok ? (st.kind === 'aural' ? '👂' : '♪') : '🔒', title: esc(st.title), small: esc(st.desc),
@@ -307,6 +307,8 @@
       + row({ cls: 'signoff', done: so.practical && so.perf, href: '#log', icon: levelPassed(L.n) ? L.gear.e : so.practical && so.perf ? '✅' : '👩‍🏫', title: 'Your teacher ticks these', small: `${so.practical ? '✅' : '⬜'} Practical test &nbsp; ${so.perf ? '✅' : '⬜'} Performance`, tag: 'practical', tagName: 'Teacher' });
     const exDone = extras.filter(t => t.done).length;
     const extraRows = extras.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? KIND_ICON[t.kind] : '🔒', title: esc(t.title), small: esc(t.desc), tag: t.kind, tagName: KIND_NAME[t.kind] })).join('');
+    const abrsmRows = abrsm.map(t => row({ cls: 'side', done: t.done, href: open && t.href, icon: t.done ? t.gear.e : open ? '🎓' : '🔒', title: esc(t.title), small: esc(t.desc), tag: 'theory', tagName: 'ABRSM' })).join('');
+    const abG = [...new Set(abrsm.map(t => t.abrsm))].join(' & ');
     const nextL = levelOf(L.n + 1), prevL = levelOf(L.n - 1);
     $('#view').innerHTML = `
       <div class="map-layout">
@@ -330,6 +332,7 @@
             ${sec('aural', '👂', 'Listening', stSum(auralSt), auralSt.map(stageRow).join(''), { next: auralSt.some(st => st.id === nextId) })}
             ${sec('compose', '🎼', 'Composition', `${compose.filter(t => t.done).length}/${compose.length} done`, composeRows)}
             ${sec('show', '🏁', 'Show what you know', `${checkPassed(L.n) ? '✅' : '⬜'} Checkpoint · ${so.practical && so.perf ? '✅' : '⬜'} Teacher`, show, { next: cur.kind !== 'stage' && cur.level === L.n, extra: `<p class="st-bonus">Finish these to complete Level ${L.n}${nextL ? ' and open Level ' + nextL.n : ''}.</p>` })}
+            ${sec('abrsm', '🎓', `ABRSM theory – Grade ${abG}`, `${abrsm.filter(t => t.done).length}/${abrsm.length} done · 🪙 double coins`, abrsmRows, { extra: '<p class="st-bonus">Optional practice for ABRSM theory exams. These don’t affect your checkpoint or Trailblazer prize.</p>' })}
             ${sec('extras', '🌲', 'Side trails', `${exDone}/${extras.length} done · 🪙 double coins`, extraRows, { extra: `<p class="st-bonus">${S.bonus[L.id] ? `🏅 <b>Trailblazer!</b> You won the <b>${esc(PRIZES[L.id].name)}</b> ${prizePic(L.id, 54)}` : `Do <b>everything</b> on this level to win a <b>special prize</b> 🎁 and a <b>${COINS.trailblazer}-coin Trailblazer bonus</b>`}</p>` })}`
             : `<div class="locked-msg"><p>🔒 <b>Level ${L.n} opens when you finish Level ${prevL ? prevL.n : 1}.</b></p><p>Pass the Level ${prevL ? prevL.n : 1} checkpoint and get your teacher’s ticks, then come back here!</p>
               <button class="btn" data-lv="${onLevel}">← Back to Level ${onLevel}</button></div>`}
@@ -668,7 +671,7 @@
   }
 
   // Everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail.
-  const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).every(t => t.done); };
+  const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).filter(t => !t.abrsm).every(t => t.done); };   // ABRSM theory trails are optional extras
   function checkTrailblazer() {
     if (document.querySelector('#modal .modal-card')) return;          // wait until any other message is closed
     const L = LEVELS.find(L => !S.bonus[L.id] && everything(L.n));
