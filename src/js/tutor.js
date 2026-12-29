@@ -339,14 +339,19 @@ const Tutor = (() => {
     window.scrollTo(0, 0);
   }
   const forStage = id => ORDER.find(k => CARDS[k].stage === id);
+  // the button on the camp page pulses until the pupil has opened that camp's card once
+  const SEEN = 'mmc-tutor-seen';
+  const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch (e) { return []; } };
+  const seen = stageId => seenList().includes(stageId);
+  const markSeen = stageId => { try { const l = seenList(); if (!l.includes(stageId)) { l.push(stageId); localStorage.setItem(SEEN, JSON.stringify(l)); } } catch (e) { /* ignore */ } };
   function view(id, api) {
     if (!CARDS[id]) return false;
-    A = api; cur = id; step = 'watch';
+    A = api; cur = id; step = 'watch'; markSeen(CARDS[id].stage);
     qs = CARDS[id].questions(); qi = 0; score = 0;
     if (CARDS[id].fill) CARDS[id].fill.reset();
     if (id === 'stave') { staveSt.stars = 0; staveSt.target = null; staveSt.busy = false; }
     render();
     return true;
   }
-  return { view, forStage, stop: clearTimers };
+  return { view, forStage, seen, stop: clearTimers };
 })();

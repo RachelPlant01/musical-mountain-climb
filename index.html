@@ -753,7 +753,11 @@ footer a{color:inherit}
 .lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.lang-note{opacity:.75}
 
 /* tutor cards: watch · try · check */
-.tutor-btn{margin-top:6px;font-size:1.05rem;letter-spacing:.15em}
+.tutor-btn{margin-top:8px;font-size:1.25rem;letter-spacing:.15em;background:#e8590c;border-color:#e8590c;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 #b8440a}
+.tutor-btn:hover{background:#f76707}
+.tutor-btn.fresh{animation:tutorPulse 1.6s ease-in-out infinite}
+@keyframes tutorPulse{0%,100%{box-shadow:0 4px 0 #b8440a,0 0 0 0 rgba(232,89,12,.55)}50%{box-shadow:0 4px 0 #b8440a,0 0 0 12px rgba(232,89,12,0)}}
+@media (prefers-reduced-motion:reduce){.tutor-btn.fresh{animation:none}}
 .tutor-card{max-width:760px;margin:0 auto}
 .tw-head{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;justify-content:center}
 .tw-tv{font-size:1.6rem}
@@ -881,8 +885,8 @@ footer a{color:inherit}
    service_role key here – this file is public.
    ===================================================================== */
 window.MMC_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://mpicitklyclqayeptxjx.supabase.co',
+  supabaseKey: 'sb_publishable_X1Ah-yO7zGPi3o3H17I9Mg_efu01V2g',
   // Code a teacher types to stamp "Level passed" in a pupil's logbook. Change it to anything you like.
   // (It only stops pupils stamping their own logbook – it is visible to anyone who reads this file.)
   teacherCode: 'SUMMIT',
@@ -6752,16 +6756,21 @@ const Tutor = (() => {
     window.scrollTo(0, 0);
   }
   const forStage = id => ORDER.find(k => CARDS[k].stage === id);
+  // the button on the camp page pulses until the pupil has opened that camp's card once
+  const SEEN = 'mmc-tutor-seen';
+  const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch (e) { return []; } };
+  const seen = stageId => seenList().includes(stageId);
+  const markSeen = stageId => { try { const l = seenList(); if (!l.includes(stageId)) { l.push(stageId); localStorage.setItem(SEEN, JSON.stringify(l)); } } catch (e) { /* ignore */ } };
   function view(id, api) {
     if (!CARDS[id]) return false;
-    A = api; cur = id; step = 'watch';
+    A = api; cur = id; step = 'watch'; markSeen(CARDS[id].stage);
     qs = CARDS[id].questions(); qi = 0; score = 0;
     if (CARDS[id].fill) CARDS[id].fill.reset();
     if (id === 'stave') { staveSt.stars = 0; staveSt.target = null; staveSt.busy = false; }
     render();
     return true;
   }
-  return { view, forStage, stop: clearTimers };
+  return { view, forStage, seen, stop: clearTimers };
 })();
 
 </script>
@@ -7132,7 +7141,7 @@ const Tutor = (() => {
         ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
-        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn ${Tutor.seen(stage.id) ? '' : 'fresh'}" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
         <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
       </div>
       <div class="rope card" id="rope"></div>

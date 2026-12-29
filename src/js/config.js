@@ -8,8 +8,8 @@
    service_role key here – this file is public.
    ===================================================================== */
 window.MMC_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://mpicitklyclqayeptxjx.supabase.co',
+  supabaseKey: 'sb_publishable_X1Ah-yO7zGPi3o3H17I9Mg_efu01V2g',
   // Code a teacher types to stamp "Level passed" in a pupil's logbook. Change it to anything you like.
   // (It only stops pupils stamping their own logbook – it is visible to anyone who reads this file.)
   teacherCode: 'SUMMIT',
