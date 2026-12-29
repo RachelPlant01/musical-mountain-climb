@@ -1,165 +1,350 @@
 /* =====================================================================
    Musical Mountain Climb — theory tutor cards: 👀 Watch · ✋ Try · ✅ Check
    Almost no words: pictures, colours, beat lights and sound do the teaching.
-   First card: note values (Level 1 "Notes, rests, bars & time").
+   Level 1 cards: note values, rests, bar lines & time signatures, the stave.
    ===================================================================== */
 const Tutor = (() => {
   const N = Notation;
   const COL = { 4: '#7048e8', 3: '#e8590c', 2: '#1971c2', 1: '#2f9e44' };   // one colour per note value, everywhere
+  const LINE_C = '#1971c2', SPACE_C = '#e8590c';
   const PITCH = 72, BPM = 76;
-  const pic = (d, scale = 1.1, col) => N.staff({ clef: 'perc', notes: [{ d, col: col || '#1f2a44' }], minWidth: 58, scale });
+  const pic = (d, scale = 1.1, col, rest) => N.staff({ clef: 'perc', notes: [rest ? { d, rest: true, col: col || '#1f2a44' } : { d, col: col || '#1f2a44' }], minWidth: 58, scale });
   const dots = n => '●'.repeat(n);
-  let A = null, step = 'watch', stageId = null, timers = [];
+  const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  const ownClef = () => (Content.cfg && Content.cfg.clef === 'bass') ? 'bass' : 'treble';
+  const tsigHTML = (t, cls = '') => `<span class="tw-ts ${cls}"><b>${t}</b><b>4</b></span>`;
+  let timers = [];
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; try { Sound.stop(); } catch (e) { /* no sound */ } };
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const unlock = () => { try { Sound.unlock(); } catch (e) { /* ignore */ } };
+  const blip = (m, d = 0.5, bpm = 140) => { unlock(); try { Sound.seq([{ m, d }], bpm); } catch (e) { /* ignore */ } };
+  const stars3 = n => '⭐'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 
-  // play notes in time, lighting each one (and a tick on every beat)
-  function playRow(cells, onEnd) {
-    try { Sound.unlock(); } catch (e) { /* ignore */ }
+  // play blocks in time: notes sound, rests are silent; every beat ticks and lights up
+  function playCells(cells, onEnd, o = {}) {
+    unlock();
     const beat = 60 / BPM * 1000;
-    let t = 0, total = 0;
-    cells.forEach(c => { total += c.d; });
-    for (let b = 0; b < total; b++) { try { Sound.tick(b * 60 / BPM, b === 0, 0.25); } catch (e) { /* ignore */ } }
-    try { Sound.seq(cells.map(c => ({ m: PITCH, d: c.d })), BPM); } catch (e) { /* ignore */ }
+    const total = cells.reduce((a, c) => a + c.d, 0), per = o.per || 4;
+    for (let b = 0; b < total; b++) { try { Sound.tick(b * 60 / BPM, b % per === 0, 0.25); } catch (e) { /* ignore */ } }
+    try { Sound.seq(cells.map(c => ({ m: c.rest ? null : (c.m || PITCH), d: c.d })), BPM); } catch (e) { /* ignore */ }
+    let t = 0;
     cells.forEach(c => {
       later(() => { c.el.classList.add('on'); c.el.querySelectorAll('.bl i').forEach((i, k) => later(() => i.classList.add('lit'), k * beat)); }, t);
       t += c.d * beat;
       later(() => c.el.classList.remove('on'), t - 60);
     });
-    later(() => { (cells[0].row || document).querySelectorAll('.lit').forEach(i => i.classList.remove('lit')); if (onEnd) onEnd(); }, t + 150);
+    if (o.onBeat) for (let b = 0; b < total; b++) later(() => o.onBeat(b), b * beat);
+    later(() => { cells.forEach(c => c.el.querySelectorAll('.lit').forEach(i => i.classList.remove('lit'))); if (onEnd) onEnd(); }, t + 150);
     return t;
   }
-  const block = d => `<div class="tw-cell" style="grid-column:span ${d};--c:${COL[d]}">${pic(d, 1, COL[d])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`;
+  const block = (d, rest) => `<div class="tw-cell ${rest ? 'rest' : ''}" style="grid-column:span ${d};--c:${COL[d] || COL[1]}">${pic(d, 1, COL[d] || COL[1], rest)}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`;
 
-  /* ---------- 👀 WATCH: one semibreve = two minims = four crotchets ---------- */
-  const ROWS = [[4], [2, 2], [1, 1, 1, 1], [3, 1]];
-  function watch() {
-    return `<div class="tw-watch">${ROWS.map((r, i) => `<div class="tw-line">${i ? '<span class="tw-eq">' + (i === 3 ? '✦' : '=') + '</span>' : '<span class="tw-eq"></span>'}<div class="tw-row" data-row="${i}">${r.map(block).join('')}</div><button class="btn tw-play" data-play="${i}" aria-label="Play">▶</button></div>`).join('')}</div>
-      <div class="tw-go"><button class="btn primary big" id="tw-all" aria-label="Play all">▶ ▶ ▶</button></div>`;
+  /* ======================= shared: fill a 4/4 bar ======================= */
+  function filler(items) {   // items: [{d, rest}]
+    const st = { bar: [], stars: 0 };
+    const html = () => `<div class="tw-try">
+      <div class="tw-stars">${stars3(st.stars)}</div>
+      <div class="tw-jar">${tsigHTML(4)}<div class="tw-bar" id="tw-bar"></div></div>
+      <div class="tw-pal" style="--n:${items.length}">${items.map((it, i) => `<button class="tw-pick ${it.rest ? 'rest' : ''}" data-add="${i}" style="--c:${COL[it.d]}" aria-label="${it.d}">${pic(it.d, 1.1, COL[it.d], it.rest)}<small>${it.rest ? '🤫' : ''}${dots(it.d)}</small></button>`).join('')}</div>
+      <div class="tw-go"><button class="btn" id="tw-undo" aria-label="Undo">↶</button> <button class="btn" id="tw-clear" aria-label="Start again">↺</button></div></div>`;
+    const draw = v => {
+      const used = st.bar.reduce((a, it) => a + it.d, 0);
+      v.querySelector('#tw-bar').innerHTML = st.bar.map(it => block(it.d, it.rest)).join('') + '<span class="slot"></span>'.repeat(Math.max(0, 4 - used));
+    };
+    const bind = v => {
+      draw(v);
+      v.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const el = v.querySelector('#tw-bar');
+        if (el.classList.contains('busy')) return;
+        const it = items[+b.dataset.add], used = st.bar.reduce((a, x) => a + x.d, 0);
+        if (!it.rest) blip(PITCH, Math.min(it.d, 1.5));
+        st.bar.push(it); draw(v);
+        if (used + it.d > 4) {   // too much: the bar wobbles and spills
+          el.classList.add('over', 'busy');
+          later(() => { el.classList.remove('over', 'busy'); st.bar.pop(); draw(v); }, 800);
+        } else if (used + it.d === 4) {   // exactly full: it glows and plays
+          el.classList.add('full', 'busy');
+          const cells = [...el.children].filter(c => c.classList.contains('tw-cell')).map((c, k) => ({ el: c, d: st.bar[k].d, rest: st.bar[k].rest }));
+          const t = playCells(cells);
+          later(() => {
+            el.classList.remove('full', 'busy'); st.stars = Math.min(3, st.stars + 1); st.bar = [];
+            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars === 3) s.classList.add('done');
+            draw(v);
+          }, t + 400);
+        }
+      });
+      v.querySelector('#tw-undo').onclick = () => { if (!v.querySelector('#tw-bar.busy')) { st.bar.pop(); draw(v); } };
+      v.querySelector('#tw-clear').onclick = () => { if (!v.querySelector('#tw-bar.busy')) { st.bar = []; draw(v); } };
+    };
+    return { html, bind, reset: () => { st.bar = []; st.stars = 0; } };
   }
-  function bindWatch(v) {
+
+  // Watch rows: each row plays on its own, or all of them in turn
+  function bindRows(v, rows) {
     const run = (i, then) => {
       const row = v.querySelector(`[data-row="${i}"]`);
-      const cells = [...row.children].map((el, k) => ({ el, d: ROWS[i][k], row }));
-      return playRow(cells, then);
+      const els = [...row.querySelectorAll('.tw-cell')];
+      return playCells(els.map((el, k) => ({ el, d: rows[i][k].d, rest: rows[i][k].rest })), then);
     };
     v.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { clearTimers(); run(+b.dataset.play); });
-    v.querySelector('#tw-all').onclick = () => {
-      clearTimers();
-      const go = i => { if (i < ROWS.length) run(i, () => later(() => go(i + 1), 350)); };
-      go(0);
+    v.querySelector('#tw-all').onclick = () => { clearTimers(); const go = i => { if (i < rows.length) run(i, () => later(() => go(i + 1), 350)); }; go(0); };
+  }
+
+  /* ======================= check: shared question pieces ======================= */
+  const qRow = (left, right) => `<div class="tw-q">${left}<span class="tw-arrow">→</span><span class="tw-qm">${right}</span></div>`;
+  const opts = (list, cols) => `<div class="tw-opts" style="--cols:${cols || list.length}">${list.map(([k, h]) => `<button class="tw-opt" data-ans="${k}" aria-label="${k}">${h}</button>`).join('')}</div>`;
+
+  /* ======================= CARD 1: note values ======================= */
+  const VAL_ROWS = [[4], [2, 2], [1, 1, 1, 1], [3, 1]].map(r => r.map(d => ({ d })));
+  const valuesFill = filler([{ d: 4 }, { d: 3 }, { d: 2 }, { d: 1 }]);
+  const values = {
+    stage: 'l1-values', icon: () => pic(1, 0.5, COL[1]), fill: valuesFill,
+    watch: () => `<div class="tw-watch">${VAL_ROWS.map((r, i) => `<div class="tw-line"><span class="tw-eq">${i === 0 ? '' : i === 3 ? '✦' : '='}</span><div class="tw-row" data-row="${i}">${r.map(c => block(c.d)).join('')}</div><button class="btn tw-play" data-play="${i}" aria-label="Play">▶</button></div>`).join('')}</div>
+      <div class="tw-go"><button class="btn primary big" id="tw-all" aria-label="Play all">▶ ▶ ▶</button></div>`,
+    bindWatch: v => bindRows(v, VAL_ROWS),
+    tryHTML: () => valuesFill.html(), bindTry: v => valuesFill.bind(v),
+    questions: () => shuffle([...shuffle([4, 3, 2, 1]).slice(0, 2).map(d => ({ t: 'dots', d })), ...shuffle([4, 3, 2, 1]).slice(0, 2).map(d => ({ t: 'note', d }))]),
+    render: q => q.t === 'dots'
+      ? { html: qRow(pic(q.d, 1.6), '?') + opts([1, 2, 3, 4].map(n => [n, `<span class="tw-dots">${dots(n)}</span>`])), ans: q.d }
+      : { html: qRow(`<span class="tw-dots big">${dots(q.d)}</span>`, '?') + opts([4, 3, 2, 1].map(n => [n, pic(n, 1.1)])), ans: q.d }
+  };
+
+  /* ======================= CARD 2: rests (each rest is as long as its note) ======================= */
+  const REST_ROWS = [[{ d: 4 }, { d: 4, rest: true }], [{ d: 2 }, { d: 2, rest: true }], [{ d: 1 }, { d: 1, rest: true }]];
+  const restsFill = filler([{ d: 2 }, { d: 1 }, { d: 4, rest: true }, { d: 2, rest: true }, { d: 1, rest: true }]);
+  const rests = {
+    stage: 'l1-values', icon: () => pic(1, 0.5, COL[1], true), fill: restsFill,
+    watch: () => `<div class="tw-watch">${REST_ROWS.map((r, i) => `<div class="tw-line"><span class="tw-eq"></span><div class="tw-row wide" data-row="${i}">${block(r[0].d)}${block(r[1].d, true)}</div><button class="btn tw-play" data-play="${i}" aria-label="Play">▶</button></div>`).join('')}</div>
+      <div class="tw-go"><button class="btn primary big" id="tw-all" aria-label="Play all">▶ ▶ ▶</button></div>`,
+    bindWatch: v => bindRows(v, REST_ROWS),
+    tryHTML: () => restsFill.html(), bindTry: v => restsFill.bind(v),
+    questions: () => shuffle([...shuffle([4, 2, 1]).slice(0, 2).map(d => ({ t: 'dots', d })), ...shuffle([4, 2, 1]).slice(0, 2).map(d => ({ t: 'match', d }))]),
+    render: q => q.t === 'dots'
+      ? { html: qRow(pic(q.d, 1.6, null, true), '🤫 ?') + opts([1, 2, 3, 4].map(n => [n, `<span class="tw-dots">${dots(n)}</span>`])), ans: q.d }
+      : { html: qRow(pic(q.d, 1.6, null, true), '⇄ ?') + opts([4, 2, 1].map(n => [n, pic(n, 1.1)])), ans: q.d }
+  };
+
+  /* ======================= CARD 3: bar lines & time signatures ======================= */
+  const PATS = { 3: [[1, 1, 1], [2, 1], [1, 2], [3]], 4: [[1, 1, 1, 1], [2, 2], [2, 1, 1], [1, 1, 2], [3, 1], [4]] };
+  const BARS_DEMO = [{ top: 4, bars: [[1, 1, 1, 1], [2, 1, 1]] }, { top: 3, bars: [[1, 1, 1], [2, 1]] }];
+  function barsLine(top, bars, i) {   // time signature, beats numbered 1 2 3 (4), bar lines, double bar at the end
+    return `<div class="tb-line" data-line="${i}">${tsigHTML(top, 'tb-ts')}${bars.map((b, bi) => {
+      let beat = 0;
+      const cells = b.map(d => {
+        const nums = Array.from({ length: d }, (_, k) => `<em data-n="${bi * top + beat + k}">${beat + k + 1}</em>`).join('');
+        beat += d;
+        return `<div class="tw-cell" style="grid-column:span ${d};--c:${COL[d] || COL[1]}"><div class="nums">${nums}</div>${pic(d, 0.95, COL[d] || COL[1])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`;
+      }).join('');
+      return `<div class="tb-bar" style="--top:${top}">${cells}</div><span class="tb-barline ${bi === bars.length - 1 ? 'end' : ''}"></span>`;
+    }).join('')}</div>`;
+  }
+  // Try: tap between the notes to put in the bar lines, then press ✓
+  const barsTry = (() => {
+    const st = { top: 4, notes: [], marks: new Set(), stars: 0 };
+    const fresh = () => {
+      st.top = pickOne([3, 4]); st.notes = []; st.marks = new Set();
+      for (let b = 0; b < 3; b++) st.notes.push(...pickOne(PATS[st.top].filter(p => p.length > 1)));
     };
-  }
+    const html = () => `<div class="tw-try"><div class="tw-stars">${stars3(st.stars)}</div><div class="tb-puzzle" id="tb-puz"></div>
+      <div class="tw-go"><button class="btn primary big" id="tb-ok" aria-label="Check">✓</button> <button class="btn" id="tb-new" aria-label="New">↺</button></div></div>`;
+    const draw = v => {
+      v.querySelector('#tb-puz').innerHTML = tsigHTML(st.top, 'tb-ts') + st.notes.map((d, i) => `<div class="tw-cell" style="--c:${COL[d] || COL[1]};width:${d * 52}px;flex:none">${pic(d, 0.85, COL[d] || COL[1])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>` +
+        (i < st.notes.length - 1 ? `<button class="tb-gap ${st.marks.has(i) ? 'on' : ''}" data-gap="${i}" aria-label="Bar line"></button>` : '<span class="tb-barline end"></span>')).join('');
+      v.querySelectorAll('[data-gap]').forEach(g => g.onclick = () => { const i = +g.dataset.gap; if (st.marks.has(i)) st.marks.delete(i); else st.marks.add(i); blip(st.marks.has(i) ? 84 : 77, 0.25, 200); draw(v); });
+    };
+    const bind = v => {
+      if (!st.notes.length) fresh();
+      draw(v);
+      v.querySelector('#tb-new').onclick = () => { fresh(); draw(v); };
+      v.querySelector('#tb-ok').onclick = () => {
+        const puz = v.querySelector('#tb-puz');
+        if (puz.classList.contains('full')) return;
+        let sum = 0; const need = new Set();
+        st.notes.forEach((d, i) => { sum += d; if (sum % st.top === 0 && i < st.notes.length - 1) need.add(i); });
+        const ok = need.size === st.marks.size && [...need].every(i => st.marks.has(i));
+        if (!ok) { puz.classList.add('over'); blip(55, 1); later(() => puz.classList.remove('over'), 600); return; }
+        puz.classList.add('full');
+        const cells = [...puz.querySelectorAll('.tw-cell')].map((el, k) => ({ el, d: st.notes[k] }));
+        const t = playCells(cells, null, { per: st.top });
+        later(() => { puz.classList.remove('full'); st.stars = Math.min(3, st.stars + 1); const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars === 3) s.classList.add('done'); fresh(); draw(v); }, t + 400);
+      };
+    };
+    return { html, bind, reset: () => { st.stars = 0; st.notes = []; } };
+  })();
+  const barPic = b => N.staff({ clef: 'perc', notes: [...b.map(d => ({ d })), { fin: 1 }], minWidth: 150, scale: 0.9 });
+  const bars = {
+    stage: 'l1-values', icon: () => '<span class="tw-mini-ts"><b>4</b><b>4</b></span>', fill: barsTry,
+    watch: () => `<div class="tw-watch">${BARS_DEMO.map((ex, i) => `<div class="tw-line tb"><div class="tb-wrap">${barsLine(ex.top, ex.bars, i)}</div><button class="btn tw-play" data-play="${i}" aria-label="Play">▶</button></div>`).join('')}</div>
+      <div class="tw-go"><button class="btn primary big" id="tw-all" aria-label="Play all">▶ ▶</button></div>`,
+    bindWatch: v => {
+      const run = (i, then) => {
+        const line = v.querySelector(`[data-line="${i}"]`), ex = BARS_DEMO[i], ds = ex.bars.flat(), ts = line.querySelector('.tb-ts');
+        return playCells([...line.querySelectorAll('.tw-cell')].map((el, k) => ({ el, d: ds[k] })), then, {
+          per: ex.top,
+          onBeat: b => {
+            line.querySelectorAll('em.on').forEach(e => e.classList.remove('on'));
+            const e = line.querySelector(`em[data-n="${b}"]`); if (e) e.classList.add('on');
+            if (b % ex.top === 0) { ts.classList.remove('pulse'); void ts.offsetWidth; ts.classList.add('pulse'); }
+          }
+        });
+      };
+      v.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { clearTimers(); run(+b.dataset.play); });
+      v.querySelector('#tw-all').onclick = () => { clearTimers(); run(0, () => later(() => run(1), 500)); };
+    },
+    tryHTML: () => barsTry.html(), bindTry: v => barsTry.bind(v),
+    questions: () => shuffle([{ t: 'which', top: 3 }, { t: 'which', top: 4 }, { t: 'fits', top: pickOne([3, 4]) }, { t: 'fits', top: pickOne([3, 4]) }]),
+    render: q => {
+      if (q.t === 'which') return { html: qRow(barPic(pickOne(PATS[q.top])), '?') + opts([3, 4].map(n => [n, tsigHTML(n, 'big')])), ans: q.top };
+      const other = q.top === 3 ? 4 : 3;
+      const choices = shuffle([[q.top, pickOne(PATS[q.top])], [other, pickOne(PATS[other])]]);
+      return { html: qRow(tsigHTML(q.top, 'big'), '?') + opts(choices.map(([t, b]) => [t, barPic(b)])), ans: q.top };
+    }
+  };
 
-  /* ---------- ✋ TRY: fill the bar with exactly four beats ---------- */
-  let bar = [], stars = 0;
-  function tryIt() {
-    return `<div class="tw-try">
-      <div class="tw-stars" aria-label="Stars">${'⭐'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</div>
-      <div class="tw-jar"><div class="tw-ts"><b>4</b><b>4</b></div><div class="tw-bar" id="tw-bar">${'<span class="slot"></span>'.repeat(4)}</div></div>
-      <div class="tw-pal">${[4, 3, 2, 1].map(d => `<button class="tw-pick" data-add="${d}" style="--c:${COL[d]}" aria-label="${d}">${pic(d, 1.2, COL[d])}<small>${dots(d)}</small></button>`).join('')}</div>
-      <div class="tw-go"><button class="btn" id="tw-undo" aria-label="Undo">↶</button> <button class="btn" id="tw-clear" aria-label="Start again">↺</button></div>
-    </div>`;
-  }
-  function drawBar(v) {
-    const el = v.querySelector('#tw-bar');
-    const used = bar.reduce((a, b) => a + b, 0);
-    el.innerHTML = bar.map(d => `<div class="tw-cell" style="grid-column:span ${d};--c:${COL[d]}">${pic(d, 0.9, COL[d])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`).join('') + '<span class="slot"></span>'.repeat(Math.max(0, 4 - used));
-  }
-  function bindTry(v) {
-    v.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
-      if (v.querySelector('#tw-bar').classList.contains('busy')) return;
-      const d = +b.dataset.add, used = bar.reduce((a, x) => a + x, 0);
-      try { Sound.unlock(); Sound.seq([{ m: PITCH, d: Math.min(d, 1.5) }], 140); } catch (e) { /* ignore */ }
-      bar.push(d); drawBar(v);
-      const el = v.querySelector('#tw-bar');
-      if (used + d > 4) {   // too much: the bar wobbles and spills
-        el.classList.add('over');
-        later(() => { el.classList.remove('over'); bar.pop(); drawBar(v); }, 800);
-      } else if (used + d === 4) {   // exactly full: it glows and plays
-        el.classList.add('full', 'busy');
-        const cells = [...el.children].filter(c => c.classList.contains('tw-cell')).map((c, k) => ({ el: c, d: bar[k], row: el }));
-        const t = playRow(cells);
-        later(() => {
-          el.classList.remove('full', 'busy');
-          stars = Math.min(3, stars + 1); bar = [];
-          v.querySelector('.tw-stars').innerHTML = '⭐'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars));
-          drawBar(v);
-          if (stars === 3) v.querySelector('.tw-stars').classList.add('done');
-        }, t + 400);
-      }
+  /* ======================= CARD 4: the stave ======================= */
+  function staveSVG(clef, heads, o = {}) {
+    const b = N.BOTTOM[clef], W = o.w || 260, y = i => 80 - (i - b) * 5;
+    let s = '';
+    for (let k = 0; k < 5; k++) s += `<line x1="4" y1="${80 - k * 10}" x2="${W - 4}" y2="${80 - k * 10}" stroke="#1f2a44" stroke-width="1.2"/>`;
+    s += clef === 'treble' ? '<text x="6" y="88" font-size="66" class="clef" fill="#1f2a44">𝄞</text>' : '<text x="7" y="75" font-size="40" class="clef" fill="#1f2a44">𝄢</text>';
+    heads.forEach(h => {
+      const yy = y(h.idx);
+      for (let L = b - 2; L >= h.idx; L -= 2) s += `<line x1="${h.x - 11}" y1="${y(L)}" x2="${h.x + 11}" y2="${y(L)}" stroke="#1f2a44" stroke-width="1.2"/>`;
+      for (let L = b + 10; L <= h.idx; L += 2) s += `<line x1="${h.x - 11}" y1="${y(L)}" x2="${h.x + 11}" y2="${y(L)}" stroke="#1f2a44" stroke-width="1.2"/>`;
+      s += `<ellipse class="${h.cls || ''}" data-h="${h.k == null ? '' : h.k}" cx="${h.x}" cy="${yy}" rx="6.4" ry="4.5" transform="rotate(-20 ${h.x} ${yy})" fill="${h.col || '#1f2a44'}"/>`;
     });
-    v.querySelector('#tw-undo').onclick = () => { bar.pop(); drawBar(v); };
-    v.querySelector('#tw-clear').onclick = () => { bar = []; drawBar(v); };
+    if (o.zones) for (let i = o.zones[0]; i <= o.zones[1]; i++) s += `<rect class="sz" data-z="${i}" x="44" y="${y(i) - 2.5}" width="${W - 48}" height="5" fill="transparent"/>`;
+    return `<svg class="tw-stave" viewBox="0 ${o.top || 18} ${W} ${o.h || 80}" role="img">${s}</svg>`;
   }
+  const RANGE = { treble: [28, 39], bass: [17, 28] };   // middle C … G above the stave (treble) / F below … middle C (bass)
+  const nameOf = idx => N.fromDiat(idx).replace(/\d/, '');
+  const midiOf = idx => N.midi(N.fromDiat(idx));
+  const staveSt = { stars: 0, target: null, busy: false };
+  const stave = {
+    stage: 'l1-stave', icon: () => '<span class="tw-mini-clef clef">𝄞</span>',
+    watch: () => {
+      const clef = ownClef(), b = N.BOTTOM[clef], run = Array.from({ length: 9 }, (_, k) => b + k);
+      const heads = run.map((idx, k) => ({ idx, x: 62 + k * 22, k, col: (idx - b) % 2 === 0 ? LINE_C : SPACE_C, cls: 'wh' }));
+      return `<div class="tw-watch stave">${staveSVG(clef, heads, { w: 270 })}
+        <div class="tw-letters">${run.map((idx, k) => `<span data-l="${k}" style="--c:${(idx - b) % 2 === 0 ? LINE_C : SPACE_C}">${nameOf(idx)}</span>`).join('')}</div></div>
+        <div class="tw-go"><button class="btn primary big" data-run="all" aria-label="Play all">▶ ↗ ↘</button>
+        <button class="btn big" data-run="lines" aria-label="Lines"><span class="tw-chip" style="background:${LINE_C}"></span> ▶</button>
+        <button class="btn big" data-run="spaces" aria-label="Spaces"><span class="tw-chip" style="background:${SPACE_C}"></span> ▶</button></div>`;
+    },
+    bindWatch: v => {
+      const b = N.BOTTOM[ownClef()];
+      const play = ks => {
+        clearTimers(); unlock();
+        v.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+        const gap = 480;
+        try { Sound.seq(ks.map(k => ({ m: midiOf(b + k), d: 1 })), 60000 / gap); } catch (e) { /* ignore */ }
+        ks.forEach((k, j) => later(() => {
+          v.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+          const h = v.querySelector(`.wh[data-h="${k}"]`), l = v.querySelector(`[data-l="${k}"]`);
+          if (h) h.classList.add('lit'); if (l) l.classList.add('lit');
+        }, j * gap));
+        later(() => v.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')), ks.length * gap);
+      };
+      v.querySelector('[data-run="all"]').onclick = () => play([0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+      v.querySelector('[data-run="lines"]').onclick = () => play([0, 2, 4, 6, 8]);
+      v.querySelector('[data-run="spaces"]').onclick = () => play([1, 3, 5, 7]);
+    },
+    // Try: a letter appears – tap its place on the stave. Every tap plays the note and shows its letter.
+    tryHTML: () => `<div class="tw-try"><div class="tw-stars">${stars3(staveSt.stars)}</div>
+      <div class="tw-target"><span class="tw-big-letter" id="st-target"></span><span class="tw-arrow">→</span><span class="tw-qm">👆</span></div>
+      <div class="tw-explore" id="st-box"></div><div class="tw-tapped" id="st-tapped"></div></div>`,
+    bindTry: v => {
+      const clef = ownClef(), b = N.BOTTOM[clef];
+      const newTarget = () => { staveSt.target = nameOf(b + Math.floor(Math.random() * 9)); v.querySelector('#st-target').textContent = staveSt.target; };
+      const draw = head => {
+        v.querySelector('#st-box').innerHTML = staveSVG(clef, head ? [head] : [], { w: 200, zones: RANGE[clef], top: 22, h: 76 });
+        v.querySelectorAll('.sz').forEach(z => z.onclick = () => {
+          if (staveSt.busy) return;
+          const idx = +z.dataset.z, name = nameOf(idx), ok = name === staveSt.target;
+          blip(midiOf(idx), 1, 90);
+          draw({ idx, x: 120, col: ok ? '#2f9e44' : '#e03131' });
+          const t = v.querySelector('#st-tapped'); t.textContent = name; t.className = 'tw-tapped ' + (ok ? 'ok' : 'no');
+          if (ok) {
+            staveSt.busy = true; staveSt.stars = Math.min(3, staveSt.stars + 1);
+            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(staveSt.stars); if (staveSt.stars === 3) s.classList.add('done');
+            later(() => { staveSt.busy = false; newTarget(); draw(); t.textContent = ''; }, 1100);
+          }
+        });
+      };
+      if (!staveSt.target) newTarget(); else v.querySelector('#st-target').textContent = staveSt.target;
+      draw();
+    },
+    questions: () => shuffle([{ t: 'name' }, { t: 'name' }, { t: 'ls' }, { t: 'ls' }]),
+    render: q => {
+      const clef = ownClef(), b = N.BOTTOM[clef], idx = b + Math.floor(Math.random() * 9);
+      const vis = staveSVG(clef, [{ idx, x: 130 }], { w: 200 });
+      if (q.t === 'name') return { html: qRow(vis, '?') + opts('CDEFGAB'.split('').map(L => [L, `<b class="tw-letter">${L}</b>`]), 7), ans: nameOf(idx) };
+      const onLine = (idx - b) % 2 === 0;
+      const mini = line => `<svg viewBox="0 0 60 34" width="72" height="40"><line x1="2" y1="8" x2="58" y2="8" stroke="#1f2a44"/><line x1="2" y1="18" x2="58" y2="18" stroke="${line ? LINE_C : '#1f2a44'}" stroke-width="${line ? 3 : 1}"/><line x1="2" y1="28" x2="58" y2="28" stroke="#1f2a44"/><ellipse cx="30" cy="${line ? 18 : 13}" rx="6.4" ry="4.5" transform="rotate(-20 30 ${line ? 18 : 13})" fill="${line ? LINE_C : SPACE_C}"/></svg>`;
+      return { html: qRow(vis, '?') + opts([['line', mini(true)], ['space', mini(false)]]), ans: onLine ? 'line' : 'space' };
+    }
+  };
 
-  /* ---------- ✅ CHECK: four picture questions ---------- */
-  let qs = [], qi = 0, score = 0;
-  function makeQs() {
-    const vals = [4, 3, 2, 1];
-    const shuffled = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-    const out = [];
-    shuffled(vals).slice(0, 2).forEach(d => out.push({ type: 'dots', d }));     // a note → how many beats?
-    shuffled(vals).slice(0, 2).forEach(d => out.push({ type: 'note', d }));     // beats → which note?
-    return shuffled(out);
-  }
-  function check() {
+  /* ======================= the card page ======================= */
+  const CARDS = { values, rests, bars, stave };
+  const ORDER = ['values', 'rests', 'bars', 'stave'];
+  let A = null, cur = 'values', step = 'watch', qs = [], qi = 0, score = 0, curQ = null;
+  function checkHTML(card) {
     if (qi >= qs.length) {
       return `<div class="tw-done"><div class="tw-big">${'⭐'.repeat(score)}${'☆'.repeat(qs.length - score)}</div>
-        <div class="tw-go">${score === qs.length ? `<button class="btn primary big" data-go="#stage/${stageId}" aria-label="Back to the camp">⛺ →</button>` : ''} <button class="btn big" id="tw-again" aria-label="Try again">↺</button></div></div>`;
+        <div class="tw-go">${score === qs.length ? '<button class="btn primary big" id="tw-camp" aria-label="Back to the camp">⛺ →</button>' : ''} <button class="btn big" id="tw-again" aria-label="Try again">↺</button></div></div>`;
     }
-    const q = qs[qi];
-    const prog = `<div class="tw-prog">${qs.map((_, i) => `<i class="${i < qi ? 'past' : i === qi ? 'now' : ''}"></i>`).join('')}</div>`;
-    if (q.type === 'dots') {
-      return `${prog}<div class="tw-q">${pic(q.d, 1.6)}<span class="tw-arrow">→</span><span class="tw-qm">${'?'}</span></div>
-        <div class="tw-opts">${[1, 2, 3, 4].map(n => `<button class="tw-opt" data-ans="${n}" aria-label="${n}"><span class="tw-dots">${dots(n)}</span></button>`).join('')}</div>`;
-    }
-    return `${prog}<div class="tw-q"><span class="tw-dots big">${dots(q.d)}</span><span class="tw-arrow">→</span><span class="tw-qm">?</span></div>
-      <div class="tw-opts">${[4, 3, 2, 1].map(n => `<button class="tw-opt" data-ans="${n}" aria-label="${n}">${pic(n, 1.1)}</button>`).join('')}</div>`;
+    curQ = card.render(qs[qi]);
+    return `<div class="tw-prog">${qs.map((_, i) => `<i class="${i < qi ? 'past' : i === qi ? 'now' : ''}"></i>`).join('')}</div>${curQ.html}`;
   }
-  function bindCheck(v) {
+  function bindCheck(v, card) {
     v.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => {
-      if (v.querySelector('.tw-opts.answered')) return;
-      const q = qs[qi], ok = +b.dataset.ans === q.d;
-      v.querySelector('.tw-opts').classList.add('answered');
+      const box = v.querySelector('.tw-opts');
+      if (box.classList.contains('answered')) return;
+      const ok = b.dataset.ans === String(curQ.ans);
+      box.classList.add('answered');
       b.classList.add(ok ? 'right' : 'wrong');
-      if (!ok) v.querySelector(`[data-ans="${q.d}"]`).classList.add('right');
-      try { Sound.unlock(); Sound.seq([{ m: ok ? 76 : 60, d: 0.5 }, { m: ok ? 79 : 59, d: 1 }], 160); } catch (e) { /* ignore */ }
+      if (!ok) { const r = v.querySelector(`[data-ans="${curQ.ans}"]`); if (r) r.classList.add('right'); }
+      unlock(); try { Sound.seq([{ m: ok ? 76 : 60, d: 0.5 }, { m: ok ? 79 : 59, d: 1 }], 160); } catch (e) { /* ignore */ }
       if (ok) score++;
       later(() => { qi++; render(); }, ok ? 900 : 1700);
     });
     const again = v.querySelector('#tw-again');
-    if (again) again.onclick = () => { qs = makeQs(); qi = 0; score = 0; render(); };
-    v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+    if (again) again.onclick = () => { qs = card.questions(); qi = 0; score = 0; render(); };
+    const camp = v.querySelector('#tw-camp');
+    if (camp) camp.onclick = () => { location.hash = '#stage/' + card.stage; };
   }
-
-  /* ---------- the card ---------- */
   function render() {
     clearTimers();
-    const v = document.getElementById('view');
-    const st = (A && A.byId && A.byId(stageId)) || { title: '' };
+    const card = CARDS[cur], v = document.getElementById('view');
+    const st = (A && A.byId && A.byId(card.stage)) || { title: '' };
+    const siblings = ORDER.filter(k => CARDS[k].stage === card.stage);
     const tabs = [['watch', '👀'], ['try', '✋'], ['check', '✅']];
     v.innerHTML = `
       <div class="stage-top"><button class="btn ghost" data-back aria-label="Back to the camp">← ⛺</button></div>
       <div class="card tutor-card">
         <div class="tw-head"><span class="tw-tv">📺</span><b>${(st.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b></div>
+        ${siblings.length > 1 ? `<div class="tw-topics">${siblings.map(k => `<button class="tw-topic ${k === cur ? 'on' : ''}" data-card="${k}" aria-label="${k}">${CARDS[k].icon()}</button>`).join('')}</div>` : ''}
         <div class="tw-tabs" role="tablist">${tabs.map(([k, ic], i) => `<button role="tab" class="tw-tab ${step === k ? 'on' : ''}" data-step="${k}" aria-selected="${step === k}"><span>${ic}</span><small>${i + 1}</small></button>`).join('<span class="tw-tabline"></span>')}</div>
-        <div class="tw-body">${step === 'watch' ? watch() : step === 'try' ? tryIt() : check()}</div>
+        <div class="tw-body">${step === 'watch' ? card.watch() : step === 'try' ? card.tryHTML() : checkHTML(card)}</div>
         <div class="tw-next">${step !== 'check' ? `<button class="btn primary" data-step="${step === 'watch' ? 'try' : 'check'}" aria-label="Next">${step === 'watch' ? '✋' : '✅'} →</button>` : ''}</div>
       </div>`;
-    v.querySelector('[data-back]').onclick = () => { clearTimers(); location.hash = '#stage/' + stageId; };
-    v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = b.dataset.step; if (step === 'check' && (!qs.length || qi >= qs.length)) { qs = makeQs(); qi = 0; score = 0; } render(); });
-    if (step === 'watch') bindWatch(v);
-    else if (step === 'try') { drawBar(v); bindTry(v); }
-    else bindCheck(v);
+    v.querySelector('[data-back]').onclick = () => { clearTimers(); location.hash = '#stage/' + card.stage; };
+    v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = b.dataset.step; if (step === 'check' && (!qs.length || qi >= qs.length)) { qs = card.questions(); qi = 0; score = 0; } render(); });
+    v.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { location.hash = '#tutor/' + b.dataset.card; });
+    if (step === 'watch') card.bindWatch(v);
+    else if (step === 'try') card.bindTry(v);
+    else bindCheck(v, card);
     window.scrollTo(0, 0);
   }
-  const CARDS = { values: 'l1-values' };            // tutor card → the camp it belongs to
-  const forStage = id => Object.keys(CARDS).find(k => CARDS[k] === id);
+  const forStage = id => ORDER.find(k => CARDS[k].stage === id);
   function view(id, api) {
     if (!CARDS[id]) return false;
-    A = api; stageId = CARDS[id];
-    step = 'watch'; bar = []; stars = 0; qs = makeQs(); qi = 0; score = 0;
+    A = api; cur = id; step = 'watch';
+    qs = CARDS[id].questions(); qi = 0; score = 0;
+    if (CARDS[id].fill) CARDS[id].fill.reset();
+    if (id === 'stave') { staveSt.stars = 0; staveSt.target = null; staveSt.busy = false; }
     render();
     return true;
   }
