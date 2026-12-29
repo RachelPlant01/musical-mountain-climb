@@ -160,6 +160,8 @@
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
     if (Trails.view(view, arg)) return;
+    if (view !== 'tutor') Tutor.stop();
+    if (view === 'tutor' && Tutor.view(arg, { byId })) return;
     if (view === 'welcome') return welcomeView(false);
     if (view === 'map' && !TEACHER && !S.seenWelcome) return welcomeView(true);
     if (view === 'climber') return climberView();
@@ -362,7 +364,7 @@
         ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
-        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p></div>
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
         <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
       </div>
       <div class="rope card" id="rope"></div>

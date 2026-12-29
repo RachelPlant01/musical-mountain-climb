@@ -752,6 +752,57 @@ footer a{color:inherit}
 .mm-mark{font-family:Georgia,serif;font-size:1.8rem;font-weight:700;text-align:center;padding:.4rem}
 .lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.lang-note{opacity:.75}
 
+/* tutor cards: watch · try · check */
+.tutor-btn{margin-top:6px;font-size:1.05rem;letter-spacing:.15em}
+.tutor-card{max-width:760px;margin:0 auto}
+.tw-head{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;justify-content:center}
+.tw-tv{font-size:1.6rem}
+.tw-tabs{display:flex;align-items:center;justify-content:center;gap:0;margin:10px 0 14px}
+.tw-tab{display:flex;flex-direction:column;align-items:center;border:2px solid var(--line,#dee2e6);background:#fff;border-radius:50%;width:58px;height:58px;justify-content:center;cursor:pointer;font:inherit}
+.tw-tab span{font-size:1.5rem;line-height:1}.tw-tab small{font-size:.7rem;color:var(--muted,#666)}
+.tw-tab.on{border-color:#1f2a44;box-shadow:0 0 0 3px #ffe8a1}
+.tw-tabline{width:36px;height:3px;background:var(--line,#dee2e6)}
+.tw-line{display:grid;grid-template-columns:28px 1fr 44px;align-items:center;gap:6px;margin:6px 0}
+.tw-eq{font-size:1.6rem;font-weight:700;text-align:center;color:#555}
+.tw-row,.tw-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;min-height:96px}
+.tw-cell{border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 4px 6px;transition:transform .15s,box-shadow .15s}
+.tw-cell svg{max-width:100%;height:auto}
+.tw-cell.on{transform:translateY(-4px);box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.bl{display:flex;gap:4px;justify-content:center;width:100%}
+.bl i{flex:1;max-width:46px;height:12px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,#fff)}
+.bl i.lit{background:var(--c)}
+.tw-play{width:40px;height:40px;border-radius:50%;padding:0}
+.tw-go{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.tw-next{display:flex;justify-content:flex-end;margin-top:14px}
+.tw-stars{text-align:center;font-size:1.8rem;letter-spacing:.2em;min-height:2.2rem}
+.tw-stars.done{animation:twPop .6s}
+@keyframes twPop{50%{transform:scale(1.3)}}
+.tw-jar{display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:stretch;margin:8px 0 14px}
+.tw-ts{display:flex;flex-direction:column;justify-content:center;font:700 1.6rem/1 Georgia,serif;text-align:center}
+.tw-bar{border:3px solid #1f2a44;border-radius:14px;padding:6px;background:#fff}
+.tw-bar .slot{border:2px dashed #ced4da;border-radius:10px}
+.tw-bar.full{box-shadow:0 0 0 5px #b2f2bb,0 0 24px #69db7c}
+.tw-bar.over{animation:twWobble .5s;border-color:#e03131;background:#fff5f5}
+@keyframes twWobble{20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}
+.tw-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tw-pick{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:14px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;color:var(--c)}
+.tw-pick svg{max-width:100%;height:auto}
+.tw-pick small{font-size:.9rem;letter-spacing:.1em}
+.tw-pick:active{transform:scale(.95)}
+.tw-prog{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.tw-prog i{width:28px;height:8px;border-radius:4px;background:#e9ecef}.tw-prog i.past{background:#69db7c}.tw-prog i.now{background:#1f2a44}
+.tw-q{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 14px}
+.tw-arrow{font-size:2rem;color:#888}.tw-qm{font-size:2.4rem;font-weight:800;color:#e8590c}
+.tw-dots{font-size:1.4rem;letter-spacing:.15em;color:#1f2a44}.tw-dots.big{font-size:2.2rem}
+.tw-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tw-opt{border:2px solid var(--line,#dee2e6);background:#fff;border-radius:14px;min-height:74px;cursor:pointer;display:flex;align-items:center;justify-content:center;font:inherit}
+.tw-opt svg{max-width:100%;height:auto}
+.tw-opt.right{border-color:#2f9e44;background:#ebfbee;box-shadow:0 0 0 3px #b2f2bb}
+.tw-opt.wrong{border-color:#e03131;background:#fff5f5;animation:twWobble .4s}
+.tw-done{text-align:center}.tw-big{font-size:3rem;letter-spacing:.15em;margin:10px 0}
+@media (max-width:520px){.tw-row,.tw-bar{min-height:80px}.tw-line{grid-template-columns:20px 1fr 40px}}
+@media (prefers-reduced-motion:reduce){.tw-cell,.tw-bar,.tw-opt,.tw-stars{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -6316,6 +6367,176 @@ const Trails = (() => {
 </script>
 <script>
 /* =====================================================================
+   Musical Mountain Climb — theory tutor cards: 👀 Watch · ✋ Try · ✅ Check
+   Almost no words: pictures, colours, beat lights and sound do the teaching.
+   First card: note values (Level 1 "Notes, rests, bars & time").
+   ===================================================================== */
+const Tutor = (() => {
+  const N = Notation;
+  const COL = { 4: '#7048e8', 3: '#e8590c', 2: '#1971c2', 1: '#2f9e44' };   // one colour per note value, everywhere
+  const PITCH = 72, BPM = 76;
+  const pic = (d, scale = 1.1, col) => N.staff({ clef: 'perc', notes: [{ d, col: col || '#1f2a44' }], minWidth: 58, scale });
+  const dots = n => '●'.repeat(n);
+  let A = null, step = 'watch', stageId = null, timers = [];
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; try { Sound.stop(); } catch (e) { /* no sound */ } };
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  // play notes in time, lighting each one (and a tick on every beat)
+  function playRow(cells, onEnd) {
+    try { Sound.unlock(); } catch (e) { /* ignore */ }
+    const beat = 60 / BPM * 1000;
+    let t = 0, total = 0;
+    cells.forEach(c => { total += c.d; });
+    for (let b = 0; b < total; b++) { try { Sound.tick(b * 60 / BPM, b === 0, 0.25); } catch (e) { /* ignore */ } }
+    try { Sound.seq(cells.map(c => ({ m: PITCH, d: c.d })), BPM); } catch (e) { /* ignore */ }
+    cells.forEach(c => {
+      later(() => { c.el.classList.add('on'); c.el.querySelectorAll('.bl i').forEach((i, k) => later(() => i.classList.add('lit'), k * beat)); }, t);
+      t += c.d * beat;
+      later(() => c.el.classList.remove('on'), t - 60);
+    });
+    later(() => { (cells[0].row || document).querySelectorAll('.lit').forEach(i => i.classList.remove('lit')); if (onEnd) onEnd(); }, t + 150);
+    return t;
+  }
+  const block = d => `<div class="tw-cell" style="grid-column:span ${d};--c:${COL[d]}">${pic(d, 1, COL[d])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`;
+
+  /* ---------- 👀 WATCH: one semibreve = two minims = four crotchets ---------- */
+  const ROWS = [[4], [2, 2], [1, 1, 1, 1], [3, 1]];
+  function watch() {
+    return `<div class="tw-watch">${ROWS.map((r, i) => `<div class="tw-line">${i ? '<span class="tw-eq">' + (i === 3 ? '✦' : '=') + '</span>' : '<span class="tw-eq"></span>'}<div class="tw-row" data-row="${i}">${r.map(block).join('')}</div><button class="btn tw-play" data-play="${i}" aria-label="Play">▶</button></div>`).join('')}</div>
+      <div class="tw-go"><button class="btn primary big" id="tw-all" aria-label="Play all">▶ ▶ ▶</button></div>`;
+  }
+  function bindWatch(v) {
+    const run = (i, then) => {
+      const row = v.querySelector(`[data-row="${i}"]`);
+      const cells = [...row.children].map((el, k) => ({ el, d: ROWS[i][k], row }));
+      return playRow(cells, then);
+    };
+    v.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { clearTimers(); run(+b.dataset.play); });
+    v.querySelector('#tw-all').onclick = () => {
+      clearTimers();
+      const go = i => { if (i < ROWS.length) run(i, () => later(() => go(i + 1), 350)); };
+      go(0);
+    };
+  }
+
+  /* ---------- ✋ TRY: fill the bar with exactly four beats ---------- */
+  let bar = [], stars = 0;
+  function tryIt() {
+    return `<div class="tw-try">
+      <div class="tw-stars" aria-label="Stars">${'⭐'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</div>
+      <div class="tw-jar"><div class="tw-ts"><b>4</b><b>4</b></div><div class="tw-bar" id="tw-bar">${'<span class="slot"></span>'.repeat(4)}</div></div>
+      <div class="tw-pal">${[4, 3, 2, 1].map(d => `<button class="tw-pick" data-add="${d}" style="--c:${COL[d]}" aria-label="${d}">${pic(d, 1.2, COL[d])}<small>${dots(d)}</small></button>`).join('')}</div>
+      <div class="tw-go"><button class="btn" id="tw-undo" aria-label="Undo">↶</button> <button class="btn" id="tw-clear" aria-label="Start again">↺</button></div>
+    </div>`;
+  }
+  function drawBar(v) {
+    const el = v.querySelector('#tw-bar');
+    const used = bar.reduce((a, b) => a + b, 0);
+    el.innerHTML = bar.map(d => `<div class="tw-cell" style="grid-column:span ${d};--c:${COL[d]}">${pic(d, 0.9, COL[d])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>`).join('') + '<span class="slot"></span>'.repeat(Math.max(0, 4 - used));
+  }
+  function bindTry(v) {
+    v.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      if (v.querySelector('#tw-bar').classList.contains('busy')) return;
+      const d = +b.dataset.add, used = bar.reduce((a, x) => a + x, 0);
+      try { Sound.unlock(); Sound.seq([{ m: PITCH, d: Math.min(d, 1.5) }], 140); } catch (e) { /* ignore */ }
+      bar.push(d); drawBar(v);
+      const el = v.querySelector('#tw-bar');
+      if (used + d > 4) {   // too much: the bar wobbles and spills
+        el.classList.add('over');
+        later(() => { el.classList.remove('over'); bar.pop(); drawBar(v); }, 800);
+      } else if (used + d === 4) {   // exactly full: it glows and plays
+        el.classList.add('full', 'busy');
+        const cells = [...el.children].filter(c => c.classList.contains('tw-cell')).map((c, k) => ({ el: c, d: bar[k], row: el }));
+        const t = playRow(cells);
+        later(() => {
+          el.classList.remove('full', 'busy');
+          stars = Math.min(3, stars + 1); bar = [];
+          v.querySelector('.tw-stars').innerHTML = '⭐'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars));
+          drawBar(v);
+          if (stars === 3) v.querySelector('.tw-stars').classList.add('done');
+        }, t + 400);
+      }
+    });
+    v.querySelector('#tw-undo').onclick = () => { bar.pop(); drawBar(v); };
+    v.querySelector('#tw-clear').onclick = () => { bar = []; drawBar(v); };
+  }
+
+  /* ---------- ✅ CHECK: four picture questions ---------- */
+  let qs = [], qi = 0, score = 0;
+  function makeQs() {
+    const vals = [4, 3, 2, 1];
+    const shuffled = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    const out = [];
+    shuffled(vals).slice(0, 2).forEach(d => out.push({ type: 'dots', d }));     // a note → how many beats?
+    shuffled(vals).slice(0, 2).forEach(d => out.push({ type: 'note', d }));     // beats → which note?
+    return shuffled(out);
+  }
+  function check() {
+    if (qi >= qs.length) {
+      return `<div class="tw-done"><div class="tw-big">${'⭐'.repeat(score)}${'☆'.repeat(qs.length - score)}</div>
+        <div class="tw-go">${score === qs.length ? `<button class="btn primary big" data-go="#stage/${stageId}" aria-label="Back to the camp">⛺ →</button>` : ''} <button class="btn big" id="tw-again" aria-label="Try again">↺</button></div></div>`;
+    }
+    const q = qs[qi];
+    const prog = `<div class="tw-prog">${qs.map((_, i) => `<i class="${i < qi ? 'past' : i === qi ? 'now' : ''}"></i>`).join('')}</div>`;
+    if (q.type === 'dots') {
+      return `${prog}<div class="tw-q">${pic(q.d, 1.6)}<span class="tw-arrow">→</span><span class="tw-qm">${'?'}</span></div>
+        <div class="tw-opts">${[1, 2, 3, 4].map(n => `<button class="tw-opt" data-ans="${n}" aria-label="${n}"><span class="tw-dots">${dots(n)}</span></button>`).join('')}</div>`;
+    }
+    return `${prog}<div class="tw-q"><span class="tw-dots big">${dots(q.d)}</span><span class="tw-arrow">→</span><span class="tw-qm">?</span></div>
+      <div class="tw-opts">${[4, 3, 2, 1].map(n => `<button class="tw-opt" data-ans="${n}" aria-label="${n}">${pic(n, 1.1)}</button>`).join('')}</div>`;
+  }
+  function bindCheck(v) {
+    v.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => {
+      if (v.querySelector('.tw-opts.answered')) return;
+      const q = qs[qi], ok = +b.dataset.ans === q.d;
+      v.querySelector('.tw-opts').classList.add('answered');
+      b.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) v.querySelector(`[data-ans="${q.d}"]`).classList.add('right');
+      try { Sound.unlock(); Sound.seq([{ m: ok ? 76 : 60, d: 0.5 }, { m: ok ? 79 : 59, d: 1 }], 160); } catch (e) { /* ignore */ }
+      if (ok) score++;
+      later(() => { qi++; render(); }, ok ? 900 : 1700);
+    });
+    const again = v.querySelector('#tw-again');
+    if (again) again.onclick = () => { qs = makeQs(); qi = 0; score = 0; render(); };
+    v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+  }
+
+  /* ---------- the card ---------- */
+  function render() {
+    clearTimers();
+    const v = document.getElementById('view');
+    const st = (A && A.byId && A.byId(stageId)) || { title: '' };
+    const tabs = [['watch', '👀'], ['try', '✋'], ['check', '✅']];
+    v.innerHTML = `
+      <div class="stage-top"><button class="btn ghost" data-back aria-label="Back to the camp">← ⛺</button></div>
+      <div class="card tutor-card">
+        <div class="tw-head"><span class="tw-tv">📺</span><b>${(st.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b></div>
+        <div class="tw-tabs" role="tablist">${tabs.map(([k, ic], i) => `<button role="tab" class="tw-tab ${step === k ? 'on' : ''}" data-step="${k}" aria-selected="${step === k}"><span>${ic}</span><small>${i + 1}</small></button>`).join('<span class="tw-tabline"></span>')}</div>
+        <div class="tw-body">${step === 'watch' ? watch() : step === 'try' ? tryIt() : check()}</div>
+        <div class="tw-next">${step !== 'check' ? `<button class="btn primary" data-step="${step === 'watch' ? 'try' : 'check'}" aria-label="Next">${step === 'watch' ? '✋' : '✅'} →</button>` : ''}</div>
+      </div>`;
+    v.querySelector('[data-back]').onclick = () => { clearTimers(); location.hash = '#stage/' + stageId; };
+    v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = b.dataset.step; if (step === 'check' && (!qs.length || qi >= qs.length)) { qs = makeQs(); qi = 0; score = 0; } render(); });
+    if (step === 'watch') bindWatch(v);
+    else if (step === 'try') { drawBar(v); bindTry(v); }
+    else bindCheck(v);
+    window.scrollTo(0, 0);
+  }
+  const CARDS = { values: 'l1-values' };            // tutor card → the camp it belongs to
+  const forStage = id => Object.keys(CARDS).find(k => CARDS[k] === id);
+  function view(id, api) {
+    if (!CARDS[id]) return false;
+    A = api; stageId = CARDS[id];
+    step = 'watch'; bar = []; stars = 0; qs = makeQs(); qi = 0; score = 0;
+    render();
+    return true;
+  }
+  return { view, forStage, stop: clearTimers };
+})();
+
+</script>
+<script>
+/* =====================================================================
    Musical Mountain Climb — app (screens, progress, scaffolding flow)
    Progress is saved in this browser (localStorage). Pupils can move it
    to another device with the "Progress code" in Settings.
@@ -6477,6 +6698,8 @@ const Trails = (() => {
     const ncl = $('#nav-class'); if (ncl) ncl.hidden = !TEACHER;
     showSync(); showCoins(); headerHeight();
     if (Trails.view(view, arg)) return;
+    if (view !== 'tutor') Tutor.stop();
+    if (view === 'tutor' && Tutor.view(arg, { byId })) return;
     if (view === 'welcome') return welcomeView(false);
     if (view === 'map' && !TEACHER && !S.seenWelcome) return welcomeView(true);
     if (view === 'climber') return climberView();
@@ -6679,7 +6902,7 @@ const Trails = (() => {
         ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
-        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p></div>
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
         <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
       </div>
       <div class="rope card" id="rope"></div>
