@@ -828,7 +828,7 @@
           <li>Extra practice at a camp you’ve already mastered: <b>${COINS.mastered}</b> for each right answer</li>
           <li>Master a camp: <b>${COINS.camp}</b> bonus · Pass a checkpoint: <b>${COINS.check}</b> (<b>${COINS.recheck}</b> for passing it again)</li>
           <li>🌲 Side trails: <b>double coins</b> for right answers, <b>${COINS.trailCamp}</b> for mastering a side-trail camp, <b>50</b> for Draw a clef, Listening corner or Call and response, <b>75</b> for a Composer’s Camp piece</li>
-          <li>🏅 Do <b>everything</b> on a level (every camp, checkpoint, teacher sign-off and every side trail): <b>${COINS.trailblazer}</b> Trailblazer bonus</li>
+          <li>🏅 Do <b>everything</b> on a level (every camp, checkpoint, teacher sign-off and every side trail): <b>${COINS.trailblazer}</b> Trailblazer bonus <b>and a special ride</b> for your climber 🎁</li>
           <li>🔒 Some items unlock when you reach a new level of the mountain.</li></ul></div>
       </section></div>`;
     const v = $('#view');
@@ -1027,6 +1027,7 @@
       </div>
       <div class="card"><h2>How the climb works</h2>
         <p>Climb from camp to camp. Each camp you master earns <b>🪙 coins</b> to dress your climber, and <b>gear</b> for your kit bag. Pass the <b>🏁 checkpoint</b> at the end of a level to move up the mountain. Want even more coins? Take the <b>🌲 off-road side trails</b> – they pay double.</p>
+        <p>🎁 Do <b>everything</b> on a level – every camp, the checkpoint, your teacher’s sign-off and every side trail – to win a <b>special ride</b> for your climber and <b>${COINS.trailblazer}</b> bonus coins.</p>
         <ul class="ab-levels">${a.levels}</ul>
       </div>
       <div class="card"><h2>For brass, woodwind and percussion</h2><div class="ab-insts">${a.insts}</div></div>
@@ -1066,7 +1067,7 @@
       <div class="top">${MOUNTAIN(120)}<div><h1>The Musical Mountain Climb</h1><p class="lead">Learn to read, hear and play music – one camp at a time.</p></div></div>
       <h2>What’s inside</h2><div class="grid">${a.tiles.map(tile).join('')}</div>
       <h2>How the climb works</h2>
-      <p style="margin:0">Climb from camp to camp. Each camp mastered earns coins to dress your climber, and gear for your kit bag. Pass the checkpoint at the end of a level to move up the mountain. Want even more coins? Take the off-road side trails – they pay double.</p>
+      <p style="margin:0">Each camp mastered earns coins to dress your climber, and gear for the kit bag. Pass each level’s checkpoint to move up. Side trails pay double coins. 🎁 Do <b>everything</b> on a level – every camp, the checkpoint, your teacher’s sign-off and every side trail – to win a special ride for your climber.</p>
       <ul class="lv">${LEVELS.map(L => `<li style="background:${L.colour}"><b>${L.n}. ${esc(L.name)}</b>${esc(L.when)}</li>`).join('')}</ul>
       <h2>For brass, woodwind and percussion</h2><div class="insts">${a.insts.replace(/<small>/g, '').replace(/<\/small>/g, '')}</div>
       <div class="parents"><h2>👪 For parents</h2><div class="grid">${a.parents.map(tile).join('')}</div></div>
@@ -1199,6 +1200,9 @@
   let TKEY = '';
   try { TKEY = sessionStorage.getItem('mmc-teacher-key') || ''; } catch (e) {}
   let lastCreated = [];
+  const prizesWon = prog => { const b = (prog || {}).bonus || {}, won = LEVELS.filter(L => b[L.id]);
+    return won.length ? won.map(L => `<span title="${esc(PRIZES[L.id].name)} – Level ${L.n}, ${esc(b[L.id])}">${prizePic(L.id, 34)}</span>`).join('') : '–'; };
+  const TRAIL_NOTE = `<details class="tb-note"><summary>ⓘ About Trailblazer prizes</summary><p class="small">When a pupil does <b>everything</b> on a level – every camp, the checkpoint, <b>your sign-off</b> of their practical test and performance, and every side trail – they win ${COINS.trailblazer} bonus coins and a special ride for their climber: ${LEVELS.map(L => `<b>${esc(PRIZES[L.id].name)}</b> (Level ${L.n})`).join(', ')}. Pupils watch their climber ride it under <b>My climber → My rides</b>. The rides are kept as a surprise in the pupil version until they’re won. A pupil can’t win a level’s prize until you’ve signed them off, so your sign-off is often the last step.</p></details>`;
   function summary(p) {
     const st = p.stages || {}, cp = p.checkpoints || {};
     const m = ALL.filter(s => st[s.id] && st[s.id].mastered).length;
@@ -1247,8 +1251,9 @@
     const used = new Set(list.map(p => p.code));
     v.innerHTML = `
       <div class="card"><div class="level-head"><h2>👩‍🏫 Class list</h2><span class="when">${list.length} climber code${list.length === 1 ? '' : 's'}</span><span class="spacer"></span><button class="btn small" id="t-refresh">↻ Refresh</button><button class="btn small" id="t-lock">🔒 Lock</button></div>
-        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Levels passed</th><th>Pieces ticked</th><th>Rhythm ⭐</th><th>Duets</th><th>Practice this week</th><th>Accuracy</th><th></th></tr>
-          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td>${x.book}</td><td>${x.stars}</td><td>${x.duets}</td><td>${practiceCell(p, x)}</td><td>${x.acc}</td>
+        ${TRAIL_NOTE}
+        ${list.length ? `<div class="table-wrap"><table class="class-table"><tr><th>Code</th><th>Last active</th><th>Where they are</th><th>Camps</th><th>Levels passed</th><th title="Everything done on a level">Trailblazer 🎁</th><th>Pieces ticked</th><th>Rhythm ⭐</th><th>Duets</th><th>Practice this week</th><th>Accuracy</th><th></th></tr>
+          ${list.map(p => { const x = summary(p.progress || {}); return `<tr><td><b>${esc(p.code)}</b>${p.locked ? ' <span title="Locked after wrong PINs">🔒</span>' : ''}</td><td>${when(p.updated_at)}</td><td>${esc(x.where)}</td><td>${x.m}/${ALL.length}</td><td>${x.passed.length ? x.passed.map(n => levelOf(n).gear.e).join(' ') : '–'}</td><td class="tb-cell">${prizesWon(p.progress)}</td><td>${x.book}</td><td>${x.stars}</td><td>${x.duets}</td><td>${practiceCell(p, x)}</td><td>${x.acc}</td>
             <td class="acts-cell"><button class="btn small" data-det="${esc(p.code)}">Details</button><button class="btn small" data-pin="${esc(p.code)}">New PIN</button><button class="btn small" data-ppin="${esc(p.code)}">${p.parent ? 'New parent PIN' : 'Add parent PIN'}</button><button class="btn small danger" data-del="${esc(p.code)}">Delete</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">No climber codes yet – create some below.</p>'}
       </div>
       <div class="card"><h2>➕ Create climber codes</h2>
@@ -1308,7 +1313,8 @@
     const weeks = [...new Set(Object.keys(pr).concat(Object.keys(sg)))].sort().reverse().slice(0, 10);
     const pract = `<h3>🏋️ Practice (latest weeks)</h3>${weeks.length ? `<table class="class-table"><tr><th>Week of</th><th>Days ticked</th><th>Parent sign-off</th><th>Focus</th></tr>${weeks.map(k => { const w = pr[k] || {}, g = sg[k], n = (w.days || []).filter(Boolean).length; return `<tr><td>${k}</td><td>${n}</td><td>${g ? `👪 ✓ ${g.days} day${g.days === 1 ? '' : 's'} · ${when(g.at)}` : p.parent ? '–' : 'no parent PIN yet'}</td><td>${esc(w.focus || '')}</td></tr>`; }).join('')}</table>` : '<p class="small muted">No practice logged yet.</p>'}`;
     const x = summary(p.progress || {});
-    const playing = `<h3>🎺 Playing</h3><p class="small">Pieces ticked “I can play this”: <b>${x.book}</b> · Rhythm Master ⭐⭐⭐: <b>${x.stars}</b> · Duets: <b>${x.duets}</b></p>`;
+    const tb = LEVELS.filter(L => ((p.progress || {}).bonus || {})[L.id]);
+    const playing = `<h3>🎁 Trailblazer prizes</h3><p class="small">${tb.length ? tb.map(L => `${esc(PRIZES[L.id].name)} (Level ${L.n}, ${esc(p.progress.bonus[L.id])})`).join(' · ') : 'None yet – they need everything on a level, including your sign-off.'}</p><h3>🎺 Playing</h3><p class="small">Pieces ticked “I can play this”: <b>${x.book}</b> · Rhythm Master ⭐⭐⭐: <b>${x.stars}</b> · Duets: <b>${x.duets}</b></p>`;
     modal(`<h2>${esc(p.code)}</h2><p class="small muted">Last active ${when(p.updated_at)} · steps needed per camp: ${tgt}${p.parent ? ' · parent PIN set' : ' · no parent PIN yet'}</p>${pract}${playing}
       <div class="det">${LEVELS.map(L => `<h3 style="color:${L.colour}">Level ${L.n}: ${esc(L.name)}</h3><table class="class-table"><tr><th>Camp</th><th>Steps</th><th>Right / tried</th><th></th></tr>
         ${L.stages.map(s => { const r = st[s.id] || {}; return `<tr><td>${esc(s.title)}</td><td>${r.pts != null ? (Math.round(r.pts * 2) / 2) : 0}</td><td>${r.correct || 0} / ${r.attempts || 0}</td><td>${r.mastered ? s.gear.e + ' ' + (r.date || '') : ''}</td></tr>`; }).join('')}

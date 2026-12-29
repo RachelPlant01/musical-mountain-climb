@@ -729,3 +729,4 @@ footer a{color:inherit}
 .ride .tail-rotor{transform-box:fill-box;transform-origin:center;animation:tailRotor .12s linear infinite alternate}
 @keyframes tailRotor{from{transform:scaleY(1)}to{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.ride *{animation:none!important}}
+.tb-cell{white-space:nowrap}.tb-cell svg{vertical-align:middle}.tb-note{margin:.4rem 0 .6rem}.tb-note summary{cursor:pointer;font-weight:600}
