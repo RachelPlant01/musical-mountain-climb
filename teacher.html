@@ -850,6 +850,8 @@ footer a{color:inherit}
 .tw-rhyme .rp{margin-left:auto;color:var(--c);font-size:1.1rem}
 .tw-tally{text-align:center;margin:4px 0 6px;font-size:1.4rem}
 @media (max-width:520px){.tw-letters{gap:2px}.tw-letters span{width:25px;height:27px;font-size:.9rem}}
+.tw-clar{vertical-align:-.2em}
+.tw-rhyme .rt{display:inline-flex;align-items:center;gap:4px}
 .tw-chip{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle}
 .tw-target{display:flex;justify-content:center;align-items:center;gap:14px}
 .tw-big-letter{font:800 3rem/1 Georgia,serif;color:#1f2a44;min-width:1.2em;text-align:center}
@@ -6658,6 +6660,8 @@ const Tutor = (() => {
   };
   // notes just below the stave: treble players' (trumpet, horn, clarinet…) first notes are low C, D and E
   const lowOf = clef => clef === 'treble' ? [N.BOTTOM.treble - 2, N.BOTTOM.treble - 1] : [];
+  // there is no clarinet emoji, so a little drawn one: black body, silver keys, flared bell
+  const CLARINET = '<svg class="tw-clar" viewBox="0 0 24 24" width="1.5em" height="1.5em" aria-label="clarinet"><g transform="rotate(-45 12 12)"><rect x="10.6" y="0.5" width="2.8" height="3" rx=".8" fill="#868e96"/><rect x="10.2" y="3.2" width="3.6" height="15" rx="1" fill="#212529"/><path d="M10.2 18 L8 23.5 H16 L13.8 18 Z" fill="#212529"/><g fill="#ced4da"><circle cx="12" cy="6.5" r=".8"/><circle cx="12" cy="9.5" r=".8"/><circle cx="12" cy="12.5" r=".8"/><circle cx="12" cy="15.5" r=".8"/></g><rect x="10" y="8" width="4" height=".6" fill="#adb5bd"/><rect x="10" y="14" width="4" height=".6" fill="#adb5bd"/></g></svg>';
   const rhymeRow = (kind, words, tail, col) => `<button class="tw-rhyme" data-run="${kind}" data-rh="${kind}" style="--c:${col}" aria-label="${kind}"><span class="tw-chip" style="background:${col}"></span>${words.map((w, k) => `<span class="rw" data-w="${k}"><b>${w[0]}</b>${w.slice(1)}</span>`).join(' ')}${tail ? `<span class="rt">${tail}</span>` : ''}<span class="rp">▶</span></button>`;
   const stave = {
     stage: 'l1-stave', icon: () => '<span class="tw-mini-clef clef">𝄞</span>',
@@ -6669,7 +6673,7 @@ const Tutor = (() => {
       const heads = run.map((idx, k) => ({ idx, x: x0 + k * 22, k, col: colOf(idx), cls: 'wh' }));
       return `<div class="tw-watch stave">${staveSVG(clef, heads, { w: x0 + run.length * 22, h: 86 })}
         <div class="tw-letters">${run.map((idx, k) => `<span data-l="${k}" style="--c:${colOf(idx)}">${nameOf(idx)}</span>`).join('')}</div>
-        <div class="tw-rhymes" data-no-tr>${rhymeRow('lines', RHYMES[clef].lines, '', LINE_C)}${rhymeRow('spaces', RHYMES[clef].spaces, RHYMES[clef].spacesTail, SPACE_C)}${low.length ? rhymeRow('low', ['C', 'D', 'E'], '⬇ 🎺', LOW_C) : ''}</div></div>
+        <div class="tw-rhymes" data-no-tr>${rhymeRow('lines', RHYMES[clef].lines, '', LINE_C)}${rhymeRow('spaces', RHYMES[clef].spaces, RHYMES[clef].spacesTail, SPACE_C)}${low.length ? rhymeRow('low', ['C', 'D', 'E'], `⬇ 🎺 ${CLARINET}`, LOW_C) : ''}</div></div>
         <div class="tw-go"><button class="btn primary big" data-run="all" aria-label="Play all">▶ ↗ ↘</button>
 </div>`;
     },
