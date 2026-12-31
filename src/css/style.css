@@ -735,8 +735,9 @@ footer a{color:inherit}
 .lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.lang-note{opacity:.75}
 
 /* tutor cards: watch · try · check */
-.tutor-btn{margin-top:8px;font-size:1.25rem;letter-spacing:.15em;background:#e8590c;border-color:#e8590c;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 #b8440a}
+.tutor-btn{display:inline-flex;align-items:center;gap:10px;margin-top:8px;font-size:1.25rem;background:#e8590c;border-color:#e8590c;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 #b8440a}
 .tutor-btn:hover{background:#f76707}
+.tutor-btn .tb-tv{font-size:1.6rem}.tutor-btn .tb-label{font-size:1.2rem;letter-spacing:0}.tutor-btn .tb-steps{font-size:1rem;letter-spacing:.1em;background:rgba(255,255,255,.22);border-radius:10px;padding:3px 8px}
 .tutor-btn.fresh{animation:tutorPulse 1.6s ease-in-out infinite}
 @keyframes tutorPulse{0%,100%{box-shadow:0 4px 0 #b8440a,0 0 0 0 rgba(232,89,12,.55)}50%{box-shadow:0 4px 0 #b8440a,0 0 0 12px rgba(232,89,12,0)}}
 @media (prefers-reduced-motion:reduce){.tutor-btn.fresh{animation:none}}

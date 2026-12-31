@@ -24,6 +24,7 @@ const I18N = (() => {
   const TEXT = {
     // menus, header, footer
     'Mountain': 'Beinn', 'My climber': 'Mo streapadair', 'Kit bag': 'Baga-uidheim', 'Logbook': 'Leabhar-latha',
+    'Show me how': 'Seall dhomh ciamar',
     'Settings': 'Roghainnean', 'Sign in': 'Clàraich a-steach', 'Class': 'Clas',
     'Your coins – spend them on your climber': 'Na buinn agad – caith iad air an streapadair agad',
     'Every great musician starts at Base Camp – keep climbing! ·': 'Bidh gach deagh neach-ciùil a’ tòiseachadh aig a’ Bhun-champa – cùm a’ streap! ·',

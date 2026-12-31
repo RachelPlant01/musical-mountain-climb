@@ -753,8 +753,9 @@ footer a{color:inherit}
 .lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.lang-note{opacity:.75}
 
 /* tutor cards: watch · try · check */
-.tutor-btn{margin-top:8px;font-size:1.25rem;letter-spacing:.15em;background:#e8590c;border-color:#e8590c;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 #b8440a}
+.tutor-btn{display:inline-flex;align-items:center;gap:10px;margin-top:8px;font-size:1.25rem;background:#e8590c;border-color:#e8590c;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 #b8440a}
 .tutor-btn:hover{background:#f76707}
+.tutor-btn .tb-tv{font-size:1.6rem}.tutor-btn .tb-label{font-size:1.2rem;letter-spacing:0}.tutor-btn .tb-steps{font-size:1rem;letter-spacing:.1em;background:rgba(255,255,255,.22);border-radius:10px;padding:3px 8px}
 .tutor-btn.fresh{animation:tutorPulse 1.6s ease-in-out infinite}
 @keyframes tutorPulse{0%,100%{box-shadow:0 4px 0 #b8440a,0 0 0 0 rgba(232,89,12,.55)}50%{box-shadow:0 4px 0 #b8440a,0 0 0 12px rgba(232,89,12,0)}}
 @media (prefers-reduced-motion:reduce){.tutor-btn.fresh{animation:none}}
@@ -923,6 +924,7 @@ const I18N = (() => {
   const TEXT = {
     // menus, header, footer
     'Mountain': 'Beinn', 'My climber': 'Mo streapadair', 'Kit bag': 'Baga-uidheim', 'Logbook': 'Leabhar-latha',
+    'Show me how': 'Seall dhomh ciamar',
     'Settings': 'Roghainnean', 'Sign in': 'Clàraich a-steach', 'Class': 'Clas',
     'Your coins – spend them on your climber': 'Na buinn agad – caith iad air an streapadair agad',
     'Every great musician starts at Base Camp – keep climbing! ·': 'Bidh gach deagh neach-ciùil a’ tòiseachadh aig a’ Bhun-champa – cùm a’ streap! ·',
@@ -7141,7 +7143,7 @@ const Tutor = (() => {
         ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
-        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn ${Tutor.seen(stage.id) ? '' : 'fresh'}" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn ${Tutor.seen(stage.id) ? '' : 'fresh'}" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Show me how" aria-label="Show me how"><span class="tb-tv">📺</span><b class="tb-label">Show me how</b><span class="tb-steps">👀 ✋ ✅</span></button>` : ''}</div>
         <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
       </div>
       <div class="rope card" id="rope"></div>

@@ -364,7 +364,7 @@
         ${TEACHER ? teacherNav(stage.id) : ''}
       </div>
       <div class="stage-head card">
-        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn ${Tutor.seen(stage.id) ? '' : 'fresh'}" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Learn it" aria-label="Learn it">📺 👀 ✋ ✅</button>` : ''}</div>
+        <div><h2>${esc(stage.title)} <span class="cr-tag ${stage.kind}">${stage.kind === 'aural' ? 'Listening' : stage.kind === 'mixed' ? 'Mixed' : 'Theory'}</span></h2><p class="muted">${esc(stage.desc)}</p><p class="sqa">📘 ${esc(stage.sqa)}</p>${Tutor.forStage(stage.id) ? `<button class="btn tutor-btn ${Tutor.seen(stage.id) ? '' : 'fresh'}" data-go="#tutor/${Tutor.forStage(stage.id)}" title="Show me how" aria-label="Show me how"><span class="tb-tv">📺</span><b class="tb-label">Show me how</b><span class="tb-steps">👀 ✋ ✅</span></button>` : ''}</div>
         <div class="reward ${mastered(stage.id) ? 'got' : ''}"><span class="gear-big">${stage.gear.e}</span><small>${mastered(stage.id) ? 'You have the' : 'Master this camp to earn the'}</small><b>${esc(stage.gear.n)}</b></div>
       </div>
       <div class="rope card" id="rope"></div>
