@@ -822,6 +822,14 @@ footer a{color:inherit}
 .tw-letters{display:flex;justify-content:center;gap:4px;margin:6px 0}
 .tw-letters span{width:30px;height:30px;border-radius:8px;border:2px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;opacity:.35;transition:opacity .15s,transform .15s}
 .tw-letters span.lit{opacity:1;transform:scale(1.25);background:color-mix(in srgb,var(--c) 15%,#fff)}
+.tw-rhymes{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:10px auto 0}
+.tw-rhyme{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:2px solid var(--c);background:#fff;border-radius:12px;padding:8px 12px;font-size:1.1rem;cursor:pointer;text-align:left;color:#1f2a44}
+.tw-rhyme.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,#fff)}
+.tw-rhyme .rw{padding:1px 4px;border-radius:6px;transition:background .15s,transform .15s}
+.tw-rhyme .rw b{color:var(--c);font-size:1.3em}
+.tw-rhyme .rw.lit{background:color-mix(in srgb,var(--c) 18%,#fff);transform:scale(1.08)}
+.tw-rhyme .rt{font-style:italic;color:#495057}
+.tw-rhyme .rp{margin-left:auto;color:var(--c);font-size:1.1rem}
 .tw-chip{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle}
 .tw-target{display:flex;justify-content:center;align-items:center;gap:14px}
 .tw-big-letter{font:800 3rem/1 Georgia,serif;color:#1f2a44;min-width:1.2em;text-align:center}
