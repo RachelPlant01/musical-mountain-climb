@@ -447,5 +447,5 @@ const ABRSM = (() => {
   };
   // add them to each level's side trails
   Content.LEVELS.forEach(L => (TRAILS[L.n] || []).forEach(s => { s.level = L.n; s.index = L.extras.length; s.extra = true; L.extras.push(s); }));
-  return { TRAILS, _test: { qValueName, qBeats, qEquiv, qTie, qWhichTime, qTimeMeaning, qTriplet, qNoteName, qMiddleC, qAccMeaning, qKeySig, qRelative, qTriad, qDegree, qWhichAcc, qInterval, qScaleType, qRaised, qNaturalVsHarmonic, qTranspose, qTerm, qContext, spell, accFor, intervalName } };
+  return { TRAILS, kit: { spell, accFor, notesIn, midiOf, nice, SCALES, MAJK, MINK, KEYS, octFor, intervalName, TERMS }, _test: { qValueName, qBeats, qEquiv, qTie, qWhichTime, qTimeMeaning, qTriplet, qNoteName, qMiddleC, qAccMeaning, qKeySig, qRelative, qTriad, qDegree, qWhichAcc, qInterval, qScaleType, qRaised, qNaturalVsHarmonic, qTranspose, qTerm, qContext, spell, accFor, intervalName } };
 })();

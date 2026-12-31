@@ -373,9 +373,13 @@ const Tutor = (() => {
     A = api; cur = id; step = 'watch'; markSeen(CARDS[id].stage);
     qs = CARDS[id].questions(); qi = 0; score = 0;
     if (CARDS[id].fill) CARDS[id].fill.reset();
+    if (CARDS[id].reset) CARDS[id].reset();
     if (id === 'stave') { staveSt.stars = 0; staveSt.target = null; staveSt.busy = false; }
     render();
     return true;
   }
-  return { view, forStage, seen, stop: clearTimers };
+  // more cards (the ABRSM ones) are added from tutor-abrsm.js
+  const add = (key, card) => { CARDS[key] = card; ORDER.push(key); };
+  const kit = { N, later, clearTimers, unlock, blip, stars3, qRow, opts, shuffle, pickOne, ownClef, staveSVG, nameOf, midiOf, pic, dots, bpm: BPM };
+  return { view, forStage, seen, stop: clearTimers, add, kit, _cards: CARDS };
 })();
