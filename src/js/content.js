@@ -179,7 +179,7 @@ const Content = (() => {
   // ---- reading the stave ----
   const MNEMO = {
     treble: { lines: ['E', 'G', 'B', 'D', 'F'], lineWords: 'Every Good Boy Deserves Football', spaces: ['F', 'A', 'C', 'E'], spaceWords: 'F A C E (spells FACE)' },
-    bass: { lines: ['G', 'B', 'D', 'F', 'A'], lineWords: 'Good Boys Deserve Fun Always', spaces: ['A', 'C', 'E', 'G'], spaceWords: 'All Cows Eat Grass' }
+    bass: { lines: ['G', 'B', 'D', 'F', 'A'], lineWords: 'Glasgow Buses Drive Fast Always', spaces: ['A', 'C', 'E', 'G'], spaceWords: 'All Cows Eat Grass' }
   };
   const RANGES = {
     treble: { five: ['C4', 'D4', 'E4', 'F4', 'G4'], six: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4'], full: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5'] },

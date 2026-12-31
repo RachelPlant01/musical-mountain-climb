@@ -830,6 +830,8 @@ footer a{color:inherit}
 .tw-rhyme .rw.lit{background:color-mix(in srgb,var(--c) 18%,#fff);transform:scale(1.08)}
 .tw-rhyme .rt{font-style:italic;color:#495057}
 .tw-rhyme .rp{margin-left:auto;color:var(--c);font-size:1.1rem}
+.tw-tally{text-align:center;margin:4px 0 6px;font-size:1.4rem}
+@media (max-width:520px){.tw-letters{gap:2px}.tw-letters span{width:25px;height:27px;font-size:.9rem}}
 .tw-chip{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle}
 .tw-target{display:flex;justify-content:center;align-items:center;gap:14px}
 .tw-big-letter{font:800 3rem/1 Georgia,serif;color:#1f2a44;min-width:1.2em;text-align:center}

@@ -848,6 +848,8 @@ footer a{color:inherit}
 .tw-rhyme .rw.lit{background:color-mix(in srgb,var(--c) 18%,#fff);transform:scale(1.08)}
 .tw-rhyme .rt{font-style:italic;color:#495057}
 .tw-rhyme .rp{margin-left:auto;color:var(--c);font-size:1.1rem}
+.tw-tally{text-align:center;margin:4px 0 6px;font-size:1.4rem}
+@media (max-width:520px){.tw-letters{gap:2px}.tw-letters span{width:25px;height:27px;font-size:.9rem}}
 .tw-chip{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle}
 .tw-target{display:flex;justify-content:center;align-items:center;gap:14px}
 .tw-big-letter{font:800 3rem/1 Georgia,serif;color:#1f2a44;min-width:1.2em;text-align:center}
@@ -2721,7 +2723,7 @@ const Content = (() => {
   // ---- reading the stave ----
   const MNEMO = {
     treble: { lines: ['E', 'G', 'B', 'D', 'F'], lineWords: 'Every Good Boy Deserves Football', spaces: ['F', 'A', 'C', 'E'], spaceWords: 'F A C E (spells FACE)' },
-    bass: { lines: ['G', 'B', 'D', 'F', 'A'], lineWords: 'Good Boys Deserve Fun Always', spaces: ['A', 'C', 'E', 'G'], spaceWords: 'All Cows Eat Grass' }
+    bass: { lines: ['G', 'B', 'D', 'F', 'A'], lineWords: 'Glasgow Buses Drive Fast Always', spaces: ['A', 'C', 'E', 'G'], spaceWords: 'All Cows Eat Grass' }
   };
   const RANGES = {
     treble: { five: ['C4', 'D4', 'E4', 'F4', 'G4'], six: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4'], full: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5'] },
@@ -6433,7 +6435,7 @@ const Trails = (() => {
 const Tutor = (() => {
   const N = Notation;
   const COL = { 4: '#7048e8', 3: '#e8590c', 2: '#1971c2', 1: '#2f9e44' };   // one colour per note value, everywhere
-  const LINE_C = '#1971c2', SPACE_C = '#e8590c';
+  const LINE_C = '#1971c2', SPACE_C = '#e8590c', LOW_C = '#2f9e44';
   const PITCH = 72, BPM = 76;
   const pic = (d, scale = 1.1, col, rest) => N.staff({ clef: 'perc', notes: [rest ? { d, rest: true, col: col || '#1f2a44' } : { d, col: col || '#1f2a44' }], minWidth: 58, scale });
   const dots = n => '●'.repeat(n);
@@ -6446,7 +6448,7 @@ const Tutor = (() => {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const unlock = () => { try { Sound.unlock(); } catch (e) { /* ignore */ } };
   const blip = (m, d = 0.5, bpm = 140) => { unlock(); try { Sound.seq([{ m, d }], bpm); } catch (e) { /* ignore */ } };
-  const stars3 = n => '⭐'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+  const stars3 = n => n > 3 ? `⭐ × ${n}` : '⭐'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));   // practice never stops: after 3 the stars keep counting
 
   // play blocks in time: notes sound, rests are silent; every beat ticks and lights up
   function playCells(cells, onEnd, o = {}) {
@@ -6495,8 +6497,8 @@ const Tutor = (() => {
           const cells = [...el.children].filter(c => c.classList.contains('tw-cell')).map((c, k) => ({ el: c, d: st.bar[k].d, rest: st.bar[k].rest }));
           const t = playCells(cells);
           later(() => {
-            el.classList.remove('full', 'busy'); st.stars = Math.min(3, st.stars + 1); st.bar = [];
-            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars === 3) s.classList.add('done');
+            el.classList.remove('full', 'busy'); st.stars = st.stars + 1; st.bar = [];
+            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars >= 3) s.classList.add('done');
             draw(v);
           }, t + 400);
         }
@@ -6594,7 +6596,7 @@ const Tutor = (() => {
         puz.classList.add('full');
         const cells = [...puz.querySelectorAll('.tw-cell')].map((el, k) => ({ el, d: st.notes[k] }));
         const t = playCells(cells, null, { per: st.top });
-        later(() => { puz.classList.remove('full'); st.stars = Math.min(3, st.stars + 1); const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars === 3) s.classList.add('done'); fresh(); draw(v); }, t + 400);
+        later(() => { puz.classList.remove('full'); st.stars = st.stars + 1; const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars >= 3) s.classList.add('done'); fresh(); draw(v); }, t + 400);
       };
     };
     return { html, bind, reset: () => { st.stars = 0; st.notes = []; } };
@@ -6653,25 +6655,31 @@ const Tutor = (() => {
     treble: { lines: ['Every', 'Good', 'Boy', 'Deserves', 'Football'], spaces: ['F', 'A', 'C', 'E'], spacesTail: ' spells face' },
     bass: { lines: ['Glasgow', 'Buses', 'Drive', 'Fast', 'Always'], spaces: ['All', 'Cows', 'Eat', 'Grass'], spacesTail: '' }
   };
+  // notes just below the stave: treble players' (trumpet, horn, clarinet…) first notes are low C, D and E
+  const lowOf = clef => clef === 'treble' ? [N.BOTTOM.treble - 2, N.BOTTOM.treble - 1] : [];
   const rhymeRow = (kind, words, tail, col) => `<button class="tw-rhyme" data-run="${kind}" data-rh="${kind}" style="--c:${col}" aria-label="${kind}"><span class="tw-chip" style="background:${col}"></span>${words.map((w, k) => `<span class="rw" data-w="${k}"><b>${w[0]}</b>${w.slice(1)}</span>`).join(' ')}${tail ? `<span class="rt">${tail}</span>` : ''}<span class="rp">▶</span></button>`;
   const stave = {
     stage: 'l1-stave', icon: () => '<span class="tw-mini-clef clef">𝄞</span>',
     watch: () => {
-      const clef = ownClef(), b = N.BOTTOM[clef], run = Array.from({ length: 9 }, (_, k) => b + k);
-      const heads = run.map((idx, k) => ({ idx, x: 62 + k * 22, k, col: (idx - b) % 2 === 0 ? LINE_C : SPACE_C, cls: 'wh' }));
-      return `<div class="tw-watch stave">${staveSVG(clef, heads, { w: 270 })}
-        <div class="tw-letters">${run.map((idx, k) => `<span data-l="${k}" style="--c:${(idx - b) % 2 === 0 ? LINE_C : SPACE_C}">${nameOf(idx)}</span>`).join('')}</div>
-        <div class="tw-rhymes" data-no-tr>${rhymeRow('lines', RHYMES[clef].lines, '', LINE_C)}${rhymeRow('spaces', RHYMES[clef].spaces, RHYMES[clef].spacesTail, SPACE_C)}</div></div>
+      const clef = ownClef(), b = N.BOTTOM[clef], low = lowOf(clef);
+      const run = [...low, ...Array.from({ length: 9 }, (_, k) => b + k)];
+      const colOf = idx => idx < b ? LOW_C : (idx - b) % 2 === 0 ? LINE_C : SPACE_C;
+      const x0 = low.length ? 76 : 62;   // keep low C clear of the clef's tail
+      const heads = run.map((idx, k) => ({ idx, x: x0 + k * 22, k, col: colOf(idx), cls: 'wh' }));
+      return `<div class="tw-watch stave">${staveSVG(clef, heads, { w: x0 + run.length * 22, h: 86 })}
+        <div class="tw-letters">${run.map((idx, k) => `<span data-l="${k}" style="--c:${colOf(idx)}">${nameOf(idx)}</span>`).join('')}</div>
+        <div class="tw-rhymes" data-no-tr>${rhymeRow('lines', RHYMES[clef].lines, '', LINE_C)}${rhymeRow('spaces', RHYMES[clef].spaces, RHYMES[clef].spacesTail, SPACE_C)}${low.length ? rhymeRow('low', ['C', 'D', 'E'], '⬇ 🎺', LOW_C) : ''}</div></div>
         <div class="tw-go"><button class="btn primary big" data-run="all" aria-label="Play all">▶ ↗ ↘</button>
 </div>`;
     },
     bindWatch: v => {
-      const b = N.BOTTOM[ownClef()];
+      const clef = ownClef(), b = N.BOTTOM[clef], off = lowOf(clef).length;
+      const idxAt = k => k < off ? lowOf(clef)[k] : b + k - off;
       const play = (ks, rh) => {
         clearTimers(); unlock();
         v.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
         const gap = 480;
-        try { Sound.seq(ks.map(k => ({ m: midiOf(b + k), d: 1 })), 60000 / gap); } catch (e) { /* ignore */ }
+        try { Sound.seq(ks.map(k => ({ m: midiOf(idxAt(k)), d: 1 })), 60000 / gap); } catch (e) { /* ignore */ }
         ks.forEach((k, j) => later(() => {
           v.querySelectorAll('.lit:not(.rw)').forEach(e => e.classList.remove('lit'));
           const h = v.querySelector(`.wh[data-h="${k}"]`), l = v.querySelector(`[data-l="${k}"]`);
@@ -6680,15 +6688,19 @@ const Tutor = (() => {
           if (rh) { const w = v.querySelector(`[data-rh="${rh}"] [data-w="${j}"]`); if (w) w.classList.add('lit'); }
           else {
             v.querySelectorAll('.rw.lit').forEach(e => e.classList.remove('lit'));
-            const w = v.querySelector(k % 2 === 0 ? `[data-rh="lines"] [data-w="${k / 2}"]` : `[data-rh="spaces"] [data-w="${(k - 1) / 2}"]`);
+            const kk = k - off;
+            const w = v.querySelector(kk < 0 ? `[data-rh="low"] [data-w="${k}"]` : kk % 2 === 0 ? `[data-rh="lines"] [data-w="${kk / 2}"]` : `[data-rh="spaces"] [data-w="${(kk - 1) / 2}"]`);
             if (w) { w.classList.add('lit'); w.closest('.tw-rhyme').classList.add('on'); later(() => w.closest('.tw-rhyme').classList.remove('on'), gap - 40); }
           }
         }, j * gap));
         later(() => v.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')), ks.length * gap);
       };
-      v.querySelector('[data-run="all"]').onclick = () => play([0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
-      v.querySelector('[data-run="lines"]').onclick = () => play([0, 2, 4, 6, 8], 'lines');
-      v.querySelector('[data-run="spaces"]').onclick = () => play([1, 3, 5, 7], 'spaces');
+      const n = 9 + off, up = Array.from({ length: n }, (_, k) => k);
+      v.querySelector('[data-run="all"]').onclick = () => play([...up, ...up.slice(0, -1).reverse()]);
+      v.querySelector('[data-run="lines"]').onclick = () => play([0, 2, 4, 6, 8].map(k => k + off), 'lines');
+      v.querySelector('[data-run="spaces"]').onclick = () => play([1, 3, 5, 7].map(k => k + off), 'spaces');
+      const lowBtn = v.querySelector('[data-run="low"]');
+      if (lowBtn) lowBtn.onclick = () => play([0, 1, 2], 'low');
     },
     // Try: a letter appears – tap its place on the stave. Every tap plays the note and shows its letter.
     tryHTML: () => `<div class="tw-try"><div class="tw-stars">${stars3(staveSt.stars)}</div>
@@ -6696,7 +6708,8 @@ const Tutor = (() => {
       <div class="tw-explore" id="st-box"></div><div class="tw-tapped" id="st-tapped"></div></div>`,
     bindTry: v => {
       const clef = ownClef(), b = N.BOTTOM[clef];
-      const newTarget = () => { staveSt.target = nameOf(b + Math.floor(Math.random() * 9)); v.querySelector('#st-target').textContent = staveSt.target; };
+      const pool = [...lowOf(clef), ...Array.from({ length: 9 }, (_, k) => b + k)];
+      const newTarget = () => { staveSt.target = nameOf(pickOne(pool)); v.querySelector('#st-target').textContent = staveSt.target; };
       const draw = head => {
         v.querySelector('#st-box').innerHTML = staveSVG(clef, head ? [head] : [], { w: 200, zones: RANGE[clef], top: 22, h: 76 });
         v.querySelectorAll('.sz').forEach(z => z.onclick = () => {
@@ -6706,8 +6719,8 @@ const Tutor = (() => {
           draw({ idx, x: 120, col: ok ? '#2f9e44' : '#e03131' });
           const t = v.querySelector('#st-tapped'); t.textContent = name; t.className = 'tw-tapped ' + (ok ? 'ok' : 'no');
           if (ok) {
-            staveSt.busy = true; staveSt.stars = Math.min(3, staveSt.stars + 1);
-            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(staveSt.stars); if (staveSt.stars === 3) s.classList.add('done');
+            staveSt.busy = true; staveSt.stars = staveSt.stars + 1;
+            const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(staveSt.stars); if (staveSt.stars >= 3) s.classList.add('done');
             later(() => { staveSt.busy = false; newTarget(); draw(); t.textContent = ''; }, 1100);
           }
         });
@@ -6717,7 +6730,7 @@ const Tutor = (() => {
     },
     questions: () => shuffle([{ t: 'name' }, { t: 'name' }, { t: 'ls' }, { t: 'ls' }]),
     render: q => {
-      const clef = ownClef(), b = N.BOTTOM[clef], idx = b + Math.floor(Math.random() * 9);
+      const clef = ownClef(), b = N.BOTTOM[clef], idx = q.t === 'name' ? pickOne([...lowOf(clef), ...lowOf(clef), ...Array.from({ length: 9 }, (_, k) => b + k)]) : b + Math.floor(Math.random() * 9);
       const vis = staveSVG(clef, [{ idx, x: 130 }], { w: 200 });
       if (q.t === 'name') return { html: qRow(vis, '?') + opts('CDEFGAB'.split('').map(L => [L, `<b class="tw-letter">${L}</b>`]), 7), ans: nameOf(idx) };
       const onLine = (idx - b) % 2 === 0;
@@ -6730,13 +6743,11 @@ const Tutor = (() => {
   const CARDS = { values, rests, bars, stave };
   const ORDER = ['values', 'rests', 'bars', 'stave'];
   let A = null, cur = 'values', step = 'watch', qs = [], qi = 0, score = 0, curQ = null;
+  // Check keeps going as long as the pupil likes: new questions keep coming, the stars keep counting
   function checkHTML(card) {
-    if (qi >= qs.length) {
-      return `<div class="tw-done"><div class="tw-big">${'⭐'.repeat(score)}${'☆'.repeat(qs.length - score)}</div>
-        <div class="tw-go">${score === qs.length ? '<button class="btn primary big" id="tw-camp" aria-label="Back to the camp">⛺ →</button>' : ''} <button class="btn big" id="tw-again" aria-label="Try again">↺</button></div></div>`;
-    }
+    if (qi >= qs.length) qs.push(...card.questions());
     curQ = card.render(qs[qi]);
-    return `<div class="tw-prog">${qs.map((_, i) => `<i class="${i < qi ? 'past' : i === qi ? 'now' : ''}"></i>`).join('')}</div>${curQ.html}`;
+    return `<div class="tw-tally"><span class="tw-stars ${score >= 3 ? 'done' : ''}">${stars3(score)}</span></div>${curQ.html}`;
   }
   function bindCheck(v, card) {
     v.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => {
@@ -6771,7 +6782,7 @@ const Tutor = (() => {
         <div class="tw-next">${step !== 'check' ? `<button class="btn primary" data-step="${step === 'watch' ? 'try' : 'check'}" aria-label="Next">${step === 'watch' ? '✋' : '✅'} →</button>` : ''}</div>
       </div>`;
     v.querySelector('[data-back]').onclick = () => { clearTimers(); location.hash = '#stage/' + card.stage; };
-    v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = b.dataset.step; if (step === 'check' && (!qs.length || qi >= qs.length)) { qs = card.questions(); qi = 0; score = 0; } render(); });
+    v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = b.dataset.step; if (step === 'check' && !qs.length) { qs = card.questions(); qi = 0; score = 0; } render(); });
     v.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { location.hash = '#tutor/' + b.dataset.card; });
     if (step === 'watch') card.bindWatch(v);
     else if (step === 'try') card.bindTry(v);
