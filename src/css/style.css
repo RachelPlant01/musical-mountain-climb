@@ -928,3 +928,5 @@ footer a{color:inherit}
 @keyframes tbGap{50%{opacity:.35}}
 .tb-puzzle{padding-bottom:30px}
 @media (prefers-reduced-motion:reduce){.tb-gap.hint::before,.tb-gap.hint::after,.tb-count.at{animation:none}}
+.tb-grp{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;min-width:0;flex:0 1 auto;max-width:100%}
+.tb-grp .tw-cell{align-self:center}
