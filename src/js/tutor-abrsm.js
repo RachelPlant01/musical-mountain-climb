@@ -147,9 +147,10 @@
     const html = () => `<div class="tw-try"><div class="tw-stars">${stars3(st.stars)}</div><div class="tb-puzzle" id="ab-puz"></div>
       <div class="tw-go"><button class="btn primary big" id="ab-ok" aria-label="Check">✓</button> <button class="btn" id="ab-new" aria-label="New">↺</button></div></div>`;
     const draw = v => {
-      v.querySelector('#ab-puz').innerHTML = tsig(st.t.top, st.t.bot, 'tb-ts') + st.notes.map((d, i) => `<div class="tw-cell" style="--c:${colOf(d)};width:${Math.max(44, d * 40)}px;flex:none">${rpic([nt(d)], 0.85, colOf(d))}<div class="bl">${'<i></i>'.repeat(Math.max(1, Math.round(d / st.t.beat)))}</div></div>` +
-        (i < st.notes.length - 1 ? `<button class="tb-gap ${st.marks.has(i) ? 'on' : ''}" data-gap="${i}" aria-label="Bar line"></button>` : '<span class="tb-barline end"></span>')).join('');
-      v.querySelectorAll('[data-gap]').forEach(g => g.onclick = () => { const i = +g.dataset.gap; if (st.marks.has(i)) st.marks.delete(i); else st.marks.add(i); K.blip(st.marks.has(i) ? 84 : 77, 0.25, 200); draw(v); });
+      const unit = 4 / st.t.bot, cnt = K.countBadges(st.notes, st.marks, st.t.top, unit), hand = !st.tapped && st.stars === 0 ? K.firstLineSpot(st.notes, st.t.len) : -1;
+      v.querySelector('#ab-puz').innerHTML = tsig(st.t.top, st.t.bot, 'tb-ts') + st.notes.map((d, i) => `<div class="tw-cell" style="--c:${colOf(d)};width:${Math.max(44, d * 40)}px;flex:none">${cnt[i]}${rpic([nt(d)], 0.85, colOf(d))}<div class="bl">${'<i></i>'.repeat(Math.max(1, Math.round(d / st.t.beat)))}</div></div>` +
+        (i < st.notes.length - 1 ? `<button class="tb-gap ${st.marks.has(i) ? 'on' : ''} ${i === hand ? 'hint' : ''}" data-gap="${i}" aria-label="Bar line"></button>` : '<span class="tb-barline end"></span>')).join('');
+      v.querySelectorAll('[data-gap]').forEach(g => g.onclick = () => { st.tapped = true; const i = +g.dataset.gap; if (st.marks.has(i)) st.marks.delete(i); else st.marks.add(i); K.blip(st.marks.has(i) ? 84 : 77, 0.25, 200); draw(v); });
     };
     const bind = v => {
       if (!st.notes.length) fresh();
@@ -167,7 +168,7 @@
         later(() => { puz.classList.remove('full'); starBump(v, st); fresh(); draw(v); }, t + 400);
       };
     };
-    return { html, bind, reset: () => { st.stars = 0; st.notes = []; } };
+    return { html, bind, reset: () => { st.stars = 0; st.notes = []; st.tapped = false; } };
   }
   // Check: which time signature fits this bar? (choices never share a bar length, so only one fits)
   function qWhichTime(list) {

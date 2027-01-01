@@ -19,6 +19,22 @@ const Tutor = (() => {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const unlock = () => { try { Sound.unlock(); } catch (e) { /* ignore */ } };
   const blip = (m, d = 0.5, bpm = 140) => { unlock(); try { Sound.seq([{ m, d }], bpm); } catch (e) { /* ignore */ } };
+  // bar-line puzzle hints: a running beat count on every note (counted in the time signature's bottom-number notes),
+  // yellow when a bar is full but has no bar line yet, green when a bar line closes it, red when a bar has too many;
+  // and a tapping hand on the first bar-line spot until the pupil taps a line for the first time
+  const fmtCount = v => Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : (Math.floor(v) || '') + '½';
+  function countBadges(notes, marks, top, unit) {
+    let cum = 0;
+    return notes.map((d, i) => {
+      cum += d / unit;
+      const closed = marks.has(i) || i === notes.length - 1;
+      const cls = cum > top + 1e-6 ? 'over' : Math.abs(cum - top) < 1e-6 ? (closed ? 'full' : 'at') : '';
+      const out = `<span class="tb-count ${cls}">${fmtCount(cum)}</span>`;
+      if (marks.has(i)) cum = 0;
+      return out;
+    });
+  }
+  function firstLineSpot(notes, len) { let sum = 0; for (let i = 0; i < notes.length - 1; i++) { sum += notes[i]; if (Math.abs(sum - len) < 1e-6) return i; } return -1; }
   const stars3 = n => n > 3 ? `⭐ × ${n}` : '⭐'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));   // practice never stops: after 3 the stars keep counting
 
   // play blocks in time: notes sound, rests are silent; every beat ticks and lights up
@@ -149,9 +165,10 @@ const Tutor = (() => {
     const html = () => `<div class="tw-try"><div class="tw-stars">${stars3(st.stars)}</div><div class="tb-puzzle" id="tb-puz"></div>
       <div class="tw-go"><button class="btn primary big" id="tb-ok" aria-label="Check">✓</button> <button class="btn" id="tb-new" aria-label="New">↺</button></div></div>`;
     const draw = v => {
-      v.querySelector('#tb-puz').innerHTML = tsigHTML(st.top, 'tb-ts') + st.notes.map((d, i) => `<div class="tw-cell" style="--c:${COL[d] || COL[1]};width:${d * 52}px;flex:none">${pic(d, 0.85, COL[d] || COL[1])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>` +
-        (i < st.notes.length - 1 ? `<button class="tb-gap ${st.marks.has(i) ? 'on' : ''}" data-gap="${i}" aria-label="Bar line"></button>` : '<span class="tb-barline end"></span>')).join('');
-      v.querySelectorAll('[data-gap]').forEach(g => g.onclick = () => { const i = +g.dataset.gap; if (st.marks.has(i)) st.marks.delete(i); else st.marks.add(i); blip(st.marks.has(i) ? 84 : 77, 0.25, 200); draw(v); });
+      const cnt = countBadges(st.notes, st.marks, st.top, 1), hand = !st.tapped && st.stars === 0 ? firstLineSpot(st.notes, st.top) : -1;
+      v.querySelector('#tb-puz').innerHTML = tsigHTML(st.top, 'tb-ts') + st.notes.map((d, i) => `<div class="tw-cell" style="--c:${COL[d] || COL[1]};width:${d * 52}px;flex:none">${cnt[i]}${pic(d, 0.85, COL[d] || COL[1])}<div class="bl">${'<i></i>'.repeat(d)}</div></div>` +
+        (i < st.notes.length - 1 ? `<button class="tb-gap ${st.marks.has(i) ? 'on' : ''} ${i === hand ? 'hint' : ''}" data-gap="${i}" aria-label="Bar line"></button>` : '<span class="tb-barline end"></span>')).join('');
+      v.querySelectorAll('[data-gap]').forEach(g => g.onclick = () => { st.tapped = true; const i = +g.dataset.gap; if (st.marks.has(i)) st.marks.delete(i); else st.marks.add(i); blip(st.marks.has(i) ? 84 : 77, 0.25, 200); draw(v); });
     };
     const bind = v => {
       if (!st.notes.length) fresh();
@@ -170,7 +187,7 @@ const Tutor = (() => {
         later(() => { puz.classList.remove('full'); st.stars = st.stars + 1; const s = v.querySelector('.tw-stars'); s.innerHTML = stars3(st.stars); if (st.stars >= 3) s.classList.add('done'); fresh(); draw(v); }, t + 400);
       };
     };
-    return { html, bind, reset: () => { st.stars = 0; st.notes = []; } };
+    return { html, bind, reset: () => { st.stars = 0; st.notes = []; st.tapped = false; } };
   })();
   const barPic = b => N.staff({ clef: 'perc', notes: [...b.map(d => ({ d })), { fin: 1 }], minWidth: 150, scale: 0.9 });
   const bars = {
@@ -380,6 +397,6 @@ const Tutor = (() => {
   }
   // more cards (the ABRSM ones) are added from tutor-abrsm.js
   const add = (key, card) => { CARDS[key] = card; ORDER.push(key); };
-  const kit = { N, later, clearTimers, unlock, blip, stars3, qRow, opts, shuffle, pickOne, ownClef, staveSVG, nameOf, midiOf, pic, dots, bpm: BPM };
+  const kit = { countBadges, firstLineSpot, N, later, clearTimers, unlock, blip, stars3, qRow, opts, shuffle, pickOne, ownClef, staveSVG, nameOf, midiOf, pic, dots, bpm: BPM };
   return { view, forStage, seen, stop: clearTimers, add, kit, _cards: CARDS };
 })();
