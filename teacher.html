@@ -953,6 +953,7 @@ footer a{color:inherit}
 .band-lock .bl-pic span{font-size:2.4rem;filter:grayscale(1);opacity:.6}
 .band-lock .bl-pic b{font-size:1.3rem;letter-spacing:.15em}
 .det-side td{background:#f8fff8}
+.five-tip{color:#495057}.five-got{color:#2f9e44}
 
 </style>
 </head>
@@ -7661,6 +7662,7 @@ const Tutor = (() => {
   const COINS = { own: 2, help: 1, mastered: 1, camp: 20, check: 50, recheck: 5,
     trailX: 2,        // side-trail camps pay double for each right answer
     trailCamp: 50,    // mastering a side-trail camp
+    fiveDays: 50,     // practising on 5 days in one week (once a week)
     trailblazer: 150  // doing everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail
   };
   // Turn saved data (from this device, a progress code or the server) into a full progress object.
@@ -8314,6 +8316,18 @@ const Tutor = (() => {
 
   // Everything on a level: every camp, the checkpoint, the teacher sign-off and every side trail.
   const everything = n => { const L = levelOf(n); return levelPassed(n) && L.stages.every(s => mastered(s.id)) && Trails.list(n).filter(t => !t.abrsm).every(t => t.done); };   // ABRSM theory trails are optional extras
+  // 50-coin bonus, once a week, when a parent has signed off at least 5 practice days for that week
+  // (parent signatures only come from the server, so a pupil can't award it to themselves)
+  function checkFiveDays(P, wk) {
+    const g = session && session.signed && session.signed[wk];
+    if (!P || P.bonus5 || !g || g.days < 5) return false;
+    P.bonus5 = new Date().toISOString().slice(0, 10); earn(COINS.fiveDays); save();
+    if (document.querySelector('.five-tip')) logView();   // show the 'bonus earned' line straight away
+    later5 = () => { celebrate(); modal(`<div class="gear-pop">🗓️</div><h2>Five days of practice!</h2><p>A parent has signed off <b>5 days</b> of practice this week (starting ${fmtDay(wk + "T12:00:00")}) – that’s how players get better.</p><p class="coin-win">+${COINS.fiveDays} 🪙 bonus coins</p>`, [{ label: 'Brilliant!', primary: true }]); };
+    setTimeout(() => { if (later5) { const f = later5; later5 = null; f(); } }, document.querySelector('#modal .modal-card') ? 1200 : 200);
+    return true;
+  }
+  let later5 = null;
   function checkTrailblazer() {
     if (document.querySelector('#modal .modal-card')) return;          // wait until any other message is closed
     const L = LEVELS.find(L => !S.bonus[L.id] && everything(L.n));
@@ -8473,6 +8487,7 @@ const Tutor = (() => {
           <li>Extra practice at a camp you’ve already mastered: <b>${COINS.mastered}</b> for each right answer</li>
           <li>Master a camp: <b>${COINS.camp}</b> bonus · Pass a checkpoint: <b>${COINS.check}</b> (<b>${COINS.recheck}</b> for passing it again)</li>
           <li>🌲 Side trails: <b>double coins</b> for right answers, <b>${COINS.trailCamp}</b> for mastering a side-trail camp, <b>50</b> for Draw a clef, Listening corner or Call and response, <b>75</b> for a Composer’s Camp piece</li>
+          <li>⏱️ Finish a 20-minute practice with the timer: <b>15</b> (once a day) · 🗓️ Practise on <b>5 days</b> in a week, signed off by a parent: <b>${COINS.fiveDays}</b> bonus</li>
           <li>🏅 Do <b>everything</b> on a level (every camp, checkpoint, teacher sign-off and every side trail): <b>${COINS.trailblazer}</b> Trailblazer bonus <b>and a special ride</b> for your climber 🎁</li>
           <li>🔒 Some items unlock when you reach a new level of the mountain.</li></ul></div>
       </section></div>`;
@@ -8571,7 +8586,7 @@ const Tutor = (() => {
         <button class="btn primary" data-go="#practice">⏱️ Start a 20-minute practice with the timer</button>
         <h3>This week (from ${wk})</h3>
         <div class="days">${days.map((d, i) => `<button class="day ${P.days[i] ? 'on' : ''}" data-day="${i}">${d}<span>${P.days[i] ? '✓' : ''}</span></button>`).join('')}</div>
-        <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'}</p>
+        <p class="small">${P.days.filter(Boolean).length} of 7 days ticked ${P.days.filter(Boolean).length >= 4 ? '– great training! 💪' : '– aim for 4 or 5.'} ${P.bonus5 ? `<b class="five-got">🗓️ +${COINS.fiveDays} 🪙 five-day bonus earned!</b>` : `<span class="five-tip">🗓️ Practise on <b>5 days</b> this week and have a <b>parent sign them off</b> for a <b>${COINS.fiveDays}-coin bonus</b>.</span>`}</p>
         ${parentBox(wk, P)}
         <label>Focus piece / skill this week <input id="focus" value="${esc(P.focus)}" placeholder="e.g. G major scale, Band piece bars 9–16"></label>
         <div class="tip-row"><label>My teacher’s top tip this week <input id="tip" value="${esc(P.tip || '')}" maxlength="140" placeholder="e.g. Breathe before the long note in bar 6"></label><label class="short">Teacher initials <input id="tipby" value="${esc(P.tipBy || '')}" maxlength="6"></label></div>
@@ -8594,6 +8609,7 @@ const Tutor = (() => {
     document.querySelectorAll('.log-actions a[href^="#log-"]').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
     Trails.bindStamps(logView); Trails.bindPerf(logView); Trails.bindCare();
     document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { P.days[+b.dataset.day] = P.days[+b.dataset.day] ? 0 : 1; save(); logView(); });
+    checkFiveDays(P, wk);
     const ps = $('#parent-sign'); if (ps) ps.onclick = () => parentSign(wk, P);
     document.querySelectorAll('[data-chk]').forEach(c => c.onchange = () => { S.checklist[c.dataset.chk] = c.checked; save(); });
     save();
@@ -8631,7 +8647,7 @@ const Tutor = (() => {
           await pushNow();        // make sure the teacher sees the same days the parent is signing
           const r = await Cloud.rpc('mmc_parent_sign', { p_code: session.code, p_parent_pin: pin, p_week: wk, p_days: n });
           if (!r || !r.ok) { err.textContent = (r && r.error) || 'That didn’t work – try again.'; return false; }
-          keepSigned({ signed: r.signed, parent: true }); closeModal(); logView(); celebrate();
+          const had = P.bonus5; keepSigned({ signed: r.signed, parent: true }); closeModal(); logView(); if (had || !P.bonus5) celebrate();
         } catch (e) { err.textContent = e.message; return false; }
       } },
       { label: 'Cancel' }]);
@@ -8989,7 +9005,7 @@ const Tutor = (() => {
     w.document.close();
   }
 
-  Trails.init({ get S() { return S; }, save, earn, modal, go, celebrate, bindGo, LEVELS, TEACHER, levelOpen, levelPassed, checkPassed, signOff: n => signOff(S, n), levelComplete, mastered, weekKey });
+  Trails.init({ get S() { return S; }, save, earn, checkFiveDays, modal, go, celebrate, bindGo, LEVELS, TEACHER, levelOpen, levelPassed, checkPassed, signOff: n => signOff(S, n), levelComplete, mastered, weekKey });
   render();
   pullOnStart();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
