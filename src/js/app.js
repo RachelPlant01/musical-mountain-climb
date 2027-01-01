@@ -875,8 +875,10 @@
         ${L.badge ? `<div class="kit big badge ${levelPassed(L.n) ? 'got' : ''}"><span>${levelPassed(L.n) ? L.badge.split(' ')[0] : '❔'}</span><b>${levelPassed(L.n) ? esc(L.badge.split(' ').slice(1).join(' ')) : 'Band milestone'}</b><small>${esc(L.badgeText)}</small></div>` : ''}
         </div>
         <div class="kit-grid side-kit"><div class="kit prize ${S.bonus[L.id] ? 'got' : ''}"><span>${S.bonus[L.id] ? prizePic(L.id, 72) : '🎁'}</span><b>${S.bonus[L.id] ? esc(PRIZES[L.id].name) : 'Mystery prize'}</b><small>${S.bonus[L.id] ? 'Trailblazer prize · ' + S.bonus[L.id] : 'Do everything on this level to win it'}</small></div>${Trails.list(L.n).map(t => `<div class="kit ${t.done ? 'got' : ''}" ${wearAttr(t.gear, t.done)}><span>${t.done ? t.gear.e : '❔'}</span><b>${t.done ? esc(t.gear.n) : '???'}</b><small>Side trail: ${esc(t.title)}${t.done && t.date ? ' · ' + t.date : ''}</small></div>`).join('')}</div>
-        ${levelPassed(L.n) || TEACHER ? bandHTML(L.n) : `<p class="small muted band-locked">🔒 Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>`}</div>`).join('')}`;
+        ${levelPassed(L.n) ? bandHTML(L.n) : `<div class="band-lock" data-band-lv="${L.n}"><div class="bl-pic"><span>🔒</span><b>???</b></div><p class="small muted band-locked">Complete the level (checkpoint + teacher sign-off of your practical test and performance) to unlock your <b>${esc(Avatar.BANDS[L.n].name)}</b> concert picture and music.</p>${TEACHER ? '<button class="btn ghost small" data-band-peek>👁 Teacher preview</button>' : ''}</div>`}</div>`).join('')}`;
     bindBand($('#view'));
+    // the concert picture stays blank until it is earned, like the gear; teachers can peek
+    document.querySelectorAll('[data-band-peek]').forEach(b => b.onclick = () => { const box = b.closest('.band-lock'); box.outerHTML = `<div class="band-peek" data-band-lv="${box.dataset.bandLv}">${bandHTML(+box.dataset.bandLv)}</div>`; bindBand(document.querySelector(`.band-peek[data-band-lv="${box.dataset.bandLv}"]`)); });
     bindWear();
   }
   // ---- wearing earned gear ----
