@@ -432,11 +432,38 @@
 
   /* ======================= GRADE 1 & 2 & 3: KEYS ======================= */
   // Watch: a scale climbs the keyboard; tones and semitones light up underneath
-  function scaleWatch(keys) {   // keys: [[tonic, mode, label]]
+  // what a semitone and a tone are, on a little keyboard (and the 3-semitone step in harmonic minor)
+  const STEP_DEMO = { S: [[64, 65], [71, 72]], T: [[60, 62], [65, 67]], A: [[65, 68]] };
+  const stepExplainer = aug => `<div class="ab-stepx">
+      <div class="ab-kbd" id="sx-k">${kbd(60, 72, { labels: 'all' })}</div>
+      <div class="ab-stepx-rows">
+        <button class="ab-sx semi" data-sx="S"><b>S</b><span>semitone = the very next key<br><small>E→F · B→C (no black key between)</small></span><i>▶</i></button>
+        <button class="ab-sx" data-sx="T"><b>T</b><span>tone = 2 semitones<br><small>C→D · F→G (skip one key)</small></span><i>▶</i></button>
+        ${aug ? '<button class="ab-sx aug" data-sx="A"><b>T½</b><span>tone and a half = 3 semitones<br><small>F→G♯ in A harmonic minor</small></span><i>▶</i></button>' : ''}
+      </div></div>`;
+  function bindStepExplainer(v) {
+    v.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => {
+      clearTimers(); unlock(); const box = v.querySelector('#sx-k');
+      box.querySelectorAll('.tk').forEach(k => k.classList.remove('on', 'ok', 'pass'));
+      v.querySelectorAll('.ab-sx.on').forEach(e => e.classList.remove('on')); b.classList.add('on');
+      const pairs = STEP_DEMO[b.dataset.sx], gap = 600; let t = 0; const notes = [];
+      pairs.forEach(([a, c]) => {
+        notes.push({ m: a, d: 1 }, { m: c, d: 1 }, { m: null, d: 0.6 });
+        const t0 = t;
+        later(() => { box.querySelectorAll('.tk').forEach(k => k.classList.remove('on', 'ok', 'pass')); box.querySelector(`.tk[data-m="${a}"]`).classList.add('on'); }, t0);
+        later(() => { for (let m = a + 1; m < c; m++) box.querySelector(`.tk[data-m="${m}"]`).classList.add('pass'); box.querySelector(`.tk[data-m="${c}"]`).classList.add('ok'); }, t0 + gap);
+        t += 2.6 * gap;
+      });
+      seq(notes, 60000 / gap);
+      later(() => { box.querySelectorAll('.tk').forEach(k => k.classList.remove('on', 'ok', 'pass')); b.classList.remove('on'); }, t + 300);
+    });
+  }
+  function scaleWatch(keys, o = {}) {   // keys: [[tonic, mode, label]]
     return {
-      watch: () => `<div class="tw-watch"><div class="ab-staff" id="sw-s"></div><div class="ab-kbd" id="sw-k"></div><div class="ab-ts" id="sw-ts"></div></div>
+      watch: () => `${o.explain ? stepExplainer(o.aug) : ''}<div class="tw-watch"><div class="ab-staff" id="sw-s"></div><div class="ab-kbd" id="sw-k"></div><div class="ab-ts" id="sw-ts"></div></div>
         <div class="tw-go ab-keys">${keys.map(([t, mode, lab], i) => `<button class="btn big" data-sc="${i}" aria-label="${t} ${mode}"><b>${lab || A.nice(t)}</b> ▶</button>`).join(' ')}</div>`,
       bindWatch: v => {
+        if (o.explain) bindStepExplainer(v);
         const clef = ownClef(), [lo, hi] = range(clef);
         const show = i => {
           const [t, mode] = keys[i], down = mode === 'melodic', ps = scaleOf(t, mode, clef, down), k = keyK(t, mode);
@@ -456,7 +483,7 @@
   }
   const triadStaff = (t, mode, clef) => { const ps = scaleOf(t, mode === 'major' ? 'major' : 'natural', clef), k = keyK(t, mode); return N.staff({ clef, key: k, notes: [{ p: ps[0], d: 2, chord: [ps[0], ps[2], ps[4]], acc: A.accFor(ps[0], k) }], minWidth: 120, scale: 1.2 }); };
 
-  const g1Keys = Object.assign({ stage: 'ab1-keys', icon: () => '<b class="tw-letter">♯</b>' }, scaleWatch([['C', 'major'], ['G', 'major'], ['D', 'major'], ['F', 'major']]));
+  const g1Keys = Object.assign({ stage: 'ab1-keys', icon: () => '<b class="tw-letter">♯</b>' }, scaleWatch([['C', 'major'], ['G', 'major'], ['D', 'major'], ['F', 'major']], { explain: true }));
   const g1KeysTry = scaleTry([['C', 'major'], ['G', 'major'], ['D', 'major'], ['F', 'major']]);
   Object.assign(g1Keys, {
     fill: g1KeysTry, tryHTML: () => g1KeysTry.html(), bindTry: v => g1KeysTry.bind(v),
@@ -470,7 +497,7 @@
   // Grade 2: minor keys share a key signature with their relative major
   const PAIRS2 = [['C', 'A'], ['G', 'E'], ['F', 'D']];
   const g2Minor = Object.assign({ stage: 'ab2-keys', icon: () => '<b class="tw-letter">A<small>m</small></b>' },
-    scaleWatch([['C', 'major'], ['A', 'natural', 'A<small>m</small>'], ['A', 'harmonic', 'A<small>m</small> ↑7'], ['G', 'major'], ['E', 'harmonic', 'E<small>m</small> ↑7'], ['F', 'major'], ['D', 'harmonic', 'D<small>m</small> ↑7']]));
+    scaleWatch([['C', 'major'], ['A', 'natural', 'A<small>m</small>'], ['A', 'harmonic', 'A<small>m</small> ↑7'], ['G', 'major'], ['E', 'harmonic', 'E<small>m</small> ↑7'], ['F', 'major'], ['D', 'harmonic', 'D<small>m</small> ↑7']], { explain: true, aug: true }));
   const g2MinorTry = scaleTry([['A', 'harmonic'], ['E', 'harmonic'], ['D', 'harmonic'], ['Bb', 'major'], ['Eb', 'major']]);
   Object.assign(g2Minor, {
     fill: g2MinorTry, tryHTML: () => g2MinorTry.html(), bindTry: v => g2MinorTry.bind(v),
