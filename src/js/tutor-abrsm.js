@@ -714,12 +714,15 @@
   ];
   const fxFor = g => FX.filter(f => f.g <= g);
   const short = t => t.replace(/ \(.*\)$/, '');
+  // the English meaning, taken from the ABRSM terms lists (so it matches the terms trails word for word)
+  const MEANING = {}; Object.values(A.TERMS).flat().forEach(([t, m]) => { MEANING[t] = m; MEANING[short(t)] = m; t.split(/,\s*/).forEach(x => { if (!MEANING[x]) MEANING[x] = m; }); });
+  const meaning = t => MEANING[t] || MEANING[short(t)] || '';
   function termsCard(g) {
     const st = { stars: 0, fx: null, busy: false };
     const groups = [['dyn', '🔊'], ['tempo', '⏱'], ['change', '↗'], ['touch', '•'], ['sign', '🎼']];
     return {
       stage: `ab${g}-terms`, icon: () => '<b class="tw-letter"><i>mf</i></b>',
-      watch: () => `<div class="tw-watch ab-terms">${groups.map(([grp, ic]) => `<div class="ab-tgroup"><span class="ab-tg">${ic}</span>${fxFor(g).filter(f => f.grp === grp).map(f => `<button class="ab-term ${f.g === g ? 'new' : ''}" data-fx="${FX.indexOf(f)}"><span class="ab-tm">${f.icon}</span><i>${short(f.t)}</i><span class="ab-play" aria-hidden="true">▶</span></button>`).join('')}</div>`).join('')}</div>`,
+      watch: () => `<div class="tw-watch ab-terms">${groups.map(([grp, ic]) => `<div class="ab-tgroup"><span class="ab-tg">${ic}</span>${fxFor(g).filter(f => f.grp === grp).map(f => `<button class="ab-term ${f.g === g ? 'new' : ''}" data-fx="${FX.indexOf(f)}"><span class="ab-tm">${f.icon}</span><i>${short(f.t)}</i>${(f.grp === 'dyn' || f.grp === 'tempo') && meaning(f.t) ? `<small class="ab-en">${meaning(f.t)}</small>` : ''}<span class="ab-play" aria-hidden="true">▶</span></button>`).join('')}</div>`).join('')}</div>`,
       bindWatch: v => v.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { clearTimers(); v.querySelectorAll('.ab-term.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); unlock(); FX[+b.dataset.fx].play(b); later(() => b.classList.remove('on'), 4000); }),
       // Try: listen, then pick the term that matches what you heard
       tryHTML: () => `<div class="tw-try"><div class="tw-stars">${stars3(st.stars)}</div><div class="tw-go"><button class="btn primary big" id="tm-play" aria-label="Listen">👂 ▶</button></div><div class="tw-opts" id="tm-o" style="--cols:2"></div></div>`,
