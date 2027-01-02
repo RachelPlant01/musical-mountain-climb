@@ -335,17 +335,26 @@
   const g1Clefs = {
     stage: 'ab1-pitch', icon: () => '<span class="tw-mini-clef clef">𝄞𝄢</span>',
     watch: () => {
-      const tr = staveSVG('treble', [{ idx: 28, x: 130, cls: 'mc', col: HI }], { w: 200 }), bs = staveSVG('bass', [{ idx: 28, x: 130, cls: 'mc', col: HI }], { w: 200 });
-      const runs = ['treble', 'bass'].map(c => { const b = N.BOTTOM[c]; return `<div class="ab-run" data-clef="${c}">${staveSVG(c, Array.from({ length: 9 }, (_, k) => ({ idx: b + k, x: 62 + k * 22, k, cls: 'wh', col: k % 2 ? '#e8590c' : '#1971c2' })), { w: 270 })}<div class="tw-letters">${Array.from({ length: 9 }, (_, k) => `<span data-l="${k}" style="--c:${k % 2 ? '#e8590c' : '#1971c2'}">${nameOf(b + k)}</span>`).join('')}</div><button class="btn tw-play" data-climb="${c}" aria-label="Play">▶</button></div>`; }).join('');
-      return `<div class="tw-watch"><div class="ab-midc"><div class="ab-grand">${tr}${bs}</div><button class="btn tw-play" id="mc-play" aria-label="Middle C">▶ C</button></div>${runs}</div>`;
+      // one grand stave: treble above, bass below, and a single middle C on the ledger line they share
+      const lines = (y0) => [0, 1, 2, 3, 4].map(k => `<line x1="22" y1="${y0 + k * 10}" x2="236" y2="${y0 + k * 10}" stroke="#1f2a44" stroke-width="1.2"/>`).join('');
+      const grand = `<svg class="tw-stave ab-grand-svg" viewBox="0 4 240 152" role="img" aria-label="Middle C between treble and bass clef">
+        <path d="M14 20 Q2 50 12 80 Q2 110 14 140" fill="none" stroke="#1f2a44" stroke-width="3"/><line x1="22" y1="20" x2="22" y2="140" stroke="#1f2a44" stroke-width="1.5"/><line x1="236" y1="20" x2="236" y2="140" stroke="#1f2a44" stroke-width="1.2"/>
+        ${lines(20)}${lines(100)}
+        <text x="24" y="68" font-size="66" class="clef" fill="#1f2a44">𝄞</text><text x="25" y="135" font-size="40" class="clef" fill="#1f2a44">𝄢</text>
+        <line x1="146" y1="80" x2="174" y2="80" stroke="#1f2a44" stroke-width="1.4"/>
+        <ellipse class="mc" cx="160" cy="80" rx="6.6" ry="4.6" transform="rotate(-20 160 80)" fill="${HI}"/>
+        <text x="184" y="85" font-size="15" font-weight="800" fill="${HI}">C</text>
+        <path d="M160 72 V62 M156 66 l4 -5 l4 5 M160 88 V98 M156 94 l4 5 l4 -5" stroke="${HI}" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+      const runs = ['treble', 'bass'].map(c => { const b = N.BOTTOM[c]; return `<div class="ab-run" data-clef="${c}">${staveSVG(c, Array.from({ length: 10 }, (_, k) => ({ idx: b + k, x: 62 + k * 22, k, cls: 'wh', col: k % 2 ? '#e8590c' : '#1971c2' })), { w: 292, top: 8, h: 98 })}<div class="tw-letters">${Array.from({ length: 10 }, (_, k) => `<span data-l="${k}" style="--c:${k % 2 ? '#e8590c' : '#1971c2'}">${nameOf(b + k)}</span>`).join('')}</div><button class="btn tw-play" data-climb="${c}" aria-label="Play">▶</button></div>`; }).join('');
+      return `<div class="tw-watch"><div class="ab-midc"><div class="ab-grand">${grand}</div><button class="btn tw-play" id="mc-play" aria-label="Middle C">▶ C</button></div>${runs}</div>`;
     },
     bindWatch: v => {
       v.querySelector('#mc-play').onclick = () => { clearTimers(); seq([{ m: 60, d: 2 }]); v.querySelectorAll('.mc').forEach(e => { e.classList.add('lit'); later(() => e.classList.remove('lit'), 1500); }); };
       v.querySelectorAll('[data-climb]').forEach(btn => btn.onclick = () => {
         clearTimers(); const c = btn.dataset.climb, b = N.BOTTOM[c], box = v.querySelector(`[data-clef="${c}"]`), gap = 420;
-        seq(Array.from({ length: 9 }, (_, k) => ({ m: K.midiOf(b + k), d: 1 })), 60000 / gap);
-        for (let k = 0; k < 9; k++) later(() => { box.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); box.querySelector(`.wh[data-h="${k}"]`).classList.add('lit'); box.querySelector(`[data-l="${k}"]`).classList.add('lit'); }, k * gap);
-        later(() => box.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')), 9 * gap);
+        seq(Array.from({ length: 10 }, (_, k) => ({ m: K.midiOf(b + k), d: 1 })), 60000 / gap);
+        for (let k = 0; k < 10; k++) later(() => { box.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); box.querySelector(`.wh[data-h="${k}"]`).classList.add('lit'); box.querySelector(`[data-l="${k}"]`).classList.add('lit'); }, k * gap);
+        later(() => box.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')), 10 * gap);
       });
     },
     // Try: the clef swaps each time – find the letter on that clef
