@@ -638,12 +638,20 @@
   const tune = (bpm, o = {}) => [0, 2, 4, 5, 7, 5, 4, 2].slice(0, o.n || 6).map((s, i) => ({ m: 67 + s, d: o.d ? o.d(i) : 1, vol: o.vol ? o.vol(i) : 0.45, stacc: o.stacc }));
   const VOL = { pp: 0.06, p: 0.13, mp: 0.24, mf: 0.36, f: 0.55, ff: 0.85 };
   const bars = n => `<span class="ab-vol">${[1, 2, 3, 4, 5, 6].map(k => `<i class="${k <= n ? 'on' : ''}" style="height:${4 + k * 4}px"></i>`).join('')}</span>`;
-  const SPEED = { 1: '🐢', 2: '🚶', 3: '🚲', 4: '🏃', 5: '🐇', 6: '🚀' };
+  // a speedometer for each tempo: the needle goes from 🐢 (slow) round to 🐇 (fast), with the metronome speed underneath
+  const speedo = bpm => {
+    const f = Math.min(1, Math.max(0, (bpm - 36) / (212 - 36))), a = Math.PI * (1 - f), x = 40 + 27 * Math.cos(a), y = 38 - 27 * Math.sin(a);
+    const col = `hsl(${Math.round(210 - f * 210)},75%,45%)`;
+    return `<svg class="ab-speedo" viewBox="0 0 80 58" width="84" height="61" aria-label="♩ = ${bpm}"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#4dabf7"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient></defs>` +
+      `<path d="M8 38 A32 32 0 0 1 72 38" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round"/>` +
+      `<line x1="40" y1="38" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="38" r="4" fill="#1f2a44"/>` +
+      `<text x="2" y="56" font-size="11">🐢</text><text x="64" y="56" font-size="11">🐇</text><text x="40" y="56" font-size="13" font-weight="800" text-anchor="middle" fill="#1f2a44">♩=${bpm}</text></svg>`;
+  };
   // each effect: term, grade it first appears, group for Check, icon (meaning), and how it sounds
   const FX = [
     ...[['pianissimo (pp)', 'pp', 1], ['piano (p)', 'p', 2], ['mezzo piano (mp)', 'mp', 3], ['mezzo forte (mf)', 'mf', 4], ['forte (f)', 'f', 5], ['fortissimo (ff)', 'ff', 6]].map(([t, k, n]) => ({ t, g: 1, grp: 'dyn', icon: bars(n), play: () => seq([{ m: 72, d: 1.5, vol: VOL[k] }, { m: 76, d: 1.5, vol: VOL[k] }], 80) })),
     ...[['grave', 2, 1, 40], ['largo', 2, 1, 46], ['lento', 1, 1, 52], ['adagio', 1, 1, 58], ['larghetto', 2, 1, 64], ['andante', 1, 2, 76], ['andantino', 2, 2, 84], ['moderato', 1, 3, 96], ['allegretto', 1, 3, 108], ['allegro', 1, 4, 132], ['vivace', 2, 5, 152], ['presto', 2, 5, 172], ['prestissimo', 3, 6, 208]]
-      .map(([t, g, sp, bpm]) => ({ t, g, grp: 'tempo', icon: `<span class="ab-ico">${SPEED[sp]}</span>`, sp, play: () => { for (let i = 0; i < 6; i++) tick(i * 60 / bpm, i % 3 === 0, 0.2); seq(tune(bpm), bpm); } })),
+      .map(([t, g, sp, bpm]) => ({ t, g, grp: 'tempo', icon: speedo(bpm), sp, bpm, play: () => { for (let i = 0; i < 6; i++) tick(i * 60 / bpm, i % 3 === 0, 0.2); seq(tune(bpm), bpm); } })),
     { t: 'crescendo (cresc.)', g: 1, grp: 'change', icon: N.symbol('cresc', 0.6), play: () => seq(tune(110, { n: 8, vol: i => 0.05 + i * 0.1 }), 110) },
     { t: 'diminuendo (dim.)', g: 1, grp: 'change', icon: N.symbol('dim', 0.6), play: () => seq(tune(110, { n: 8, vol: i => 0.8 - i * 0.1 }), 110) },
     { t: 'accelerando (accel.)', g: 1, grp: 'change', icon: '<span class="ab-ico">🐢➜🏃</span>', play: () => seq(tune(100, { n: 8, d: i => 1.5 - i * 0.15 }), 100) },
@@ -669,7 +677,7 @@
       bindTry: v => {
         const fresh = () => {
           const pool = fxFor(g); st.fx = pickOne(pool);
-          const same = pool.filter(f => f.grp === st.fx.grp && f !== st.fx && (f.grp !== 'tempo' || Math.abs(f.sp - st.fx.sp) >= 2));
+          const same = pool.filter(f => f.grp === st.fx.grp && f !== st.fx && (f.grp !== 'tempo' || Math.abs(f.bpm - st.fx.bpm) >= 20));
           const ch = shuffle([st.fx, ...shuffle(same).slice(0, 3)]);
           v.querySelector('#tm-o').innerHTML = ch.map(f => `<button class="tw-opt" data-pick="${FX.indexOf(f)}"><i>${short(f.t)}</i></button>`).join('');
           v.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
@@ -685,8 +693,9 @@
       reset: () => { st.stars = 0; st.busy = false; },
       questions: () => shuffle(fxFor(g)).slice(0, 4),
       render: f => {
-        const pool = fxFor(g).filter(x => x.grp === f.grp && x !== f && x.icon !== f.icon && (f.grp !== 'tempo' || x.sp !== f.sp));
-        const uniq = []; shuffle(pool).forEach(x => { if (!uniq.some(u => u.icon === x.icon)) uniq.push(x); });
+        const far = (a, b) => a.grp !== 'tempo' || Math.abs(a.bpm - b.bpm) >= 20;   // tempo choices are never too close to tell apart
+        const pool = fxFor(g).filter(x => x.grp === f.grp && x !== f && x.icon !== f.icon && far(x, f));
+        const uniq = []; shuffle(pool).forEach(x => { if (!uniq.some(u => u.icon === x.icon || !far(u, x))) uniq.push(x); });
         const ch = shuffle([f, ...uniq.slice(0, 2)]);
         return { html: qRow(`<b class="tw-term"><i>${short(f.t)}</i></b>`, '?') + opts(ch.map(x => [FX.indexOf(x), `<span class="ab-tm">${x.icon}</span>`])), ans: FX.indexOf(f) };
       }

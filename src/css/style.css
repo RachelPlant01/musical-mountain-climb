@@ -936,3 +936,5 @@ footer a{color:inherit}
 .band-lock .bl-pic b{font-size:1.3rem;letter-spacing:.15em}
 .det-side td{background:#f8fff8}
 .five-tip{color:#495057}.five-got{color:#2f9e44}
+.ab-speedo{display:block}.tw-opt .ab-speedo{width:120px;height:87px}
+.ab-term .ab-tm:has(.ab-speedo){min-height:61px}
