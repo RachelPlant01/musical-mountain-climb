@@ -960,6 +960,11 @@ footer a{color:inherit}
 .ab-term.on .ab-play{background:#2f9e44}
 .ab-tm .ab-art svg{height:60px}.tw-opt .ab-art svg{height:56px}
 .ab-en{display:block;font-size:.72rem;color:#495057;max-width:110px;line-height:1.15;text-align:center;font-style:normal}
+.ab-stp path{stroke:#74c0fc}.ab-stp text{fill:#1971c2}
+.ab-stp.semi path{stroke:#ff8787}.ab-stp.semi text{fill:#e03131}
+.ab-stp.aug path{stroke:#b197fc}.ab-stp.aug text{fill:#7048e8}
+.ab-stp{opacity:.75;transition:opacity .1s}
+.ab-stp.lit{opacity:1}.ab-stp.lit path{stroke-width:3}.ab-stp.lit text{font-size:16px}
 
 </style>
 </head>
@@ -7156,9 +7161,30 @@ const Tutor = (() => {
     return [...up, ...dn.slice(1)];
   };
   const keyK = (tonic, mode) => mode === 'major' ? A.MAJK[tonic] : A.MINK[tonic];
-  const scaleStaff = (ps, k, clef, o = {}) => N.staff({ clef, key: k, notes: A.notesIn(ps, k, 1).map((x, i) => Object.assign(x, o.cols && o.cols[i] ? { col: o.cols[i] } : {})), minWidth: 300, scale: o.scale || 0.95 });
+  const scaleStaff = (ps, k, clef, o = {}) => {
+    // within the bar, a note that was sharpened or flattened earlier needs a natural sign when it comes back down (melodic minor)
+    const shown = {};
+    const notes = A.notesIn(ps, k, 1).map((x, i) => {
+      const spot = x.p[0] + x.p.slice(-1);
+      if (!x.acc && shown[spot] && shown[spot] !== 'n') x.acc = 'n';
+      if (x.acc) shown[spot] = x.acc;
+      return Object.assign(x, o.cols && o.cols[i] ? { col: o.cols[i] } : {});
+    });
+    return N.staff({ clef, key: k, notes, minWidth: 300, scale: o.scale || 0.95 });
+  };
   const sigStaff = (k, clef, scale = 1.2) => N.staff({ clef, key: k, notes: [{ gap: 30 }], minWidth: 120, scale });
   const TS_MAJ = ['T', 'T', 'S', 'T', 'T', 'T', 'S'];
+  // put each T / S (tone / semitone) under the stave exactly halfway between the two notes it joins, with a little bracket
+  function withSteps(svg, steps) {
+    const xs = [...svg.matchAll(/<ellipse cx="([\d.]+)"/g)].map(m => +m[1]);
+    const vb = svg.match(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)"/); if (!vb || xs.length < steps.length + 1) return svg;
+    const top = +vb[1], w = +vb[2], h = +vb[3], add = 30, y = top + h + 18;
+    const marks = steps.map((st, j) => {
+      const a = xs[j] + 4, b = xs[j + 1] - 4, mid = (xs[j] + xs[j + 1]) / 2, cls = st === 1 ? 'semi' : st === 3 ? 'aug' : '';
+      return `<g class="ab-stp ${cls}" data-st="${j}"><path d="M${a} ${y - 14} v4 H${b} v-4" fill="none" stroke-width="1.6"/><text x="${mid}" y="${y + 6}" text-anchor="middle" font-size="13" font-weight="800">${st === 1 ? 'S' : st === 2 ? 'T' : 'T½'}</text></g>`;
+    }).join('');
+    return svg.replace(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)" width="(\d+)" height="(\d+)"/, (m0, t, ww, hh, W, H) => `viewBox="0 ${t} ${ww} ${+hh + add}" width="${W}" height="${Math.round(+H * (+hh + add) / +hh)}"`).replace('</svg>', marks + '</svg>');
+  }
 
   // Try: build a scale by tapping its notes upwards on the keyboard
   function scaleTry(pool) {   // pool: [[tonic, mode]]
@@ -7363,15 +7389,15 @@ const Tutor = (() => {
         const show = i => {
           const [t, mode] = keys[i], down = mode === 'melodic', ps = scaleOf(t, mode, clef, down), k = keyK(t, mode);
           const ms = ps.map(midiOfP), steps = ms.slice(1).map((m, j) => Math.abs(m - ms[j]));
-          v.querySelector('#sw-s').innerHTML = scaleStaff(ps, k, clef, { scale: down ? 0.8 : 0.95 });
+          v.querySelector('#sw-s').innerHTML = withSteps(scaleStaff(ps, k, clef, { scale: down ? 0.8 : 0.95 }), steps);
           v.querySelector('#sw-k').innerHTML = kbd(lo, hi, { labels: 'C' });
-          v.querySelector('#sw-ts').innerHTML = steps.map((s, j) => `<span class="ab-step ${s === 1 ? 'semi' : s === 3 ? 'aug' : ''}" data-st="${j}">${s === 1 ? 'S' : s === 2 ? 'T' : 'T½'}</span>`).join('');
+          v.querySelector('#sw-ts').innerHTML = '';
           return ps;
         };
         show(0);
         v.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => {
           const ps = show(+b.dataset.sc);
-          playKeys(v, ps, { gap: 480, each: j => { v.querySelectorAll('.ab-step.lit').forEach(e => e.classList.remove('lit')); const s = v.querySelector(`[data-st="${j - 1}"]`); if (s) s.classList.add('lit'); } });
+          playKeys(v, ps, { gap: 480, each: j => { v.querySelectorAll('.ab-stp.lit').forEach(e => e.classList.remove('lit')); const s = v.querySelector(`.ab-stp[data-st="${j - 1}"]`); if (s) s.classList.add('lit'); } });
         });
       }
     };
