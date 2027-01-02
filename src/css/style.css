@@ -938,3 +938,6 @@ footer a{color:inherit}
 .five-tip{color:#495057}.five-got{color:#2f9e44}
 .ab-speedo{display:block}.tw-opt .ab-speedo{width:120px;height:87px}
 .ab-term .ab-tm:has(.ab-speedo){min-height:61px}
+.ab-play{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;margin-top:2px;border-radius:12px;background:#e8590c;color:#fff;font-size:.8rem}
+.ab-term.on .ab-play{background:#2f9e44}
+.ab-tm .ab-art svg{height:48px}.tw-opt .ab-art svg{height:56px}
