@@ -434,7 +434,7 @@
   /* ======================= GRADE 1 & 2 & 3: KEYS ======================= */
   // Watch: a scale climbs the keyboard; tones and semitones light up underneath
   // what a semitone and a tone are, on a little keyboard (and the 3-semitone step in harmonic minor)
-  const STEP_DEMO = { S: [[64, 65], [71, 72]], T: [[60, 62], [65, 67]], A: [[65, 68]] };
+  const STEP_DEMO = { S: [[60, 61], [66, 67], [64, 65], [71, 72]], T: [[60, 62], [64, 66], [70, 72]], A: [[65, 68]] };
   // the step pattern of a scale, with the semitones picked out: e.g. major = semitones between 3–4 and 7–8
   const patRow = (name, pat) => {
     const semis = pat.map((x, i) => x === 'S' ? `${i + 1}–${i + 2}` : null).filter(Boolean);
@@ -443,8 +443,8 @@
   const stepExplainer = aug => `<div class="ab-stepx">
       <div class="ab-kbd" id="sx-k">${kbd(60, 72, { labels: 'all' })}</div>
       <div class="ab-stepx-rows">
-        <button class="ab-sx semi" data-sx="S"><b>S</b><span>semitone = the very next key<br><small>E→F · B→C (no black key between)</small></span><i>▶</i></button>
-        <button class="ab-sx" data-sx="T"><b>T</b><span>tone = 2 semitones<br><small>C→D · F→G (skip one key)</small></span><i>▶</i></button>
+        <button class="ab-sx semi" data-sx="S"><b>S</b><span>semitone = the very next key, black or white, up or down<br><small>e.g. C→C♯ · F♯→G · E→F · B→C (E–F and B–C have no black key between)</small></span><i>▶</i></button>
+        <button class="ab-sx" data-sx="T"><b>T</b><span>tone = 2 semitones<br><small>e.g. C→D · E→F♯ · B♭→C (skip one key)</small></span><i>▶</i></button>
         ${aug ? '<button class="ab-sx aug" data-sx="A"><b>T½</b><span>tone and a half = 3 semitones<br><small>F→G♯ in A harmonic minor</small></span><i>▶</i></button>' : ''}
         ${patRow('major', TS_MAJ)}${aug ? patRow('natural minor', ['T', 'S', 'T', 'T', 'S', 'T', 'T']) + patRow('harmonic minor', ['T', 'S', 'T', 'T', 'S', 'T½', 'S']) : ''}
       </div></div>`;
