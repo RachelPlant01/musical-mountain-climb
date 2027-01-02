@@ -940,4 +940,4 @@ footer a{color:inherit}
 .ab-term .ab-tm:has(.ab-speedo){min-height:61px}
 .ab-play{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;margin-top:2px;border-radius:12px;background:#e8590c;color:#fff;font-size:.8rem}
 .ab-term.on .ab-play{background:#2f9e44}
-.ab-tm .ab-art svg{height:48px}.tw-opt .ab-art svg{height:56px}
+.ab-tm .ab-art svg{height:60px}.tw-opt .ab-art svg{height:56px}

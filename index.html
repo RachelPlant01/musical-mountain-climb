@@ -958,7 +958,7 @@ footer a{color:inherit}
 .ab-term .ab-tm:has(.ab-speedo){min-height:61px}
 .ab-play{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;margin-top:2px;border-radius:12px;background:#e8590c;color:#fff;font-size:.8rem}
 .ab-term.on .ab-play{background:#2f9e44}
-.ab-tm .ab-art svg{height:48px}.tw-opt .ab-art svg{height:56px}
+.ab-tm .ab-art svg{height:60px}.tw-opt .ab-art svg{height:56px}
 
 </style>
 </head>
@@ -7577,6 +7577,48 @@ const Tutor = (() => {
 
   /* ======================= TERMS (one card per grade) ======================= */
   const tune = (bpm, o = {}) => [0, 2, 4, 5, 7, 5, 4, 2].slice(0, o.n || 6).map((s, i) => ({ m: 67 + s, d: o.d ? o.d(i) : 1, vol: o.vol ? o.vol(i) : 0.45, stacc: o.stacc }));
+  // play on a real wind instrument: the pupil's own (if it's a wind instrument), otherwise a clarinet
+  const WIND = { 'my-flute': ['flute', 72], 'my-clarinet': ['clarinet', 67], 'my-sax': ['alto_sax', 67], 'my-trumpet': ['trumpet', 67], 'my-horn': ['french_horn', 60], 'my-trombone': ['trombone', 53], 'my-tuba': ['tuba', 41] };
+  function windPlay(make, bpm) {
+    const [inst, base] = WIND[Content.cfg.myInst] || ['clarinet', 67];
+    unlock(); clearTimers();
+    try { Sound.load(inst).then(ok => Sound.parts([make(base)], bpm, ok ? { inst } : {})); } catch (e) { /* ignore */ }
+  }
+
+  // demonstrations that play exactly what the picture shows, on a real wind instrument, lighting each note as it sounds
+  const DEMOS = {
+    stacc: { notes: [['G4', 1, { stacc: 1 }], ['A4', 1, { stacc: 1 }], ['B4', 1, { stacc: 1 }]] },
+    slur: { notes: [['E4', 1], ['F4', 1], ['G4', 1]], slur: true },
+    accent: { notes: [['G4', 1], ['G4', 1, { accent: 1 }], ['G4', 1], ['G4', 1, { accent: 1 }]] },
+    repeat: { notes: [['G4', 1], ['A4', 1]], repeat: true }
+  };
+  function demoPic(key, hi = -1) {
+    const D = DEMOS[key];
+    const notes = D.notes.map(([p, d, o], i) => Object.assign({ p, d }, o || {}, i === hi ? { col: HI } : {}));
+    if (D.repeat) notes.push({ repEnd: 1 });
+    const sv = N.staff({ clef: 'treble', notes, minWidth: D.notes.length > 3 ? 180 : 150, scale: 1 });
+    return D.slur ? sv.replace('</svg>', `<path d="M60 92 Q96 108 132 92" stroke="${hi >= 0 ? HI : '#1f2a44'}" stroke-width="2" fill="none"/></svg>`) : sv;
+  }
+  const TREBLE_WIND = { 'my-flute': 'flute', 'my-clarinet': 'clarinet', 'my-sax': 'alto_sax', 'my-trumpet': 'trumpet', 'my-horn': 'french_horn', 'my-trombone': 'trombone', 'my-tuba': 'trombone' };
+  function windDemo(key, el) {
+    const D = DEMOS[key], inst = TREBLE_WIND[Content.cfg.myInst] || 'clarinet', bpm = 92, beat = 60 / bpm;
+    const order = D.repeat ? [...D.notes.keys(), ...D.notes.keys()] : [...D.notes.keys()];   // a repeat plays it twice
+    const art = el && el.querySelector('.ab-art');
+    unlock(); clearTimers();
+    const go = ok => {
+      let t = 0;
+      order.forEach((i, k) => {
+        const [p, d, o = {}] = D.notes[i], m = midiOfP(p), len = d * beat;
+        const dur = o.stacc ? Math.min(len * 0.32, 0.2) : D.slur ? len + 0.06 : len * 0.9;
+        const vol = o.accent ? 0.95 : D.slur ? 0.5 : 0.42;
+        if (!(ok && Sound.sample(inst, m, t, dur, vol * 1.6, { attack: o.accent ? 0.004 : D.slur && k ? 0.06 : 0.015, release: D.slur ? 0.12 : 0.06 }))) Sound.tone(m, t, dur, { vol });
+        if (art) later(() => { art.innerHTML = demoPic(key, i); }, t * 1000 + 50);
+        t += len;
+      });
+      if (art) later(() => { art.innerHTML = demoPic(key); }, t * 1000 + 200);
+    };
+    try { Sound.load(inst).then(go, () => go(false)); } catch (e) { go(false); }
+  }
   const VOL = { pp: 0.06, p: 0.13, mp: 0.24, mf: 0.36, f: 0.55, ff: 0.85 };
   const bars = n => `<span class="ab-vol">${[1, 2, 3, 4, 5, 6].map(k => `<i class="${k <= n ? 'on' : ''}" style="height:${4 + k * 4}px"></i>`).join('')}</span>`;
   // a speedometer for each tempo: the needle goes from 🐢 (slow) round to 🐇 (fast), with the metronome speed underneath
@@ -7600,16 +7642,16 @@ const Tutor = (() => {
     { t: 'a tempo', g: 1, grp: 'change', icon: '<span class="ab-ico">🐢↩️🏃</span>', play: () => seq(tune(100, { n: 8, d: i => i < 4 ? 0.5 + i * 0.35 : 0.5 }), 100) },
     { t: 'allargando', g: 2, grp: 'change', icon: `<span class="ab-ico">🐢${bars(6)}</span>`, play: () => seq(tune(100, { n: 8, d: i => 0.5 + i * 0.13, vol: i => 0.2 + i * 0.09 }), 100) },
     // signs: pause, accent and repeat (Grade 1), tenuto (Grade 2)
-    { t: 'pause (fermata)', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('pause', 0.9)}</span>`, play: () => seq([{ m: 67, d: 0.5 }, { m: 69, d: 0.5 }, { m: 71, d: 0.5 }, { m: 72, d: 4 }, { m: 71, d: 0.5 }, { m: 69, d: 0.5 }, { m: 67, d: 1 }], 100) },
-    { t: 'accent', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('accent', 0.9)}</span>`, play: () => seq(tune(100, { n: 8, vol: i => i % 2 === 0 ? 0.85 : 0.2 }), 100) },
-    { t: 'repeat sign', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('repeat', 0.9)}</span>`, play: () => { const ph = tune(120, { n: 4 }); seq([...ph, { m: null, d: 0.5 }, ...ph.map(n => Object.assign({}, n))], 120); } },
-    { t: 'tenuto', g: 2, grp: 'sign', icon: '<span class="ab-ico">— — —</span>', play: () => seq(tune(90, { vol: () => 0.6 }).map(n => Object.assign(n, { d: 1 })), 90) },
-    { t: 'staccato (stacc.)', g: 1, grp: 'touch', icon: `<span class="ab-art">${N.symbol('stacc', 0.9)}</span>`, play: () => seq(tune(100, { stacc: true }), 100) },
-    { t: 'legato', g: 1, grp: 'touch', icon: `<span class="ab-art">${N.symbol('slur', 0.9)}</span>`, play: () => seq(tune(100), 100) },
+    { t: 'pause (fermata)', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('pause', 0.9)}</span>`, play: () => windPlay(b => [{ m: b, d: 0.5 }, { m: b + 2, d: 0.5 }, { m: b + 4, d: 0.5 }, { m: b + 5, d: 4.5 }], 90) },   // three quick notes, then a long held pause – and nothing after
+    { t: 'accent', g: 1, grp: 'sign', icon: `<span class="ab-art">${demoPic('accent')}</span>`, play: el => windDemo('accent', el) },
+    { t: 'repeat sign', g: 1, grp: 'sign', icon: `<span class="ab-art">${demoPic('repeat')}</span>`, play: el => windDemo('repeat', el) },
+    { t: 'tenuto', g: 2, grp: 'sign', icon: '<span class="ab-ico">— — —</span>', play: () => windPlay(b => [0, 2, 4, 5].map(x => ({ m: b + x, d: 1, vol: 0.6 })), 90) },
+    { t: 'staccato (stacc.)', g: 1, grp: 'touch', icon: `<span class="ab-art">${demoPic('stacc')}</span>`, play: el => windDemo('stacc', el) },
+    { t: 'legato', g: 1, grp: 'touch', icon: `<span class="ab-art">${demoPic('slur')}</span>`, play: el => windDemo('slur', el) },
     { t: 'fortepiano (fp)', g: 2, grp: 'change', icon: `<span class="ab-ico">${bars(6)}➜${bars(1)}</span>`, play: () => seq([{ m: 72, d: 0.4, vol: 0.85 }, { m: 72, d: 2, vol: 0.1 }], 80) },
     { t: 'subito piano', g: 3, grp: 'change', icon: '<span class="ab-ico">🔊⚡🔈</span>', play: () => seq(tune(110, { n: 8, vol: i => i < 4 ? 0.7 : 0.08 }), 110) },
-    { t: 'marcato', g: 3, grp: 'touch', icon: '<span class="ab-ico">&gt; &gt; &gt;</span>', play: () => seq(tune(100, { vol: () => 0.8, stacc: true }), 100) },
-    { t: 'leggiero', g: 3, grp: 'touch', icon: '<span class="ab-ico">🪶</span>', play: () => seq(tune(130, { vol: () => 0.12, stacc: true }).map(n => Object.assign(n, { m: n.m + 12 })), 130) }
+    { t: 'marcato', g: 3, grp: 'touch', icon: '<span class="ab-ico">&gt; &gt; &gt;</span>', play: () => windPlay(b => [0, 2, 4, 5, 4, 2].map(x => ({ m: b + x, d: 1, vol: 0.9, stacc: true })), 100) },
+    { t: 'leggiero', g: 3, grp: 'touch', icon: '<span class="ab-ico">🪶</span>', play: () => windPlay(b => [0, 2, 4, 5, 7, 5, 4, 2].map(x => ({ m: b + 12 + x, d: 0.5, vol: 0.15, stacc: true })), 130) },
   ];
   const fxFor = g => FX.filter(f => f.g <= g);
   const short = t => t.replace(/ \(.*\)$/, '');
@@ -7619,7 +7661,7 @@ const Tutor = (() => {
     return {
       stage: `ab${g}-terms`, icon: () => '<b class="tw-letter"><i>mf</i></b>',
       watch: () => `<div class="tw-watch ab-terms">${groups.map(([grp, ic]) => `<div class="ab-tgroup"><span class="ab-tg">${ic}</span>${fxFor(g).filter(f => f.grp === grp).map(f => `<button class="ab-term ${f.g === g ? 'new' : ''}" data-fx="${FX.indexOf(f)}"><span class="ab-tm">${f.icon}</span><i>${short(f.t)}</i><span class="ab-play" aria-hidden="true">▶</span></button>`).join('')}</div>`).join('')}</div>`,
-      bindWatch: v => v.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { clearTimers(); v.querySelectorAll('.ab-term.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); unlock(); FX[+b.dataset.fx].play(); later(() => b.classList.remove('on'), 4000); }),
+      bindWatch: v => v.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { clearTimers(); v.querySelectorAll('.ab-term.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); unlock(); FX[+b.dataset.fx].play(b); later(() => b.classList.remove('on'), 4000); }),
       // Try: listen, then pick the term that matches what you heard
       tryHTML: () => `<div class="tw-try"><div class="tw-stars">${stars3(st.stars)}</div><div class="tw-go"><button class="btn primary big" id="tm-play" aria-label="Listen">👂 ▶</button></div><div class="tw-opts" id="tm-o" style="--cols:2"></div></div>`,
       bindTry: v => {
