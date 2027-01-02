@@ -977,6 +977,16 @@ footer a{color:inherit}
 .ab-sx.on{background:#fff9db}
 .tw-kbd .tk.pass{fill:#dee2e6!important}
 .tw-kbd .tk.b.pass{fill:#868e96!important}
+.ab-stepx-rows{max-width:420px}
+.ab-pat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;border:2px solid #e9ecef;border-radius:12px;padding:6px 10px;background:#fff}
+.ab-pat>b{min-width:100px;font-size:.9rem}
+.ab-pat-line{display:inline-flex;align-items:center;gap:2px}
+.ab-pat-line em{font-style:normal;font-weight:800;min-width:16px;text-align:center;color:#1f2a44}
+.ab-pat-line u{text-decoration:none;font-size:.75rem;font-weight:800;color:#1971c2;border-bottom:2px solid #74c0fc;padding:0 3px}
+.ab-pat-line u.semi{color:#e03131;border-color:#ff8787;background:#fff5f5}
+.ab-pat-line u.aug{color:#7048e8;border-color:#b197fc}
+.ab-pat small{width:100%;color:#495057}
+.ab-deg{fill:#868e96}
 
 </style>
 </head>
@@ -7186,15 +7196,16 @@ const Tutor = (() => {
   const sigStaff = (k, clef, scale = 1.2) => N.staff({ clef, key: k, notes: [{ gap: 30 }], minWidth: 120, scale });
   const TS_MAJ = ['T', 'T', 'S', 'T', 'T', 'T', 'S'];
   // put each T / S (tone / semitone) under the stave exactly halfway between the two notes it joins, with a little bracket
-  function withSteps(svg, steps) {
+  function withSteps(svg, steps, degs) {
     const xs = [...svg.matchAll(/<ellipse cx="([\d.]+)"/g)].map(m => +m[1]);
     const vb = svg.match(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)"/); if (!vb || xs.length < steps.length + 1) return svg;
-    const top = +vb[1], w = +vb[2], h = +vb[3], add = 30, y = top + h + 18;
+    const top = +vb[1], w = +vb[2], h = +vb[3], add = degs ? 48 : 30, y = top + h + 18;
+    const nums = degs ? xs.slice(0, degs.length).map((x, i) => `<text class="ab-deg" x="${x}" y="${y + 26}" text-anchor="middle" font-size="12" font-weight="700">${degs[i]}</text>`).join('') : '';
     const marks = steps.map((st, j) => {
       const a = xs[j] + 4, b = xs[j + 1] - 4, mid = (xs[j] + xs[j + 1]) / 2, cls = st === 1 ? 'semi' : st === 3 ? 'aug' : '';
       return `<g class="ab-stp ${cls}" data-st="${j}"><path d="M${a} ${y - 14} v4 H${b} v-4" fill="none" stroke-width="1.6"/><text x="${mid}" y="${y + 6}" text-anchor="middle" font-size="13" font-weight="800">${st === 1 ? 'S' : st === 2 ? 'T' : 'T½'}</text></g>`;
     }).join('');
-    return svg.replace(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)" width="(\d+)" height="(\d+)"/, (m0, t, ww, hh, W, H) => `viewBox="0 ${t} ${ww} ${+hh + add}" width="${W}" height="${Math.round(+H * (+hh + add) / +hh)}"`).replace('</svg>', marks + '</svg>');
+    return svg.replace(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)" width="(\d+)" height="(\d+)"/, (m0, t, ww, hh, W, H) => `viewBox="0 ${t} ${ww} ${+hh + add}" width="${W}" height="${Math.round(+H * (+hh + add) / +hh)}"`).replace('</svg>', marks + nums + '</svg>');
   }
 
   // Try: build a scale by tapping its notes upwards on the keyboard
@@ -7393,12 +7404,18 @@ const Tutor = (() => {
   // Watch: a scale climbs the keyboard; tones and semitones light up underneath
   // what a semitone and a tone are, on a little keyboard (and the 3-semitone step in harmonic minor)
   const STEP_DEMO = { S: [[64, 65], [71, 72]], T: [[60, 62], [65, 67]], A: [[65, 68]] };
+  // the step pattern of a scale, with the semitones picked out: e.g. major = semitones between 3–4 and 7–8
+  const patRow = (name, pat) => {
+    const semis = pat.map((x, i) => x === 'S' ? `${i + 1}–${i + 2}` : null).filter(Boolean);
+    return `<div class="ab-pat"><b>${name}</b><span class="ab-pat-line">${pat.map((x, i) => `<em>${i + 1}</em><u class="${x === 'S' ? 'semi' : x === 'T½' ? 'aug' : ''}">${x}</u>`).join('')}<em>8</em></span><small>S between <b>${semis.join('</b> and <b>')}</b></small></div>`;
+  };
   const stepExplainer = aug => `<div class="ab-stepx">
       <div class="ab-kbd" id="sx-k">${kbd(60, 72, { labels: 'all' })}</div>
       <div class="ab-stepx-rows">
         <button class="ab-sx semi" data-sx="S"><b>S</b><span>semitone = the very next key<br><small>E→F · B→C (no black key between)</small></span><i>▶</i></button>
         <button class="ab-sx" data-sx="T"><b>T</b><span>tone = 2 semitones<br><small>C→D · F→G (skip one key)</small></span><i>▶</i></button>
         ${aug ? '<button class="ab-sx aug" data-sx="A"><b>T½</b><span>tone and a half = 3 semitones<br><small>F→G♯ in A harmonic minor</small></span><i>▶</i></button>' : ''}
+        ${patRow('major', TS_MAJ)}${aug ? patRow('natural minor', ['T', 'S', 'T', 'T', 'S', 'T', 'T']) + patRow('harmonic minor', ['T', 'S', 'T', 'T', 'S', 'T½', 'S']) : ''}
       </div></div>`;
   function bindStepExplainer(v) {
     v.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => {
@@ -7427,7 +7444,7 @@ const Tutor = (() => {
         const show = i => {
           const [t, mode] = keys[i], down = mode === 'melodic', ps = scaleOf(t, mode, clef, down), k = keyK(t, mode);
           const ms = ps.map(midiOfP), steps = ms.slice(1).map((m, j) => Math.abs(m - ms[j]));
-          v.querySelector('#sw-s').innerHTML = withSteps(scaleStaff(ps, k, clef, { scale: down ? 0.8 : 0.95 }), steps);
+          v.querySelector('#sw-s').innerHTML = withSteps(scaleStaff(ps, k, clef, { scale: down ? 0.8 : 0.95 }), steps, ps.map((_, i) => i < 8 ? i + 1 : 15 - i));
           v.querySelector('#sw-k').innerHTML = kbd(lo, hi, { labels: 'C' });
           v.querySelector('#sw-ts').innerHTML = '';
           return ps;

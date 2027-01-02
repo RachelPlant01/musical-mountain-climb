@@ -959,3 +959,13 @@ footer a{color:inherit}
 .ab-sx.on{background:#fff9db}
 .tw-kbd .tk.pass{fill:#dee2e6!important}
 .tw-kbd .tk.b.pass{fill:#868e96!important}
+.ab-stepx-rows{max-width:420px}
+.ab-pat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;border:2px solid #e9ecef;border-radius:12px;padding:6px 10px;background:#fff}
+.ab-pat>b{min-width:100px;font-size:.9rem}
+.ab-pat-line{display:inline-flex;align-items:center;gap:2px}
+.ab-pat-line em{font-style:normal;font-weight:800;min-width:16px;text-align:center;color:#1f2a44}
+.ab-pat-line u{text-decoration:none;font-size:.75rem;font-weight:800;color:#1971c2;border-bottom:2px solid #74c0fc;padding:0 3px}
+.ab-pat-line u.semi{color:#e03131;border-color:#ff8787;background:#fff5f5}
+.ab-pat-line u.aug{color:#7048e8;border-color:#b197fc}
+.ab-pat small{width:100%;color:#495057}
+.ab-deg{fill:#868e96}
