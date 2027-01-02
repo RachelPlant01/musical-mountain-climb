@@ -242,7 +242,8 @@ const Tutor = (() => {
       s += `<ellipse class="${h.cls || ''}" data-h="${h.k == null ? '' : h.k}" cx="${h.x}" cy="${yy}" rx="6.4" ry="4.5" transform="rotate(-20 ${h.x} ${yy})" fill="${h.col || '#1f2a44'}"/>`;
     });
     if (o.zones) for (let i = o.zones[0]; i <= o.zones[1]; i++) s += `<rect class="sz" data-z="${i}" x="44" y="${y(i) - 2.5}" width="${W - 48}" height="5" fill="transparent"/>`;
-    return `<svg class="tw-stave" viewBox="0 ${o.top || 18} ${W} ${o.h || 80}" role="img">${s}</svg>`;
+    const top = o.top || 18, h = clef === 'treble' ? Math.max(o.h || 80, 116 - top) : (o.h || 80);   // room for the treble clef's tail, whatever the font
+    return `<svg class="tw-stave" viewBox="0 ${top} ${W} ${h}" role="img" style="overflow:visible">${s}</svg>`;
   }
   const RANGE = { treble: [28, 39], bass: [17, 28] };   // middle C … G above the stave (treble) / F below … middle C (bass)
   const nameOf = idx => N.fromDiat(idx).replace(/\d/, '');

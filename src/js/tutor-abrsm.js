@@ -337,7 +337,7 @@
     watch: () => {
       // one grand stave: treble above, bass below, and a single middle C on the ledger line they share
       const lines = (y0) => [0, 1, 2, 3, 4].map(k => `<line x1="22" y1="${y0 + k * 10}" x2="236" y2="${y0 + k * 10}" stroke="#1f2a44" stroke-width="1.2"/>`).join('');
-      const grand = `<svg class="tw-stave ab-grand-svg" viewBox="0 4 240 152" role="img" aria-label="Middle C between treble and bass clef">
+      const grand = `<svg class="tw-stave ab-grand-svg" viewBox="0 4 240 152" role="img" style="overflow:visible" aria-label="Middle C between treble and bass clef">
         <path d="M14 20 Q2 50 12 80 Q2 110 14 140" fill="none" stroke="#1f2a44" stroke-width="3"/><line x1="22" y1="20" x2="22" y2="140" stroke="#1f2a44" stroke-width="1.5"/><line x1="236" y1="20" x2="236" y2="140" stroke="#1f2a44" stroke-width="1.2"/>
         ${lines(20)}${lines(100)}
         <text x="24" y="68" font-size="66" class="clef" fill="#1f2a44">𝄞</text><text x="25" y="135" font-size="40" class="clef" fill="#1f2a44">𝄢</text>
