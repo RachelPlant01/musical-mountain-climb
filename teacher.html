@@ -7597,7 +7597,14 @@ const Tutor = (() => {
     { t: 'crescendo (cresc.)', g: 1, grp: 'change', icon: N.symbol('cresc', 0.6), play: () => seq(tune(110, { n: 8, vol: i => 0.05 + i * 0.1 }), 110) },
     { t: 'diminuendo (dim.)', g: 1, grp: 'change', icon: N.symbol('dim', 0.6), play: () => seq(tune(110, { n: 8, vol: i => 0.8 - i * 0.1 }), 110) },
     { t: 'accelerando (accel.)', g: 1, grp: 'change', icon: '<span class="ab-ico">🐢➜🏃</span>', play: () => seq(tune(100, { n: 8, d: i => 1.5 - i * 0.15 }), 100) },
-    { t: 'rallentando (rall.)', g: 1, grp: 'change', icon: '<span class="ab-ico">🏃➜🐢</span>', play: () => seq(tune(100, { n: 8, d: i => 0.45 + i * 0.15 }), 100) },
+    { t: 'rallentando / ritardando (rall. / rit.)', g: 1, grp: 'change', icon: '<span class="ab-ico">🏃➜🐢</span>', play: () => seq(tune(100, { n: 8, d: i => 0.45 + i * 0.15 }), 100) },
+    { t: 'a tempo', g: 1, grp: 'change', icon: '<span class="ab-ico">🐢↩️🏃</span>', play: () => seq(tune(100, { n: 8, d: i => i < 4 ? 0.5 + i * 0.35 : 0.5 }), 100) },
+    { t: 'allargando', g: 2, grp: 'change', icon: `<span class="ab-ico">🐢${bars(6)}</span>`, play: () => seq(tune(100, { n: 8, d: i => 0.5 + i * 0.13, vol: i => 0.2 + i * 0.09 }), 100) },
+    // signs: pause, accent and repeat (Grade 1), tenuto (Grade 2)
+    { t: 'pause (fermata)', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('pause', 0.9)}</span>`, play: () => seq([{ m: 67, d: 0.5 }, { m: 69, d: 0.5 }, { m: 71, d: 0.5 }, { m: 72, d: 4 }, { m: 71, d: 0.5 }, { m: 69, d: 0.5 }, { m: 67, d: 1 }], 100) },
+    { t: 'accent', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('accent', 0.9)}</span>`, play: () => seq(tune(100, { n: 8, vol: i => i % 2 === 0 ? 0.85 : 0.2 }), 100) },
+    { t: 'repeat sign', g: 1, grp: 'sign', icon: `<span class="ab-art">${N.symbol('repeat', 0.9)}</span>`, play: () => { const ph = tune(120, { n: 4 }); seq([...ph, { m: null, d: 0.5 }, ...ph.map(n => Object.assign({}, n))], 120); } },
+    { t: 'tenuto', g: 2, grp: 'sign', icon: '<span class="ab-ico">— — —</span>', play: () => seq(tune(90, { vol: () => 0.6 }).map(n => Object.assign(n, { d: 1 })), 90) },
     { t: 'staccato (stacc.)', g: 1, grp: 'touch', icon: `<span class="ab-art">${N.symbol('stacc', 0.9)}</span>`, play: () => seq(tune(100, { stacc: true }), 100) },
     { t: 'legato', g: 1, grp: 'touch', icon: `<span class="ab-art">${N.symbol('slur', 0.9)}</span>`, play: () => seq(tune(100), 100) },
     { t: 'fortepiano (fp)', g: 2, grp: 'change', icon: `<span class="ab-ico">${bars(6)}➜${bars(1)}</span>`, play: () => seq([{ m: 72, d: 0.4, vol: 0.85 }, { m: 72, d: 2, vol: 0.1 }], 80) },
@@ -7609,7 +7616,7 @@ const Tutor = (() => {
   const short = t => t.replace(/ \(.*\)$/, '');
   function termsCard(g) {
     const st = { stars: 0, fx: null, busy: false };
-    const groups = [['dyn', '🔊'], ['tempo', '⏱'], ['change', '↗'], ['touch', '•']];
+    const groups = [['dyn', '🔊'], ['tempo', '⏱'], ['change', '↗'], ['touch', '•'], ['sign', '🎼']];
     return {
       stage: `ab${g}-terms`, icon: () => '<b class="tw-letter"><i>mf</i></b>',
       watch: () => `<div class="tw-watch ab-terms">${groups.map(([grp, ic]) => `<div class="ab-tgroup"><span class="ab-tg">${ic}</span>${fxFor(g).filter(f => f.grp === grp).map(f => `<button class="ab-term ${f.g === g ? 'new' : ''}" data-fx="${FX.indexOf(f)}"><span class="ab-tm">${f.icon}</span><i>${short(f.t)}</i><span class="ab-play" aria-hidden="true">▶</span></button>`).join('')}</div>`).join('')}</div>`,
@@ -7619,7 +7626,7 @@ const Tutor = (() => {
       bindTry: v => {
         const fresh = () => {
           const pool = fxFor(g); st.fx = pickOne(pool);
-          const same = pool.filter(f => f.grp === st.fx.grp && f !== st.fx && (f.grp !== 'tempo' || Math.abs(f.bpm - st.fx.bpm) >= 20));
+          const same = pool.filter(f => f.grp === st.fx.grp && f !== st.fx && f.icon !== st.fx.icon && (f.grp !== 'tempo' || Math.abs(f.bpm - st.fx.bpm) >= 20));
           const ch = shuffle([st.fx, ...shuffle(same).slice(0, 3)]);
           v.querySelector('#tm-o').innerHTML = ch.map(f => `<button class="tw-opt" data-pick="${FX.indexOf(f)}"><i>${short(f.t)}</i></button>`).join('');
           v.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
